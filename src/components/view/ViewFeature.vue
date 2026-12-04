@@ -15,10 +15,17 @@
                     <span v-if="item.node.tags?.length && !item.node.description" class="tags">
                         ({{ item.node.tags.join(' ') }})
                     </span>
-                    <!-- its own choice (Pure Drive's emotion), or what's attached (extras) -->
+                    <!-- its own choice (Pure Drive's emotion) -->
                     <span v-if="item.inner.length"> ({{ item.inner.join(', ') }})</span>
                 </template>
                 <span v-else>{{ item.text }}</span>
+                <!-- what's attached to it (the extras on a base) -->
+                <ul v-if="item.attached?.length" class="attached">
+                    <li v-for="extra in item.attached" :key="extra.path">
+                        {{ shown(extra.node, 'name') }}
+                        <span v-if="extra.inner.length"> ({{ extra.inner.join(', ') }})</span>
+                    </li>
+                </ul>
             </li>
         </ul>
     </div>
@@ -53,6 +60,9 @@ const chosenGroups = computed(() => {
     // free text; plain-string options are matched to their sub-list below
     const texts = picks.filter((p) => !p.path);
     const groups = [];
+    // what was chosen inside a picked option (Pure Drive's emotion, an extra's range)
+    const innerOf = (at) => picksUnder(state.value, at)
+        .map((p) => p.text ?? p.node?.name ?? p.node?.description);
     const groupFor = (node) => {
         const key = node ? pathOf(node, playbook) : path;
         let group = groups.find((g) => g.key === key);
@@ -68,12 +78,14 @@ const chosenGroups = computed(() => {
             continue;
         }
         if (entry.node && (crossed.has(entry.path) || picks.some((p) => p.path === entry.path))) {
-            const inner = [
-                ...picksUnder(state.value, entry.path)
-                    .map((p) => p.text ?? p.node?.name ?? p.node?.description),
-                ...attachedTo(state.value, entry.path).map((node) => node.name),
-            ];
-            groupFor(entry.group).items.push({ ...entry, crossed: crossed.has(entry.path), inner });
+            const extras = attachedTo(state.value, entry.path)
+                .map((extra) => ({ ...extra, inner: innerOf(extra.path) }));
+            groupFor(entry.group).items.push({
+                ...entry,
+                crossed: crossed.has(entry.path),
+                inner: innerOf(entry.path),
+                attached: extras,
+            });
         } else if (entry.literal) {
             // "Add +1 harm to a base": in its own sub-list (Extras)
             const at = texts.findIndex((p) => p.literal && p.text === entry.text);

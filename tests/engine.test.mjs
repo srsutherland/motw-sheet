@@ -256,7 +256,7 @@ check('monstrous: features', mst.features.map((f) => f.node.name), ['Monster Bre
 check('monstrous: breed picks', S.picksUnder(mst, `${mo}.monster_breed`).map((p) => p.text), ['Originally human, transformed somehow', 'Evil until 1890']);
 check('monstrous: curse, its emotion kept with it', [S.picksUnder(mst, `${mo}.curse`).map((p) => p.node?.name ?? p.text), S.picksUnder(mst, `${mo}.curse.pure_drive`).map((p) => p.text)], [['Pure Drive'], ['hunger']]);
 check('monstrous: natural attacks', S.picksUnder(mst, `${mo}.natural_attacks`).map((p) => p.node?.name ?? p.text), ['teeth', 'Add +1 harm to a base']);
-check('monstrous: extra attached to its base', S.attachedTo(mst, `${mo}.natural_attacks.bases.teeth`).map((n) => n.name), ['Add +1 harm to a base']);
+check('monstrous: extra attached to its base', S.attachedTo(mst, `${mo}.natural_attacks.bases.teeth`).map((a) => a.node.name), ['Add +1 harm to a base']);
 check('monstrous: borrowed move', mst.moves.map((m2) => m2.node.name), ['Something Borrowed', 'Immortal', 'Preparedness']);
 
 m.level = 7;
@@ -277,7 +277,7 @@ pickW(mnaRec, mna, 0, '@extras.add_ignore_armour_to_a_base');
 const ignoreArmour = D.lookup(`${mo}.natural_attacks.extras.add_ignore_armour_to_a_base`, mpb);
 pickW(S.pickRecord(mnaRec, '@extras.add_ignore_armour_to_a_base'), ignoreArmour, 0, '@teeth');
 mst = S.hunterState(m);
-check('monstrous: second extra on the same base', S.attachedTo(mst, `${mo}.natural_attacks.bases.teeth`).map((n) => n.name), ['Add +1 harm to a base', 'Add ignore-armour to a base']);
+check('monstrous: second extra on the same base', S.attachedTo(mst, `${mo}.natural_attacks.bases.teeth`).map((a) => a.node.name), ['Add +1 harm to a base', 'Add ignore-armour to a base']);
 check('monstrous: teeth picked once', S.picksUnder(mst, `${mo}.natural_attacks`).filter((p) => p.node?.name === 'teeth').length, 1);
 const [mfree, mfreeRec] = mtake('free_from_curse');
 pickW(mfreeRec, mfree, 0, '@pure_drive');

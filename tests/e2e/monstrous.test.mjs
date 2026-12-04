@@ -36,14 +36,19 @@ check('one emotion', await box(drive, 'hate').isDisabled(), true);
 
 // Natural attacks: a base and an extra, or two bases
 const attacks = section('Natural Attacks');
-await box(attacks, 'Add +1 harm').check();
+await box(attacks, 'Add an extra range').check();
 check('at most one extra', await box(attacks, 'Add ignore-armour').isDisabled(), true);
 check('base still needed', await attacks.locator('.status').first().innerText(), 'Pick 2 (1 left) · at least 1 from Bases');
-const extra = attacks.locator('li', { has: box(page, 'Add +1 harm') }).locator('.nested');
-check('attach: nothing to attach to yet', await extra.locator('input[type=checkbox]').count(), 0);
+// the range extra: attach to a base, then pick the range
+const extra = attacks.locator('li', { has: box(page, 'Add an extra range') }).locator('.nested');
+const attachTo = extra.locator('.choose-rule').nth(0);
+const range = extra.locator('.choose-rule').nth(1);
+check('attach: nothing to attach to yet', await attachTo.locator('input[type=checkbox]').count(), 0);
 await box(attacks, 'teeth').check();
-check('attach: offers your bases only', await extra.locator('label').allInnerTexts(), ['teeth (3-harm intimate)']);
-await box(extra, 'teeth').check();
+check('attach: offers your bases only', await attachTo.locator('label').allInnerTexts(), ['teeth (3-harm intimate)']);
+await box(attachTo, 'teeth').check();
+check('extra range: pick one', await range.locator('label').allInnerTexts(), ['intimate', 'hand', 'close']);
+await box(range, 'close').check();
 
 // Moves: Something Borrowed picks a move from another playbook
 const moves = section('Moves');
@@ -74,7 +79,9 @@ const curseView = await feature('Curse').locator('li').innerText();
 check('view: curse with its emotion, shorter text (on_view)', [curseView.endsWith('(hunger)'), curseView.includes('Pick from')], [true, false]);
 check('view: breed without the suggestions (on_edit only)', [await feature('Monster Breed').locator('.move-details').count(), (await feature('Monster Breed').locator('.description').innerText()).includes('listed below')], [0, false]);
 check('view: natural attacks groups', await feature('Natural Attacks').locator('.group-name').allInnerTexts(), ['Bases:']);
-check('view: natural attacks', (await feature('Natural Attacks').locator('li').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim()), ['teeth (3-harm intimate) (Add +1 harm to a base)']);
+const teeth = feature('Natural Attacks').locator('li', { hasText: 'teeth' });
+check('view: natural attacks', (await teeth.innerText()).split('\n')[0].trim(), 'teeth (3-harm intimate)');
+check('view: extra under its base, shorter name (on_view), with its range', (await teeth.locator('.attached li').allInnerTexts()).map((t) => t.trim()), ['Add an extra range (close)']);
 check('view: moves', (await page.locator('.view-move .move-name').allInnerTexts()).map((t) => t.trim()), ['Something Borrowed:', 'Immortal:', 'Preparedness:']);
 check('view: no gear', await page.locator('.view-gear li').count(), 0);
 check('view: ratings', await page.locator('.stat-bubble').allInnerTexts(), ['-1', '-1', '0', '2', '3']);

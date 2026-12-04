@@ -297,9 +297,9 @@ const picksUnder = (state, path) => state.picks.filter((p) => {
         && !state.picks.some((other) => other.path === p.container));
 });
 
-// What's attached to a pick: the extras on a base
+// What's attached to a pick, as { path, node }: the extras on a base
 const attachedTo = (state, path) => state.attached.filter((a) => a.path === path)
-    .map((a) => a.node);
+    .map((a) => ({ path: a.by, node: a.node }));
 
 const crossedUnder = (state, path) => new Set(state.crosses
     .filter((c) => c.path.startsWith(`${path}.`))
