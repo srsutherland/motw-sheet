@@ -42,6 +42,7 @@ A character sheet app for *Monster of the Week* players (hunters, not Keepers): 
 - `latest` points at the newest work: `main`, then each branch ahead of it in order, ending with the newest. After pushing work, force-move `latest` to it (`--force-with-lease`). Never merge, rebase or branch from `latest`.
 - **Docs go with the work they come from.** Roadmap items, decisions and rules that come out of a branch's work (or the discussion around it) go on that branch, in its commits. `plan-docs` is for planning that isn't tied to the active feature branch: tangents, proposals, roadmap ideas, design changes ahead of any code. Keep it rebased onto `main`.
 - Group commits by concern (e.g. format change, UI fixes, docs). 
+- Commits follow the order the work was done: a submodule change (and its pointer commit here) comes before the work that relies on it.
 - A formatting-only commit goes in `.git-blame-ignore-revs`.
 - Force-push only branches you own, with `--force-with-lease`.
 - Stage specific paths, not `git add -A` on whole folders: the maintainer often has uncommitted edits (especially in docs) that aren't yours to commit.
