@@ -95,8 +95,11 @@ Deployment: GitHub Pages (see 6)
 - `Markdown.js`
    - Markdown subset for display text
    - Escapes everything first (imported files can carry their own playbook text)
+   - Wikilinks to basic moves and "+Rating" get `class="rated" data-rating`, for their color
 - `Format.js`
    - `ratingLineHtml`: "Charm-1, Cool+1, ...", numbers colored by value
+   - `ratingColor`: a value's color variable (`--color-rating-N`, clamped to -2..+4)
+   - `ratingColorVars`: `--color-<rating>` per rating, set on `<main>` (App.vue) for `.rated` text
 - `Tags.js`
    - Typed gear tags: "1 harm magic" -> `["1-harm", "magic"]`
 
@@ -108,7 +111,7 @@ Deployment: GitHub Pages (see 6)
    - `ChooseRule.vue`: renders any `choose` rule (options, limits, free text, nested choices)
    - `AdvancementButton.vue` opens `ImprovementPicker.vue` (the Advancement dialog)
 - `ActionList.vue`: home page (saved hunters, import); `NewHunter.vue` + `new/`: new hunter page
-- `shared/`: `MarkdownText.vue`, `MoveDetails.vue`, `HoverPopup.vue`
+- `shared/`: `MarkdownText.vue` (with basic move popups on wikilinks), `MoveDetails.vue`, `HoverPopup.vue`, `BasicMoveText.vue`
 
 #### Patterns
 

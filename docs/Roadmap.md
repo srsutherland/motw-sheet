@@ -53,7 +53,9 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
       - Node types like "choices", "options", etc following the schema
       - PlaybookModel.js, HunterModel.js, CommonModel.js
    - `@*.moves` means every *other* playbook (the hunter's own is skipped), but `*` (and `ref_allPlaybooks`) reads as all of them: discuss the syntax
-- Basic move popups (text in `basic_moves.json`)
+- ~~Basic move popups (text in `basic_moves.json`)~~
+- Basic move popups: also list effects from the hunter's other moves that change the move (e.g. Combat Magic, Dark Negotiator)
+- A move that allows an alternate rating (Combat Magic: kick some ass with +Weird): color with the better of the two
 - List of playbooks ordered by book release date, then alphabetically
 - Reconcile `DESIGN.md` with what shipped
 - Pick the app name
@@ -96,7 +98,6 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - Mythic improvement costs are fixed at 2 (Keeper-chosen schemes are post-MVP)
 - Saves from hunter formats before 0.1.2026.10.16 can only be deleted
 - Saves reference the playbook file by default; once something edits a hunter's playbook copy, those saves would lose the edits
-- `[[wikilinks]]` render as dotted-underline text, no popup yet
 - A hunter's playbook copy is indexed once; editing the copy (it's meant to be modifiable) won't re-index it. Nothing edits it yet.
 - ESLint `max-len` with `ignoreStrings` skips any line that contains a string, so most long lines aren't reported
 - Look (edit page): a write-your-own entry clears when its radio is selected again

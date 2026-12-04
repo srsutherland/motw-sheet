@@ -24,7 +24,7 @@ This page displays the given hunter: everything needed to play, including the ru
 2. Ratings
    - Charm, Cool, Sharp, Tough, Weird
    - Each rating is displayed with with:
-      - The modifier in a bubble [-1 to +3] color-coded by value (red, orange, yellow, green, blue)
+      - The modifier in a bubble [-2 to +4] color-coded by value (dark red, red, orange, yellow, green, blue, purple; values beyond are clamped)
       - The name of the rating
       - The one or two basic moves associated with the rating (hovering gives a pop-up with the move's description)
 3. Luck track 
@@ -98,6 +98,9 @@ The app uses json files in `/playbooks/` as its source of truth.
 
 - Display text is markdown, with caveats:
    - `[[wikilinks]]` to game terms that should have a dotted line and a popup.
+      - Basic moves: popup with the move (advanced section greyed out unless advanced); colored by the hunter's rating
+      - No popups inside a popup (colored only)
+   - "+Rating" (e.g. "roll +Tough") colored by the hunter's rating
    - `<span class='something'>` for stuff with other special tags
 
 ## Hunter class/json
