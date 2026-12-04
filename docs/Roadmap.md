@@ -79,7 +79,6 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - Tests in the deploy pipeline
 - Rating colors: check them in light and dark mode
 - Monstrous: Monster Breed's layout on the view page needs a design
-- Monstrous: natural attack extras show the sheet's full wording on their base ("teeth (3-harm intimate) (Add +1 harm to a base)"); maybe a shorter `on_view` text
 - "Record" in the code and docs (`makeRecord`, Schema Notes) is what the schema calls `refWithChoices`; align them
 
 # Later
