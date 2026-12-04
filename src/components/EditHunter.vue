@@ -150,20 +150,4 @@ const otherRules = computed(() => {
     max-width: 50em;
     margin-bottom: 1em;
 }
-
-.color--1 {
-    color: red;
-}
-.color-0 {
-    color: orange;
-}
-.color-1 {
-    color: yellow;
-}
-.color-2 {
-    color: lawngreen;
-}
-.color-3 {
-    color: turquoise;
-}
 </style>

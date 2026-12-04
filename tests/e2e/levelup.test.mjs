@@ -126,6 +126,32 @@ const advancedMoves = () => page.locator('.basic-moves li', { hasText: '(advance
 check('advanced on the ratings table', await advancedMoves(), 2);
 check('not added as moves', await page.locator('.view-move .move-name', { hasText: 'Kick Some Ass' }).count(), 0);
 
+// Basic move popups: on the ratings table, and on wikilinks (colored by the hunter's rating)
+const popup = page.locator('.popup');
+await page.locator('.basic-moves').getByRole('button', { name: 'Kick Some Ass' }).hover();
+check('ratings table popup', [(await popup.innerText()).startsWith('Kick Some Ass'), await popup.locator('.advanced.inactive').count()], [true, 0]);
+await page.locator('.basic-moves').getByRole('button', { name: 'Protect Someone' }).hover();
+check('advanced shown, greyed out until advanced', [await popup.locator('.advanced').count(), await popup.locator('.advanced.inactive').count()], [1, 1]);
+const color = (locator) => locator.evaluate((el) => getComputedStyle(el).color);
+const kickLink = page.locator('.view-feature .term[data-term="kick some ass"]').first();
+check('wikilink colored by its rating (Tough+1)', await color(kickLink), 'rgb(255, 255, 0)');
+check('+Rating colored (Weird+3)', await color(page.locator('.view-feature .rated[data-rating="weird"]').first()), 'rgb(64, 224, 208)');
+await kickLink.hover();
+check('wikilink popup', (await kickLink.locator('.term-popup').innerText()).startsWith('Kick Some Ass'), true);
+check('popup text in the normal color', await color(kickLink.locator('.term-popup')) !== await color(kickLink), true);
+await page.locator('h1.hunter-name').hover();
+check('popup closes', await page.locator('.term-popup').count(), 0);
+await page.locator('.basic-moves').getByRole('button', { name: 'Manipulate Someone' }).hover();
+const nested = popup.locator('.term[data-term="act under pressure"]');
+await nested.hover();
+check('no popup inside a popup, colored (Cool+2)', [await page.locator('.term-popup').count(), await color(nested)], [0, 'rgb(124, 252, 0)']);
+await kickLink.click();
+await page.locator('h1.hunter-name').hover();
+check('click keeps it open', await page.locator('.term-popup').count(), 1);
+await kickLink.click({ position: { x: 2, y: 2 } });
+await page.locator('h1.hunter-name').hover();
+check('click again closes it', await page.locator('.term-popup').count(), 0);
+
 // Level down: - at 0 XP, confirmed; the newest improvement is disabled, choices kept
 await page.locator('.view-experience button.minus').click();
 check('level down asks first', confirms.at(-1)?.startsWith('Level down to level 7?') && confirms.at(-1).includes('1 improvement will be disabled'), true);

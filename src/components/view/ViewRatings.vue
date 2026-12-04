@@ -3,7 +3,10 @@
     <table>
         <tr v-for="rating in RATINGS" :key="rating">
             <td>
-                <div :class="['stat-bubble', 'stat-bubble-' + state.ratings[rating]]">
+                <div
+                    class="stat-bubble"
+                    :style="{ backgroundColor: ratingColor(state.ratings[rating], 'background') }"
+                >
                     {{ state.ratings[rating] }}
                 </div>
             </td>
@@ -11,8 +14,11 @@
             <td class="basic-moves">
                 <ul>
                     <li v-for="move in basicMovesByRating(rating)" :key="move.name">
-                        {{ move.name }}
-                        <em v-if="isAdvanced(move)">(advanced)</em>
+                        <HoverPopup plain>
+                            <template #trigger>{{ move.name }}</template>
+                            <BasicMoveText :move="move" />
+                        </HoverPopup>
+                        <em v-if="isAdvanced(move)"> (advanced)</em>
                     </li>
                 </ul>
             </td>
@@ -25,6 +31,9 @@
 import { useHunterState } from '@/HunterContext';
 import { RATINGS, basicMovesByRating } from '@/HunterState';
 import { pathOf } from '@/PlaybookData';
+import { ratingColor } from '@/Format';
+import BasicMoveText from '../shared/BasicMoveText.vue';
+import HoverPopup from '../shared/HoverPopup.vue';
 
 const state = useHunterState();
 
@@ -54,25 +63,5 @@ const isAdvanced = (move) => state.value.advanced.has(pathOf(move));
 
 td ul {
     margin: 0;
-}
-
-.stat-bubble--1 {
-    background-color: hsl(0, 100%, 50%, 0.1);
-}
-
-.stat-bubble-0 {
-    background-color: hsl(39, 100%, 50%, 0.1);
-}
-
-.stat-bubble-1 {
-    background-color: hsla(60, 100%, 50%, 0.1);
-}
-
-.stat-bubble-2 {
-    background-color: hsl(120, 100%, 50%, 0.1);
-}
-
-.stat-bubble-3 {
-    background-color: hsl(180, 100%, 50%, 0.1);
 }
 </style>

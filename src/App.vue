@@ -3,7 +3,8 @@
     <h1><a href="?" @click.prevent="changeView('action')">Monster of the Sheets</a></h1>
 </header>
 
-<main>
+<!-- the hunter's rating colors, for text that names a rating (Format.js: ratingColorVars) -->
+<main :style="ratingColorVars(state?.ratings)">
     <ActionList v-if="currentView === 'action'" @change-view="changeView"/>
     <NewHunter v-if="currentView === 'new'" @change-view="changeView"/>
     <EditHunter v-if="currentView === 'edit'" @change-view="changeView"/>
@@ -19,10 +20,11 @@ import EditHunter from './components/EditHunter.vue';
 import ViewHunter from './components/ViewHunter.vue';
 import { loadHunter, saveHunter } from './Storage';
 import { provideHunter } from './HunterContext';
+import { ratingColorVars } from './Format';
 
 const currentView = ref('action');
 const hunter = ref(null);
-provideHunter(hunter);
+const state = provideHunter(hunter);
 
 // Routes live in the query string (GitHub Pages can't serve arbitrary paths):
 //   ?          -> action (home)

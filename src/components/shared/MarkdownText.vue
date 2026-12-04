@@ -1,14 +1,99 @@
 <template>
-<span v-if="inline" class="md" v-html="renderInline(text)"></span>
-<div v-else class="md" v-html="render(text)"></div>
+<span
+    v-if="inline"
+    v-bind="$attrs"
+    class="md"
+    :class="{ 'in-popup': inPopup }"
+    v-html="renderInline(text)"
+    @mouseover="hover"
+    @mouseleave="hovered = null"
+    @click="pin"
+></span>
+<div
+    v-else
+    v-bind="$attrs"
+    class="md"
+    :class="{ 'in-popup': inPopup }"
+    v-html="render(text)"
+    @mouseover="hover"
+    @mouseleave="hovered = null"
+    @click="pin"
+></div>
+<!-- a basic move's popup, placed inside its wikilink (so hovering the popup keeps it open) -->
+<Teleport v-if="active" :to="active.el">
+    <span class="popup term-popup" role="tooltip">
+        <BasicMoveText :move="active.move" />
+    </span>
+</Teleport>
 </template>
 
 <script setup>
+// Playbook text (Markdown.js). Wikilinks to basic moves show the move on hover, and stay
+// open when clicked (touch screens have no hover), like HoverPopup.
+import { computed, inject, ref, watch } from 'vue';
 import { render, renderInline } from '@/Markdown';
+import { basicMoveNamed } from '@/PlaybookData';
+import BasicMoveText from './BasicMoveText.vue';
+
+defineOptions({ inheritAttrs: false }); // attributes go on the text, not the popup
 
 const props = defineProps({
     text: [String, Array], // paragraphs: a string or an array of them
     inline: Boolean,
+});
+
+// inside a popup, wikilinks are only colored
+const inPopup = inject('inPopup', false);
+
+const hovered = ref(null); // { el, move }
+const pinned = ref(null);
+const active = computed(() => hovered.value ?? pinned.value);
+
+/**
+ * The wikilink an event happened on, with the basic move it names.
+ * @param {Event} event - a mouse event inside this text
+ * @returns {{ el: HTMLElement, move: object } | null} null outside a wikilink to a basic move
+ */
+const termAt = (event) => {
+    const el = event.target.closest?.('.term');
+    const move = el && basicMoveNamed(el.dataset.term);
+    return move ? { el, move } : null;
+};
+
+/**
+ * Show the popup of the hovered wikilink (staying open over the popup itself).
+ * @param {MouseEvent} event - mouseover
+ * @returns {void}
+ */
+const hover = (event) => {
+    if (inPopup || event.target.closest('.term-popup')) {
+        return;
+    }
+    const term = termAt(event);
+    if (term?.el !== hovered.value?.el) {
+        hovered.value = term;
+    }
+};
+
+/**
+ * Pin or unpin a wikilink's popup; clicks inside the popup do nothing.
+ * @param {MouseEvent} event - click
+ * @returns {void}
+ */
+const pin = (event) => {
+    if (inPopup || event.target.closest('.term-popup')) {
+        return;
+    }
+    const term = termAt(event);
+    if (term) {
+        pinned.value = pinned.value?.el === term.el ? null : term;
+    }
+};
+
+// new text, new elements: the old ones are gone
+watch(() => props.text, () => {
+    hovered.value = null;
+    pinned.value = null;
 });
 </script>
 
@@ -22,6 +107,25 @@ const props = defineProps({
 }
 
 .md :deep(.term) {
+    position: relative;
     text-decoration: underline dotted;
+    cursor: help;
+}
+
+/* wikilinks in a popup are only colored */
+.md.in-popup :deep(.term) {
+    text-decoration: none;
+    cursor: auto;
+}
+</style>
+
+<style>
+/* teleported into a wikilink: don't take on its styles */
+.term-popup {
+    color: var(--color-text);
+    font-weight: normal;
+    font-style: normal;
+    text-align: left;
+    cursor: auto;
 }
 </style>

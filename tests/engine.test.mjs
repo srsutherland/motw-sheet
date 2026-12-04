@@ -331,5 +331,18 @@ const sample = JSON.parse(fs.readFileSync('samples/Dave Johnson the Spell-Slinge
 const { $schema: _, ...sampleData } = sample; // eslint-disable-line no-unused-vars
 const upgradedSample = upgradeSave(JSON.parse(fs.readFileSync('tests/fixtures/save-0.1.2026.11.24.json', 'utf8')));
 check('upgrade: the sample is its 0.1.2026.11.24 save, upgraded', JSON.stringify(upgradedSample) === JSON.stringify(sampleData), true);
+
+// Markdown: wikilinks to basic moves and "+Rating" carry the rating, for its color
+const { renderInline } = await load('/src/Markdown.js');
+check('markdown: wikilink to a basic move', renderInline('[[kick some ass]]'), '<span class="term rated" data-rating="tough" data-term="kick some ass">kick some ass</span>');
+check('markdown: wikilink with its own text', renderInline('[[investigate a mystery|investigate]]'), '<span class="term rated" data-rating="sharp" data-term="investigate a mystery">investigate</span>');
+check('markdown: basic move without a rating', renderInline('[[Big Magic]]'), '<span class="term" data-term="Big Magic">Big Magic</span>');
+check('markdown: +Rating, not +1 Rating', renderInline('**roll +Tough**, +1 Weird'), '<strong>roll <span class="rated" data-rating="tough">+Tough</span></strong>, +1 Weird');
+
+// Rating colors: -2 to +4, others clamped
+const { ratingColor, ratingColorVars } = await load('/src/Format.js');
+check('rating colors', [-3, -2, 0, 4, 5].map((v) => ratingColor(v)), ['var(--color-rating--2)', 'var(--color-rating--2)', 'var(--color-rating-0)', 'var(--color-rating-4)', 'var(--color-rating-4)']);
+check('rating background', ratingColor(1, 'background'), 'var(--color-rating-background-1)');
+check('rating color vars', ratingColorVars({ cool: 1, weird: 3 }), { '--color-cool': 'var(--color-rating-1)', '--color-weird': 'var(--color-rating-3)' });
 await server.close();
 finish();

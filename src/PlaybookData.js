@@ -62,6 +62,9 @@ const lookup = (path, root) => {
     return file ? indexOf(file).byPath.get(path) ?? null : null;
 };
 
+// The basic move a [[wikilink]] names: "kick some ass" -> Kick Some Ass (or null)
+const basicMoveNamed = (name) => lookup(`basic_moves.${slug(name)}`);
+
 const pathOf = (node, root) => {
     node = toRaw(node);
     if (root) {
@@ -176,5 +179,5 @@ const onPage = (node, key, page) => {
 
 export {
     TEXTBOX, PLACEABLE, SPLICE, onPage,
-    slug, idOf, indexOf, lookup, pathOf, refPath, resolve, isContainer, optionsOf,
+    slug, idOf, indexOf, lookup, basicMoveNamed, pathOf, refPath, resolve, isContainer, optionsOf,
 };
