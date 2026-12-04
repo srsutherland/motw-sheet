@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/playbook.schema.json",
   "schema_version": "0.1.2026.11.25",
-  "updated": "2026-10-17",
+  "updated": "2026-12-04",
   "id": "the_spellslinger",
   "type": "playbook",
   "name": "The Spell-Slinger",
@@ -18,7 +18,7 @@
       "type": "feature",
       "name": "Combat Magic",
       "description": [
-        "You have a few attack spells you can use as weapons. When you use these spells to [[kick some ass]], roll <span class='roll'>+Weird</span> instead of +Tough. Sometimes the situation may require you to [[act under pressure]] to cast your spell without problems.",
+        "You have a few attack spells you can use as weapons. When you use these spells to [[kick some ass]], roll +Weird instead of +Tough. Sometimes the situation may require you to [[act under pressure]] to cast your spell without problems.",
         "Your combat spells can combine any of your base spells with any of your effects."
       ],
       "heading": "Combat magic, pick three (with at least one base):",
