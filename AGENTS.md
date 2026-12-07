@@ -68,4 +68,5 @@ Conventions:
 - Functions get full JSDoc comments (`/** ... @param {type} name ... @returns {type} */`)
 - Regexes, except the most obvious, are named constants, one per job: `const re_<descriptiveName>`
 - Modern JS over utility libraries
+- Presentation stays in CSS: elements carry data (`data-rating="0"`), stylesheets style it (`.stat-bubble[data-rating="0"]`), not inline styles computed in JS
 
