@@ -41,7 +41,7 @@
                             ({{ entry.node.tags.join(' ') }})
                         </span>
                     </span>
-                    <span v-else-if="entry.literal">{{ entry.text }}</span>
+                    <MarkdownText v-else-if="entry.literal" :text="entry.text" inline />
                     <span v-if="takenElsewhere(entry)" class="note">
                         ({{ advancing ? 'already advanced' : 'already have' }})
                     </span>

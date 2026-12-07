@@ -23,6 +23,7 @@
                     <strong v-if="pick.node?.name">{{ pick.node.name }}</strong>
                     <span v-if="pick.node?.name && pick.node?.description">: </span>
                     <MarkdownText v-if="pick.node" :text="shown(pick.node, 'description')" inline />
+                    <MarkdownText v-else-if="pick.literal" :text="pick.text" inline />
                     <span v-else>{{ pick.text }}</span>
                 </li>
                 <li v-if="!picksFor(rule).length"><em>Nothing chosen yet.</em></li>

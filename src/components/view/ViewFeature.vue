@@ -18,6 +18,8 @@
                     <!-- its own choice (Pure Drive's emotion) -->
                     <span v-if="item.inner.length"> ({{ item.inner.join(', ') }})</span>
                 </template>
+                <!-- a plain-string option is playbook text; free text is shown as written -->
+                <MarkdownText v-else-if="item.literal" :text="item.text" inline />
                 <span v-else>{{ item.text }}</span>
                 <!-- what's attached to it (the extras on a base) -->
                 <ul v-if="item.attached?.length" class="attached">
@@ -90,7 +92,9 @@ const chosenGroups = computed(() => {
             // "Add +1 harm to a base": in its own sub-list (Extras)
             const at = texts.findIndex((p) => p.literal && p.text === entry.text);
             if (at >= 0) {
-                groupFor(entry.group).items.push({ key: entry.key, text: entry.text });
+                groupFor(entry.group).items.push({
+                    key: entry.key, text: entry.text, literal: true,
+                });
                 texts.splice(at, 1);
             }
         } else if (entry.textbox) {
