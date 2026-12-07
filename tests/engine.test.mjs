@@ -292,11 +292,52 @@ check('monstrous: saved features', msaved.computed.features.map((f) => [f.name, 
 ]);
 check('monstrous: saved crossed curse', msaved.computed.features[1].crossed, ['@pure_drive']);
 
+// The Professional: a granted move, gear sub-lists, a move with two rules (Mobility),
+// an either/or improvement that can remove a plain-string pick (change a red tape tag)
+const pr = 'the_professional';
+const p = new Hunter(playbooks.find((x) => x.id === pr), 'Frank');
+const ppb = p.playbook;
+const pgs = ppb.getting_started;
+p.ratings_base = { ...ppb.ratings_base.options[0] };
+const pickP = (record, holder, i, written) => {
+    const rule = rulesOf(holder)[i];
+    const entry = D.optionsOf(rule.from, ppb, holder).find((o) => o.written === written);
+    S.toggleChoice(S.choiceSet(record, holder, i), entry);
+};
+for (const [i, written] of [[0, 'A secret military unit'], [2, 'Well-armed'], [2, 'Good intel'],
+    [3, 'Bureaucratic'], [3, 'Budget cuts'], [4, '@mobility'], [4, '@unfazeable'],
+    [5, '@sniper_rifle'], [6, '@9mm'], [6, '@big_knife'], [7, '@flak_vest']]) {
+    pickP(p.getting_started, pgs, i, written);
+}
+const mobility = D.lookup(`${pr}.moves.mobility`, ppb);
+const mobilityRecord = S.pickRecord(S.choiceSet(p.getting_started, pgs, 4), '@mobility');
+pickP(mobilityRecord, mobility, 0, 'fast');
+pickP(mobilityRecord, mobility, 0, 'roomy');
+pickP(mobilityRecord, mobility, 1, 'loud');
+check('professional: Mobility stored per rule', mobilityRecord, { ref: '@mobility', choose: [{ from: '@moves.mobility.good', chosen: ['fast', 'roomy'] }, { from: '@moves.mobility.bad', chosen: ['loud'] }] });
+let pst = S.hunterState(p);
+check('professional: granted move, then picks', pst.moves.map((x) => x.node.name), ['Deal with the Agency', 'Mobility', 'Unfazeable']);
+check('professional: Unfazeable +1 Cool', pst.ratings.cool, 3);
+check('professional: Mobility picks by sub-list', [S.picksUnder(pst, `${pr}.moves.mobility.good`).map((x) => x.text), S.picksUnder(pst, `${pr}.moves.mobility.bad`).map((x) => x.text)], [['fast', 'roomy'], ['loud']]);
+check('professional: gear from sub-lists', pst.gear.map((x) => x.node.name), ['Sniper rifle', '9mm', 'Big knife', 'Flak vest']);
+check('professional: agency', S.picksUnder(pst, `${pr}.agency`).map((x) => x.text), ['A secret military unit', 'Well-armed', 'Good intel', 'Bureaucratic', 'Budget cuts']);
+p.level = 1;
+const agencyImp = S.findImprovement(ppb, 'agency').improvement;
+p.improvements.push({ ref: S.improvementRef(ppb, agencyImp), ...makeChoices(agencyImp) });
+const agencyRec = p.improvements.at(-1);
+pickP(agencyRec, agencyImp, 0, '@red_tape');
+const changeTape = D.lookup(`${pr}.improvements.basic.agency.red_tape`, ppb);
+const changeRec = S.pickRecord(agencyRec, '@red_tape');
+pickP(changeRec, changeTape, 0, 'Budget cuts');
+pickP(changeRec, changeTape, 1, 'Hostile superiors');
+pst = S.hunterState(p);
+check('professional: red tape changed', S.picksUnder(pst, `${pr}.agency.red_tape`).map((x) => x.text), ['Bureaucratic', 'Hostile superiors']);
+
 // Saved hunters against schema/hunter.schema.json: fresh ones, and the ones built above
 for (const playbook of playbooks) {
     check(`schema: new ${playbook.name}`, validate('hunter.schema.json', toSaved(new Hunter(playbook, 'New'))), []);
 }
-for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m]]) {
+for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p]]) {
     check(`schema: built ${label}`, validate('hunter.schema.json', JSON.parse(JSON.stringify(toSaved(hunter)))), []);
 }
 check('schema: full, no computed', validate('hunter.schema.json', JSON.parse(JSON.stringify(full))), []);

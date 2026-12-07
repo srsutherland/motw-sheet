@@ -1,0 +1,385 @@
+{
+  "$schema": "../schema/playbook.schema.json",
+  "schema_version": "0.1.2026.11.25",
+  "updated": "2026-12-06",
+  "id": "the_professional",
+  "type": "playbook",
+  "name": "The Professional",
+  "emoji": "💼",
+  "quote": "It's kind of strange when your regular 9-to-5 job is to hunt down monsters. Still, that's the job I took on when I joined this outfit. It pays well, and the benefits are good. Like they say \"You don't have to be crazy to work here, but it sure helps!\"",
+  "luck": {
+    "max": 7,
+    "special": "**Professional special**: When you spend a point of Luck, your next mission from the Agency comes with lots of Red Tape. Lots."
+  },
+  "harm": { "max": 7, "unstable": 4 },
+  "pre_moves": [],
+  "moves": {
+    "id": "moves",
+    "description": "You get all the basic moves, plus four Professional moves.",
+    "options": [
+      {
+        "type": "move",
+        "name": "Bottle It Up",
+        "description": "If you want, you can take up to +3 bonus when you [[act under pressure]]. For each +1 you use, the Keeper holds 1. That hold can be spent later—one for one—to give you -1 on any move *except* [[act under pressure]]."
+      },
+      {
+        "type": "move",
+        "name": "Unfazeable",
+        "description": "Take +1 Cool (max +3).",
+        "effects": [{ "rating": "cool", "add": 1, "max": 3 }]
+      },
+      {
+        "type": "move",
+        "name": "Battlefield Awareness",
+        "description": "You always know what's happening around you, and what to watch out for. Take +1 armour (max 2-armour) on top of whatever you get from your gear."
+      },
+      {
+        "type": "move",
+        "name": "Leave No One Behind",
+        "description": "In combat, when **you help someone escape**, roll +Sharp. On a 10+ you get them out clean. On a 7-9, you can *either* get them out *or* suffer no harm, you choose. On a miss, you fail to get them out and you've attracted hostile attention."
+      },
+      {
+        "type": "move",
+        "name": "Tactical Genius",
+        "description": "When you [[read a bad situation]], you may roll +Cool instead of +Sharp."
+      },
+      {
+        "type": "move",
+        "name": "Medic",
+        "description": "You have a full first aid kit, and the training to heal people. **When you do first aid**, roll +Cool. On a 10+ the patient is stabilized and healed of 2 harm. On a 7-9 choose one: heal 2 harm or stabilize the injury. On a miss, you cause an extra 1 harm. This move takes the place of regular first aid."
+      },
+      {
+        "type": "move",
+        "name": "Mobility",
+        "description": "You have a truck, van, or car built for monster hunting. Choose two good things and one bad thing about it.",
+        "choose": [
+          { "from": "@moves.mobility.good", "verb": "pick", "count": 2 },
+          { "from": "@moves.mobility.bad", "verb": "pick", "count": 1 }
+        ],
+        "options": [
+          {
+            "id": "good",
+            "name": "Good things",
+            "options": ["roomy", "surveillance gear", "fast", "stealthy", "intimidating", "classic", "medical kit", "sleeping space", "toolkit", "concealed weapons", "anonymous", "armoured (+1 armour inside)", "tough", "monster cage"]
+          },
+          {
+            "id": "bad",
+            "name": "Bad things",
+            "options": ["loud", "obvious", "temperamental", "beaten-up", "gas-guzzler", "uncomfortable", "slow", "old"]
+          }
+        ]
+      },
+      {
+        "type": "move",
+        "name": "Deal with the Agency",
+        "description": "When you **deal with the Agency**, requesting help or gear, or making excuses for a failure, roll +Sharp. On a 10+, you're good—your request for gear or personnel is okayed, or your slip-up goes unnoticed. On a 7-9, things aren't so great. You might get chewed out by your superiors and there'll be fallout, but you get what you need for the job. On a miss, you screwed up: you might be suspended or under investigation, or just in the doghouse. You certainly aren't going to get any help until you sort it all out."
+      }
+    ]
+  },
+  "post_moves": [
+    {
+      "id": "agency",
+      "type": "feature",
+      "name": "Agency",
+      "description": "Pick two resource tags for the Agency, and two red tape tags.",
+      "on_view": { "description": "" },
+      "options": [
+        {
+          "id": "employer",
+          "name": "Who you work for",
+          "description": "Decide who it is you work for. Are they a black-budget government department, a secret military unit, a clandestine police team, a private individual's crusade, a corporation, a scientific team, or what?",
+          "options": ["A black-budget government department", "A secret military unit", "A clandestine police team", "A private individual's crusade", "A corporation", "A scientific team", "@textbox"]
+        },
+        {
+          "id": "goal",
+          "name": "Goal",
+          "description": "Is the Agency's goal to: destroy monsters, study the supernatural, protect people, gain power, or something else?",
+          "options": ["Destroy monsters", "Study the supernatural", "Protect people", "Gain power", "@textbox"]
+        },
+        {
+          "id": "resources",
+          "name": "Resources",
+          "options": ["Well-armed", "Well-financed", "Rigorous training", "Official pull", "Cover identities", "Offices all over", "Good intel", "Recognised authority", "Weird tech gadgets", "Support teams"]
+        },
+        {
+          "id": "red_tape",
+          "name": "Red Tape",
+          "options": ["Dubious motives", "Bureaucratic", "Secretive hierarchy", "Cryptic missions", "Hostile superiors", "Inter-departmental rivalry", "Budget cuts", "Take no prisoners policy", "Live capture policy"]
+        }
+      ]
+    }
+  ],
+  "starting_gear": {
+    "id": "starting_gear",
+    "description": "Pick one serious weapon and two normal weapons.",
+    "options": [
+      {
+        "id": "serious",
+        "name": "Serious weapons",
+        "options": [
+          { "type": "gear", "name": "Assault rifle", "tags": ["3-harm", "far", "area", "loud", "reload"] },
+          { "type": "gear", "name": "Grenade launcher", "tags": ["4-harm", "far", "area", "messy", "loud", "reload"] },
+          { "type": "gear", "name": "Sniper rifle", "tags": ["4-harm", "far"] },
+          { "type": "gear", "name": "Grenades", "tags": ["4-harm", "close", "area", "messy", "loud"] },
+          { "type": "gear", "name": "Submachine gun", "tags": ["3-harm", "close", "area", "loud", "reload"] }
+        ]
+      },
+      {
+        "id": "normal",
+        "name": "Normal weapons",
+        "options": [
+          { "type": "gear", "name": ".38 revolver", "tags": ["2-harm", "close", "reload", "loud"] },
+          { "type": "gear", "name": "9mm", "tags": ["2-harm", "close", "loud"] },
+          { "type": "gear", "name": "Hunting rifle", "tags": ["2-harm", "far", "loud"] },
+          { "type": "gear", "name": "Shotgun", "tags": ["3-harm", "close", "messy"] },
+          { "type": "gear", "name": "Big knife", "tags": ["1-harm", "hand"] }
+        ]
+      },
+      {
+        "id": "armour",
+        "name": "Armour",
+        "description": "You get *either* a flak vest (1-armour hidden) *or* combat armour (2-armour heavy) for protection.",
+        "options": [
+          { "type": "gear", "name": "Flak vest", "tags": ["1-armour", "hidden"] },
+          { "type": "gear", "name": "Combat armour", "tags": ["2-armour", "heavy"] }
+        ]
+      }
+    ]
+  },
+  "getting_started": {
+    "description": "To make your Professional, first pick a name. Then follow the instructions in this playbook to decide your look, ratings, Agency, moves, and gear. Finally, introduce yourself and pick history.",
+    "grant": ["@moves.deal_with_the_agency"],
+    "choose": [
+      { "from": "@agency.employer", "verb": "pick", "count": 1 },
+      { "from": "@agency.goal", "verb": "pick", "count": 1 },
+      { "from": "@agency.resources", "verb": "pick", "count": 2 },
+      { "from": "@agency.red_tape", "verb": "pick", "count": 2 },
+      { "from": "@moves", "verb": "pick", "count": 3 },
+      { "from": "@starting_gear.serious", "verb": "pick", "count": 1 },
+      { "from": "@starting_gear.normal", "verb": "pick", "count": 2 },
+      { "from": "@starting_gear.armour", "verb": "pick", "count": 1 }
+    ]
+  },
+  "look": {
+    "id": "look",
+    "heading": "Look, pick one from each list:",
+    "options": [
+      {
+        "id": "face",
+        "format": "___ face",
+        "options": ["chiseled", "scarred", "unshaven", "soft", "young", "old", "determined", "@textbox"]
+      },
+      {
+        "id": "clothes",
+        "format": "___",
+        "options": ["tailored suit", "shabby suit", "perfect suit", "utility coveralls", "battledress", "paramilitary uniform", "lab coat", "@textbox"]
+      }
+    ]
+  },
+  "ratings_base": {
+    "heading": "Ratings, pick one line:",
+    "options": [
+      { "charm": 0, "cool": 2, "sharp": -1, "tough": 2, "weird": -1 },
+      { "charm": -1, "cool": 2, "sharp": 1, "tough": 1, "weird": 0 },
+      { "charm": 1, "cool": 2, "sharp": 1, "tough": -1, "weird": 0 },
+      { "charm": -1, "cool": 2, "sharp": 1, "tough": 0, "weird": 1 },
+      { "charm": 0, "cool": 2, "sharp": 2, "tough": -1, "weird": -1 }
+    ]
+  },
+  "introductions": {
+    "description": [
+      "When you get here, wait for everyone to catch up so you can do your introductions together.",
+      "Go around the group. On your turn, introduce your Professional by name and look, and tell the group what they know about you."
+    ]
+  },
+  "history": {
+    "description": "Go around the group again. On your turn, pick one for each of the other hunters:",
+    "options": [
+      "Your relationship with them has romantic potential. So far it hasn't gone further.",
+      "They're on the Agency's watch list, and you've been keeping an eye on them.",
+      "You are related. Tell them how close.",
+      "You met on a mission and worked together unofficially. And successfully.",
+      "They've worked with the Agency before, and they're well regarded.",
+      "You were friends back in training, before the Agency recruited you. This could be military, law enforcement, or some weirder school: decide the details between you.",
+      "They pulled you (and maybe your team) out of a terrible FUBARed mission.",
+      "You got sent to \"deal with them\" as a hazard to the Agency's policies one time. Tell them how you resolved this."
+    ]
+  },
+  "improvements": {
+    "id": "improvements",
+    "description": "When you have filled all five experience boxes, you level up. Erase the marks and pick an improvement from the following list:",
+    "options": [
+      {
+        "id": "basic",
+        "name": "Improvements",
+        "options": [
+          {
+            "id": "cool",
+            "type": "improvement",
+            "description": "Get +1 Cool, max +3",
+            "effects": [{ "rating": "cool", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "charm",
+            "type": "improvement",
+            "description": "Get +1 Charm, max +2",
+            "effects": [{ "rating": "charm", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "sharp",
+            "type": "improvement",
+            "description": "Get +1 Sharp, max +2",
+            "effects": [{ "rating": "sharp", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "tough",
+            "type": "improvement",
+            "description": "Get +1 Tough, max +2",
+            "effects": [{ "rating": "tough", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "move_1",
+            "type": "improvement",
+            "description": "Take another Professional move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "move_2",
+            "type": "improvement",
+            "description": "Take another Professional move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "agency",
+            "type": "improvement",
+            "description": "Add a new resource tag for your Agency *or* change a red tape tag",
+            "choose": { "verb": "pick", "count": 1 },
+            "options": [
+              {
+                "id": "resource",
+                "name": "Add a resource tag",
+                "choose": { "from": "@agency.resources", "verb": "pick", "count": 1 }
+              },
+              {
+                "id": "red_tape",
+                "name": "Change a red tape tag",
+                "choose": [
+                  { "from": "@agency.red_tape", "verb": "remove", "count": 1 },
+                  { "from": "@agency.red_tape", "verb": "pick", "count": 1 }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "team",
+            "type": "improvement",
+            "description": "Get command of an Agency team of monster hunters"
+          },
+          {
+            "id": "other_move_1",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "other_move_2",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      },
+      {
+        "id": "advanced",
+        "name": "Advanced Improvements",
+        "description": "After you have leveled up *five* times, you qualify for advanced improvements in addition to these. They're below.",
+        "requires": { "level": 5 },
+        "options": [
+          {
+            "id": "any_rating",
+            "type": "improvement",
+            "description": "Get +1 to any rating, max +3",
+            "choose": { "verb": "pick", "count": 1 },
+            "options": [
+              { "id": "charm", "name": "Charm", "effects": [{ "rating": "charm", "add": 1, "max": 3 }] },
+              { "id": "cool", "name": "Cool", "effects": [{ "rating": "cool", "add": 1, "max": 3 }] },
+              { "id": "sharp", "name": "Sharp", "effects": [{ "rating": "sharp", "add": 1, "max": 3 }] },
+              { "id": "tough", "name": "Tough", "effects": [{ "rating": "tough", "add": 1, "max": 3 }] },
+              { "id": "weird", "name": "Weird", "effects": [{ "rating": "weird", "add": 1, "max": 3 }] }
+            ]
+          },
+          {
+            "id": "change_playbook",
+            "type": "improvement",
+            "description": "Change this hunter to a new type",
+            "special": "change_playbook"
+          },
+          {
+            "id": "second_hunter",
+            "type": "improvement",
+            "description": "Create a second hunter to play as well as this one",
+            "special": "second_hunter"
+          },
+          {
+            "id": "advanced_basic_1",
+            "type": "improvement",
+            "description": "Mark two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "advanced_basic_2",
+            "type": "improvement",
+            "description": "Mark another two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "retire",
+            "type": "improvement",
+            "description": "Retire this hunter to safety",
+            "special": "retire"
+          },
+          {
+            "id": "hire_hunters",
+            "type": "improvement",
+            "description": "Get some or all of the other players' hunters hired by your agency. They get the **deal with the agency** move, as well as salary and benefits."
+          },
+          {
+            "id": "erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          }
+        ]
+      },
+      {
+        "id": "mythic",
+        "name": "Mythic Improvements",
+        "description": "If you have taken at least twelve improvements, at your Keeper's discretion, you can take one of the following improvements by spending more than one improvement.",
+        "requires": { "improvements": 12 },
+        "cost": 2,
+        "options": [
+          {
+            "id": "mythic_erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "mythic_move",
+            "type": "improvement",
+            "description": "Take another Professional move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "mythic_other_move",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      }
+    ]
+  }
+}
