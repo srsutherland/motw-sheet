@@ -230,15 +230,18 @@ const parseSchemas = async (schemas, options) => {
  * types it refers to, for its file's imports.
  * FIXES: generating a type alias also declares the named types in it (Option would declare
  * Reference and PlainText too), so they'd be declared again in the wrong files.
+ * A type that refers to itself (GearList, for its sub-lists) gets its name there too.
  * @param {object} ast a named type
  * @returns {{ outline: object, refs: Set<object> }}
  */
 const outline = (ast) => {
     const refs = new Set();
     // The branches json2ts's generator follows
-    const visit = (node) => {
-        if (node !== ast && node.standaloneName) {
-            refs.add(node);
+    const visit = (node, top = false) => {
+        if (!top && node.standaloneName) {
+            if (node !== ast) {
+                refs.add(node);
+            }
             return { type: 'CUSTOM_TYPE', params: j2ts.toSafeString(node.standaloneName) };
         }
         switch (node.type) {
@@ -252,18 +255,18 @@ const outline = (ast) => {
                 };
             case 'INTERSECTION':
             case 'UNION':
-                return { ...node, params: node.params.map(visit) };
+                return { ...node, params: node.params.map((param) => visit(param)) };
             case 'TUPLE':
                 return {
                     ...node,
-                    params: node.params.map(visit),
+                    params: node.params.map((param) => visit(param)),
                     spreadParam: node.spreadParam && visit(node.spreadParam),
                 };
             default:
                 return node;
         }
     };
-    return { outline: visit(ast), refs };
+    return { outline: visit(ast, true), refs };
 };
 
 /**
