@@ -32,6 +32,14 @@ const findImprovement = (playbook, id) => {
 const refOf = (stored) => (typeof stored === 'string' ? stored : stored?.ref);
 const isText = (stored) => stored?.ref === TEXTBOX;
 
+// What a `replace` choice replaces: { ref, with } -> its ref; free text keeps its text.
+const replacedOf = (stored) => {
+    if (typeof stored === 'string') {
+        return stored;
+    }
+    return isText(stored) ? { ref: TEXTBOX, text: stored.text } : stored.ref;
+};
+
 // A taken improvement's playbook definition, from its reference ("@improvements.basic.weird").
 const improvementOf = (playbook, taken) => {
     const node = resolve(refOf(taken), playbook);
@@ -76,6 +84,23 @@ const toggleChoice = (set, entry) => {
     }
 };
 
+// `replace`: choose (or unchoose) a pick to replace; stored as written until its replacement is
+// set.
+const toggleReplaced = (set, written) => {
+    const at = set.chosen.findIndex((choice) => refOf(choice) === written);
+    if (at >= 0) {
+        set.chosen.splice(at, 1);
+    } else {
+        set.chosen.push(written);
+    }
+};
+
+// `replace`: set what a chosen pick is replaced with ({ ref, with }); null clears it.
+const setReplacement = (set, written, replacement) => {
+    const at = set.chosen.findIndex((choice) => refOf(choice) === written);
+    set.chosen.splice(at, 1, replacement ? { ref: written, with: replacement } : written);
+};
+
 // Set the nth free-text choice in a set ("" removes it).
 const setTextChoice = (set, n, text) => {
     const existing = set.chosen.filter(isText)[n];
@@ -102,11 +127,18 @@ const gettingStartedRules = (h) => {
 };
 
 // What was chosen for a holder's rules, resolved: [{ node, path, written } | { text }]
+// A replacement resolves to { text: "old → new" }.
 const chosenFor = (playbook, holder, record) => rulesOf(holder).flatMap((rule, i) => {
     const options = new Map(optionsOf(rule.from, playbook, holder)
         .map((entry) => [entry.written, entry]));
+    const resolved = (choice) => (isText(choice)
+        ? { text: choice.text }
+        : options.get(refOf(choice)));
+    const label = (entry) => entry?.text ?? entry?.node?.name ?? entry?.node?.description ?? '?';
     return (choiceSet(record, holder, i)?.chosen ?? [])
-        .map((choice) => (isText(choice) ? { text: choice.text } : options.get(refOf(choice))))
+        .map((choice) => (verbOf(rule) === 'replace'
+            ? { text: `${label(resolved(replacedOf(choice)))} → ${label(resolved(choice.with))}` }
+            : resolved(choice)))
         .filter(Boolean);
 });
 
@@ -159,37 +191,43 @@ const hunterState = (h) => {
             // stored choices are matched to options by how they're written
             const options = new Map(optionsOf(rule.from, root, self)
                 .map((entry) => [entry.written, entry]));
-            for (const choice of set.chosen) {
-                if (isText(choice)) {
-                    picks.push({ text: choice.text, container, source, set: toRaw(set) });
-                    continue;
+            // One stored choice, by verb. A replacement ({ ref, with }) removes the old choice
+            // and picks the new one; without `with` yet, it only removes.
+            const apply = (choice, how) => {
+                if (how === 'replace') {
+                    apply(replacedOf(choice), 'remove');
+                    if (choice?.with) {
+                        apply(choice.with, 'pick');
+                    }
+                    return;
                 }
-                const entry = options.get(refOf(choice));
-                if (entry?.literal && verb === 'pick') {
-                    picks.push({
-                        text: entry.text, literal: true, container, source, set: toRaw(set),
-                    });
-                    continue;
-                }
-                if (entry?.literal && verb === 'remove') {
-                    // a plain-string pick (the Professional's red tape)
-                    const at = picks.findIndex((p) => p.literal && p.text === entry.text
+                const entry = isText(choice) ? null : options.get(refOf(choice));
+                const text = isText(choice) ? choice.text : entry?.literal && entry.text;
+                if (text && how === 'remove') {
+                    // free text, or a plain-string option (the Professional's red tape)
+                    const at = picks.findIndex((p) => !p.path && p.text === text
                         && p.container === container);
                     if (at >= 0) {
                         picks.splice(at, 1);
                     }
-                    continue;
+                    return;
+                }
+                if (isText(choice) || (entry?.literal && how === 'pick')) {
+                    picks.push({
+                        text, literal: !isText(choice), container, source, set: toRaw(set),
+                    });
+                    return;
                 }
                 if (!entry?.node) {
-                    continue;
+                    return;
                 }
                 const { path, node } = entry;
-                if (verb === 'cross') {
+                if (how === 'cross') {
                     crosses.push({ path, container, source, set: toRaw(set) });
-                } else if (verb === 'attach') {
+                } else if (how === 'attach') {
                     const by = pathOf(self, root);
                     attached.push({ path, by, node: self, source, set: toRaw(set) });
-                } else if (verb === 'remove') {
+                } else if (how === 'remove') {
                     const at = picks.findIndex((p) => p.path === path);
                     if (at >= 0) {
                         picks.splice(at, 1);
@@ -211,6 +249,9 @@ const hunterState = (h) => {
                         process({ holder: own, record: choice, self: node, source });
                     }
                 }
+            };
+            for (const choice of set.chosen) {
+                apply(choice, verb);
             }
         });
         for (const effect of holder.effects ?? []) {
@@ -416,7 +457,8 @@ const basicMovesByRating = (rating) => basicMoves.options.filter((move) => move.
 export {
     RATINGS, improvementListsOf,
     verbOf, countOf, findImprovement, improvementOf, improvementRef, refOf, isText,
-    choiceSet, grantRecord, pickRecord, toggleChoice, setTextChoice, gettingStartedRules, chosenFor,
+    choiceSet, grantRecord, pickRecord, toggleChoice, toggleReplaced, setReplacement, setTextChoice,
+    gettingStartedRules, chosenFor,
     advancesBasicMoves,
     hunterState, picksUnder, crossedUnder, attachedTo, basicMovesByRating,
     takenImprovements, costOf, improvementBudget, newlyDisabledAt, unspentImprovements, isDisabled,

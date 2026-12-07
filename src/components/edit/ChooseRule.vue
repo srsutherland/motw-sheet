@@ -58,6 +58,41 @@
                         :set="choiceSet(pickRecord(set, entry.written), entry.node, i)"
                     />
                 </div>
+                <!-- replace: what it's replaced with -->
+                <div v-if="isChosen(entry) && verb === 'replace'" class="nested">
+                    <p class="group-name">With:</p>
+                    <ul class="options">
+                        <li v-for="option in replacementsFor(entry)" :key="option.key">
+                            <label>
+                                <input
+                                    type="radio"
+                                    :name="`${uid}-${entry.key}`"
+                                    :checked="refOf(replacementOf(entry)) === option.written"
+                                    @change="replaceWith(entry, option)"
+                                />
+                                <strong v-if="option.node?.name">{{ option.node.name }}</strong>
+                                <MarkdownText v-else :text="option.text" inline />
+                            </label>
+                        </li>
+                        <li v-if="rule.custom">
+                            <label>
+                                <input
+                                    type="radio"
+                                    :name="`${uid}-${entry.key}`"
+                                    :checked="isText(replacementOf(entry))"
+                                    @change="focusTextbox"
+                                />
+                                <input
+                                    type="text"
+                                    class="textbox"
+                                    placeholder="write your own"
+                                    :value="replacementText(entry)"
+                                    @change="replaceWithText(entry, $event.target.value)"
+                                />
+                            </label>
+                        </li>
+                    </ul>
+                </div>
             </li>
         </ul>
     </div>
@@ -69,13 +104,13 @@
 // One `choose` rule (docs/Schema Notes.md: "Choosing"): its options, the hunter's
 // choices for it, and its limits. Fewer than the full count is always allowed;
 // going over a limit needs "bend the rules" (provided by the edit page).
-import { computed, inject, ref, toRaw } from 'vue';
-import { rulesOf } from '@/Hunter';
+import { computed, inject, ref, toRaw, useId } from 'vue';
+import { makeRecord, rulesOf } from '@/Hunter';
 import { useHunter, useHunterState, usePageText } from '@/HunterContext';
-import { lookup, optionsOf, pathOf, refPath } from '@/PlaybookData';
+import { TEXTBOX, lookup, optionsOf, pathOf, refPath } from '@/PlaybookData';
 import {
-    advancesBasicMoves, choiceSet, countOf, isText, overMax, pickRecord, refOf, setTextChoice,
-    toggleChoice, verbOf,
+    advancesBasicMoves, choiceSet, countOf, isText, overMax, pickRecord, refOf, setReplacement,
+    setTextChoice, toggleChoice, toggleReplaced, verbOf,
 } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 import MoveDetails from '../shared/MoveDetails.vue';
@@ -93,7 +128,9 @@ const bendRules = inject('bendRules', ref(false));
 
 const verb = computed(() => verbOf(props.rule));
 const count = computed(() => countOf(props.rule));
-const VERB_LABELS = { pick: 'Pick', cross: 'Cross off', remove: 'Remove', attach: 'Attach to' };
+const VERB_LABELS = {
+    pick: 'Pick', cross: 'Cross off', remove: 'Remove', attach: 'Attach to', replace: 'Replace',
+};
 const verbLabel = computed(() => VERB_LABELS[verb.value]);
 
 // "Mark two basic moves as advanced": picks moves you already have
@@ -109,27 +146,37 @@ const subList = computed(() => {
         : null;
 });
 
-// For "remove" and "attach", the options are the hunter's current picks from the container
-// (or its sub-list: an extra attaches to one of your bases); so are they for "cross" when the
-// container's options are picked (your curse), not had (Tools and Techniques).
-const entries = computed(() => {
-    const options = optionsOf(props.rule.from, hunter.value.playbook, props.self);
+const uid = useId(); // radio group names
+
+const options = computed(() => optionsOf(props.rule.from, hunter.value.playbook, props.self));
+
+// Picks and options by path, or by text for plain-string options
+const keyOf = (item) => item.path ?? (item.literal ? `text:${item.text}` : null);
+
+// The hunter's current picks from the container (or its sub-lists), from other sources
+const picked = computed(() => {
     const path = containerPath.value;
-    // picks by path, or by text for plain-string options
-    const keyOf = (item) => item.path ?? (item.literal ? `text:${item.text}` : null);
-    const picked = new Set(state.value.picks
+    return new Set(state.value.picks
         .filter((p) => keyOf(p) && !isThisSet(p.set)
             && (p.container === path || p.path?.startsWith(`${path}.`)))
         .map(keyOf));
-    if (['remove', 'attach'].includes(verb.value) || (verb.value === 'cross' && picked.size)) {
+});
+
+// For "remove", "attach" and "replace", the options are the hunter's current picks from the
+// container (or its sub-list: an extra attaches to one of your bases); so are they for "cross"
+// when the container's options are picked (your curse), not had (Tools and Techniques).
+const entries = computed(() => {
+    const has = picked.value;
+    if (['remove', 'attach', 'replace'].includes(verb.value)
+        || (verb.value === 'cross' && has.size)) {
         // what this rule removed is no longer picked, but stays listed (checked)
-        return options.filter((entry) => picked.has(keyOf(entry)) || isChosen(entry));
+        return options.value.filter((entry) => has.has(keyOf(entry)) || isChosen(entry));
     }
     // only moves with an advanced result can be marked advanced (not Big Magic)
     if (advancing.value) {
-        return options.filter((entry) => entry.node?.advanced);
+        return options.value.filter((entry) => entry.node?.advanced);
     }
-    return options;
+    return options.value;
 });
 
 const groups = computed(() => {
@@ -166,8 +213,8 @@ const isChosen = (entry) => (entry.textbox
 
 // Picked or gained through another source (another improvement, a grant...).
 const takenElsewhere = (entry) => {
-    // "remove" and "attach" choose from what you already have
-    if (entry.textbox || isChosen(entry) || ['remove', 'attach'].includes(verb.value)) {
+    // "remove", "attach" and "replace" choose from what you already have
+    if (entry.textbox || isChosen(entry) || ['remove', 'attach', 'replace'].includes(verb.value)) {
         return false;
     }
     const s = state.value;
@@ -216,7 +263,33 @@ const isDisabled = (entry) => {
         && limit.inGroup >= limit.max);
 };
 
-const toggle = (entry) => toggleChoice(props.set, entry);
+const toggle = (entry) => (verb.value === 'replace'
+    ? toggleReplaced(props.set, entry.written)
+    : toggleChoice(props.set, entry));
+
+// What can replace a pick: the container's options you don't have (written in, if `custom`)
+const replacementsFor = (entry) => options.value.filter((option) => !option.textbox
+    && option.written !== entry.written && !picked.value.has(keyOf(option)));
+
+const replacementOf = (entry) => chosen.value.find((choice) => refOf(choice) === entry.written)
+    ?.with;
+
+const replacementText = (entry) => {
+    const replacement = replacementOf(entry);
+    return isText(replacement) ? replacement.text : '';
+};
+
+const replaceWith = (entry, option) => setReplacement(props.set, entry.written,
+                                                      makeRecord(option.written, option.node));
+
+// written in: "" clears it
+const replaceWithText = (entry, text) => {
+    const written = text.trim();
+    setReplacement(props.set, entry.written, written && { ref: TEXTBOX, text: written });
+};
+
+const focusTextbox = (event) => event.target.closest('label').querySelector('input.textbox')
+    .focus();
 
 const onlyTextboxes = computed(() => entries.value.every((entry) => entry.textbox));
 
