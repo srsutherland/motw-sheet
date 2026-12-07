@@ -103,8 +103,18 @@ export interface Choices {
  * - a plain-string option: as written
  * - free text: { ref: "@textbox", text }
  * - a choice with its own choices: { ref, chosen } / { ref, choose }
+ * - a replacement (`replace`): what it replaces, then `with`, the choice that replaces it
  */
-export type Choice = Reference | PlainText | TextChoice | RefWithChoices;
+export type Choice = Reference | PlainText | TextChoice | RefWithChoices | Replacement;
+
+/**
+ * A replacement: { ref, with }, or { ref: "@textbox", text, with } for free text
+ */
+export interface Replacement {
+  ref: Reference | PlainText;
+  text?: string;
+  with: Choice;
+}
 
 export interface TextChoice {
   ref: "@textbox";

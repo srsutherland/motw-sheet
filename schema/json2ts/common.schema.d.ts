@@ -112,8 +112,11 @@ export interface ChooseRule {
    * - cross: strike it out, still visible
    * - remove: undo an earlier pick
    * - attach: attach this option to one of your picks, without picking it again
+   * - replace: swap an earlier pick for another option
    */
-  verb: "pick" | "cross" | "remove" | "attach";
+  verb: "pick" | "cross" | "remove" | "attach" | "replace";
+  /** The replacement may be written in (`replace`) */
+  custom?: boolean;
   /** Number of choices */
   count: number;
   /** Minimum number of choices (default: `count`) */

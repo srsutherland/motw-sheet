@@ -112,9 +112,10 @@
       "properties": {
         "from": { "description": "Container to choose from (default `@this`)", "$ref": "#/$defs/ref_from" },
         "verb": {
-          "description": "- pick: add it\n- cross: strike it out, still visible\n- remove: undo an earlier pick\n- attach: attach this option to one of your picks, without picking it again",
-          "enum": ["pick", "cross", "remove", "attach"]
+          "description": "- pick: add it\n- cross: strike it out, still visible\n- remove: undo an earlier pick\n- attach: attach this option to one of your picks, without picking it again\n- replace: swap an earlier pick for another option",
+          "enum": ["pick", "cross", "remove", "attach", "replace"]
         },
+        "custom": { "description": "The replacement may be written in (`replace`)", "type": "boolean" },
         "count": { "description": "Number of choices", "type": "integer", "minimum": 1 },
         "min": { "description": "Minimum number of choices (default: `count`)", "type": "integer", "minimum": 0 },
         "limits": {

@@ -117,13 +117,25 @@
       "not": { "required": ["chosen", "choose"] }
     },
     "choice": {
-      "description": "One choice:\n- a reference: relative to the container it's chosen from (`@bases.blast`), as written there if the option is itself a reference (`@basic_moves.use_magic.heal`), or absolute for another playbook (`@the_spellslinger.moves.practitioner`)\n- a plain-string option: as written\n- free text: { ref: \"@textbox\", text }\n- a choice with its own choices: { ref, chosen } / { ref, choose }",
+      "description": "One choice:\n- a reference: relative to the container it's chosen from (`@bases.blast`), as written there if the option is itself a reference (`@basic_moves.use_magic.heal`), or absolute for another playbook (`@the_spellslinger.moves.practitioner`)\n- a plain-string option: as written\n- free text: { ref: \"@textbox\", text }\n- a choice with its own choices: { ref, chosen } / { ref, choose }\n- a replacement (`replace`): what it replaces, then `with`, the choice that replaces it",
       "anyOf": [
         { "$ref": "common.schema.json#/$defs/reference" },
         { "$ref": "common.schema.json#/$defs/plainText" },
         { "$ref": "#/$defs/textChoice" },
-        { "$ref": "#/$defs/refWithChoices" }
+        { "$ref": "#/$defs/refWithChoices" },
+        { "$ref": "#/$defs/replacement" }
       ]
+    },
+    "replacement": {
+      "description": "A replacement: { ref, with }, or { ref: \"@textbox\", text, with } for free text",
+      "type": "object",
+      "properties": {
+        "ref": { "anyOf": [{ "$ref": "common.schema.json#/$defs/reference" }, { "$ref": "common.schema.json#/$defs/plainText" }] },
+        "text": { "type": "string", "minLength": 1 },
+        "with": { "$ref": "#/$defs/choice" }
+      },
+      "required": ["ref", "with"],
+      "additionalProperties": false
     },
     "textChoice": {
       "type": "object",
