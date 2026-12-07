@@ -31,6 +31,7 @@ Sections: **Decided** (with where it was decided), **Needs** (from the playbook 
 
 - Auto-assigned by default (from the name); an explicit `"id"` overrides
 - Things without a name: case by case
+   - The Professional's granted move: named Deal with the Agency (its advanced improvement calls it that)
 - Improvement ids: explicit, short, unique across *all* improvement lists (not just within one)
    - e.g. `more_combat_magic`, `more_combat_magic_2`, `advanced_basic_1`, `cross_off_tt`
    - Mythic improvements are prefixed `mythic_`
@@ -118,9 +119,10 @@ Limits on a `choose` (exact syntax not final):
 | `"min": 1`, `"min": 2`                  | "one or more" (Wronged), "at least two" (Heat) |
 | `"verb": "pick", "count": 1, "min": 0`  | optional gear |
 | `"verb": "cross", "count": 1`           | Tools & Techniques |
-| limits per sub-list, keyed by reference | Combat Magic (3, at least 1 base), Monstrous natural attacks (2, at least 1 base, at most 1 extra), gear categories |
+| limits per sub-list, keyed by reference | Combat Magic (3, at least 1 base), Monstrous natural attacks (2, at least 1 base, at most 1 extra) |
 
 - A feature with sub-lists is one container: Combat Magic's options are two sub-lists, `bases` and `effects`
+- Gear categories: sub-lists of `starting_gear`, a `getting_started` rule each (Professional: `serious` pick 1, `normal` pick 2, `armour` pick 1)
 - A sub-list can have a `description`: shown under its name on the edit page (Monster Breed's origin and alignment)
 - Monstrous natural attacks: extras `attach` to one of your bases, so an improvement can add an extra to a base you have; the same extra can't be taken twice
 
@@ -140,7 +142,7 @@ Limits on a `choose` (exact syntax not final):
 - A free-text entry is an option like any other: `@textbox`, inline with the rest (look, Chosen material)
 - Once filled in: `{ "ref": "@textbox", "text": "weary" }`
 - Each `@textbox` is picked at most once; for several entries, list it several times (Arcane Reputation: three)
-- Pick one or write your own: plain strings plus a `@textbox` (Monster Breed's origin and alignment)
+- Pick one or write your own: plain strings plus a `@textbox` (Monster Breed's origin and alignment; the Professional's Agency: who you work for, goal)
 
 ```jsonc
 "origin": { "name": "Origin",
@@ -175,6 +177,7 @@ Limits on a `choose` (exact syntax not final):
 - Specials that cost more than one unspent improvement: ignore for now
 - Redo / remove improvements: implementation detail, not a design question
 - "+1 to any rating": sub-options, one per rating, each a fixed effect; `"choose": { "verb": "pick", "count": 1 }`
+- Either/or (Professional: add a resource tag *or* change a red tape tag): sub-options the same way, each with its own choice (change = `remove` + `pick`)
 - Monstrous "Free yourself from the curse": `cross` the curse (stays visible, crossed off), plus -1 Weird
    - Long term, DRY it to `"from": "@shared.improve_any_rating"`
 - "Mark two basic moves as advanced": a pick plus an effect, `advance_basic_move`
@@ -328,6 +331,14 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - `cross` from a container whose options are picked (Curse) offers only your picks; otherwise all options (Tools and Techniques)
 - Saved `computed`: crossed options under `crossed`, separate from `selected`
 - A look trait with no noun: `"format": "___"` (Monstrous `form`: almost human, half human...)
+
+## From implementation (2026-12-06, `professional`)
+
+- A move's rules can pick from its own sub-lists (Mobility: `"from": "@moves.mobility.good"`, `bad`); edit and view pages label each rule with the sub-list's name
+- `remove` works on plain-string picks (red tape)
+- Narrative-only improvements: a description, no effect (Professional: command an Agency team; hire the other hunters)
+- `"on_view": { "description": "" }`: no instructions on the view page once picked (Agency)
+- Battlefield Awareness's +1 armour: text only (armour isn't computed)
 
 # Open questions
 

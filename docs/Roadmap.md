@@ -93,7 +93,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 
 # Known issues
 
-- Initiate's and Professional's granted moves have no name; auto ids need one
+- Initiate's granted move has no name; auto ids need one
 - Edit page is too cluttered; more should be in popups
 - Mythic improvement costs are fixed at 2 (Keeper-chosen schemes are post-MVP)
 - Saves from hunter formats before 0.1.2026.10.16 can only be deleted
