@@ -10,7 +10,7 @@
     --color-dialog-background: #ffffff;
     --color-text: #000000;
 
-    /* rating values, -2 to +4 (Format.js clamps to these) */
+    /* rating values, -2 to +4 (out-of-range values use the nearest) */
     --color-rating--2: darkred;
     --color-rating--1: red;
     --color-rating-0: orange;
@@ -18,13 +18,22 @@
     --color-rating-2: lawngreen;
     --color-rating-3: turquoise;
     --color-rating-4: rebeccapurple;
-    --color-rating-background--2: hsl(0, 100%, 27%, 0.1);
-    --color-rating-background--1: hsl(0, 100%, 50%, 0.1);
-    --color-rating-background-0: hsl(39, 100%, 50%, 0.1);
-    --color-rating-background-1: hsl(60, 100%, 50%, 0.1);
-    --color-rating-background-2: hsl(120, 100%, 50%, 0.1);
-    --color-rating-background-3: hsl(180, 100%, 50%, 0.1);
-    --color-rating-background-4: hsl(270, 50%, 40%, 0.1);
+    /* text: mixed with the text color */
+    --color-rating-text--2: color-mix(in srgb, var(--color-rating--2), var(--color-text) 30%);
+    --color-rating-text--1: color-mix(in srgb, var(--color-rating--1), var(--color-text) 30%);
+    --color-rating-text-0: color-mix(in srgb, var(--color-rating-0), var(--color-text) 30%);
+    --color-rating-text-1: color-mix(in srgb, var(--color-rating-1), var(--color-text) 30%);
+    --color-rating-text-2: color-mix(in srgb, var(--color-rating-2), var(--color-text) 30%);
+    --color-rating-text-3: color-mix(in srgb, var(--color-rating-3), var(--color-text) 30%);
+    --color-rating-text-4: color-mix(in srgb, var(--color-rating-4), var(--color-text) 30%);
+    /* backgrounds */
+    --color-rating-background--2: color-mix(in srgb, var(--color-rating--2) 10%, transparent);
+    --color-rating-background--1: color-mix(in srgb, var(--color-rating--1) 10%, transparent);
+    --color-rating-background-0: color-mix(in srgb, var(--color-rating-0) 10%, transparent);
+    --color-rating-background-1: color-mix(in srgb, var(--color-rating-1) 10%, transparent);
+    --color-rating-background-2: color-mix(in srgb, var(--color-rating-2) 10%, transparent);
+    --color-rating-background-3: color-mix(in srgb, var(--color-rating-3) 10%, transparent);
+    --color-rating-background-4: color-mix(in srgb, var(--color-rating-4) 10%, transparent);
 }
 
 /* HoverPopup, and basic move popups on wikilinks */
@@ -41,13 +50,15 @@
     background-color: var(--color-dialog-background, white);
 }
 
-/* Basic move names and "+Rating" in playbook text, colored by the hunter's rating
-   (--color-<rating> is set where the hunter is provided) */
-.rated[data-rating="charm"] { color: var(--color-charm, inherit); }
-.rated[data-rating="cool"] { color: var(--color-cool, inherit); }
-.rated[data-rating="sharp"] { color: var(--color-sharp, inherit); }
-.rated[data-rating="tough"] { color: var(--color-tough, inherit); }
-.rated[data-rating="weird"] { color: var(--color-weird, inherit); }
+/* Text colored by a rating's value (data-rating): basic move names and "+Rating" in playbook
+   text, ratings lines. Out of range: above 3 as 4 (first rule), below -1 as -2 (second). */
+.rated[data-rating] { color: var(--color-rating-text-4); }
+.rated[data-rating^="-"] { color: var(--color-rating-text--2); }
+.rated[data-rating="-1"] { color: var(--color-rating-text--1); }
+.rated[data-rating="0"] { color: var(--color-rating-text-0); }
+.rated[data-rating="1"] { color: var(--color-rating-text-1); }
+.rated[data-rating="2"] { color: var(--color-rating-text-2); }
+.rated[data-rating="3"] { color: var(--color-rating-text-3); }
 
 header h1 {
     font-family: 'ThirdMan', sans-serif;

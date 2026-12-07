@@ -95,11 +95,10 @@ Deployment: GitHub Pages (see 6)
 - `Markdown.js`
    - Markdown subset for display text
    - Escapes everything first (imported files can carry their own playbook text)
-   - Wikilinks to basic moves and "+Rating" get `class="rated" data-rating`, for their color
+   - Wikilinks to basic moves and "+Rating" get `class="rated"`, `data-rating-name` and (given the hunter's ratings) `data-rating`, for their color
 - `Format.js`
-   - `ratingLineHtml`: "Charm-1, Cool+1, ...", numbers colored by value
-   - `ratingColor`: a value's color variable (`--color-rating-N`, clamped to -2..+4)
-   - `ratingColorVars`: `--color-<rating>` per rating, set on `<main>` (App.vue) for `.rated` text
+   - `ratingLineHtml`: "Charm-1, Cool+1, ...", numbers marked like `.rated` text
+   - `ratingData`: the `data-rating-name` / `data-rating` attributes
 - `Tags.js`
    - Typed gear tags: "1 harm magic" -> `["1-harm", "magic"]`
 

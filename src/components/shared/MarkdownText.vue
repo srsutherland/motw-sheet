@@ -4,7 +4,7 @@
     v-bind="$attrs"
     class="md"
     :class="{ 'in-popup': inPopup }"
-    v-html="renderInline(text)"
+    v-html="renderInline(text, state?.ratings)"
     @mouseover="hover"
     @mouseleave="hovered = null"
     @click="pin"
@@ -14,7 +14,7 @@
     v-bind="$attrs"
     class="md"
     :class="{ 'in-popup': inPopup }"
-    v-html="render(text)"
+    v-html="render(text, state?.ratings)"
     @mouseover="hover"
     @mouseleave="hovered = null"
     @click="pin"
@@ -32,6 +32,7 @@
 // open when clicked (touch screens have no hover), like HoverPopup.
 import { computed, inject, ref, watch } from 'vue';
 import { render, renderInline } from '@/Markdown';
+import { useHunterState } from '@/HunterContext';
 import { basicMoveNamed } from '@/PlaybookData';
 import BasicMoveText from './BasicMoveText.vue';
 
@@ -41,6 +42,9 @@ const props = defineProps({
     text: [String, Array], // paragraphs: a string or an array of them
     inline: Boolean,
 });
+
+// the hunter's ratings color basic move names and "+Rating"
+const state = useHunterState();
 
 // inside a popup, wikilinks are only colored
 const inPopup = inject('inPopup', false);

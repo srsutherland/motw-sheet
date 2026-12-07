@@ -9,14 +9,11 @@ const hunterKey = Symbol('hunter');
 const stateKey = Symbol('hunter state');
 
 // Accepts a ref, a getter, or a plain hunter.
-// Also provides the hunter's computed state (HunterState.js), shared by everything below,
-// and returns it (inject doesn't see its own provide).
+// Also provides the hunter's computed state (HunterState.js), shared by everything below.
 const provideHunter = (hunter) => {
     const ref = toRef(hunter);
     provide(hunterKey, ref);
-    const state = computed(() => (ref.value ? hunterState(ref.value) : null));
-    provide(stateKey, state);
-    return state;
+    provide(stateKey, computed(() => (ref.value ? hunterState(ref.value) : null)));
 };
 
 // Returns a ref to the hunter: `hunter.value` in script, plain `hunter` in templates.

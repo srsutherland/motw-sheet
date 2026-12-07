@@ -5,7 +5,8 @@
             <td>
                 <div
                     class="stat-bubble"
-                    :style="{ backgroundColor: ratingColor(state.ratings[rating], 'background') }"
+                    :data-rating-name="rating"
+                    :data-rating="state.ratings[rating]"
                 >
                     {{ state.ratings[rating] }}
                 </div>
@@ -31,7 +32,6 @@
 import { useHunterState } from '@/HunterContext';
 import { RATINGS, basicMovesByRating } from '@/HunterState';
 import { pathOf } from '@/PlaybookData';
-import { ratingColor } from '@/Format';
 import BasicMoveText from '../shared/BasicMoveText.vue';
 import HoverPopup from '../shared/HoverPopup.vue';
 
@@ -63,5 +63,34 @@ const isAdvanced = (move) => state.value.advanced.has(pathOf(move));
 
 td ul {
     margin: 0;
+}
+
+/* Out of range: above 3 as 4 (first rule), below -1 as -2 (second) */
+.stat-bubble[data-rating] {
+    background-color: var(--color-rating-background-4);
+}
+
+.stat-bubble[data-rating^="-"] {
+    background-color: var(--color-rating-background--2);
+}
+
+.stat-bubble[data-rating="-1"] {
+    background-color: var(--color-rating-background--1);
+}
+
+.stat-bubble[data-rating="0"] {
+    background-color: var(--color-rating-background-0);
+}
+
+.stat-bubble[data-rating="1"] {
+    background-color: var(--color-rating-background-1);
+}
+
+.stat-bubble[data-rating="2"] {
+    background-color: var(--color-rating-background-2);
+}
+
+.stat-bubble[data-rating="3"] {
+    background-color: var(--color-rating-background-3);
 }
 </style>

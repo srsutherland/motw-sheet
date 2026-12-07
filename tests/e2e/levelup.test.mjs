@@ -132,10 +132,25 @@ await page.locator('.basic-moves').getByRole('button', { name: 'Kick Some Ass' }
 check('ratings table popup', [(await popup.innerText()).startsWith('Kick Some Ass'), await popup.locator('.advanced.inactive').count()], [true, 0]);
 await page.locator('.basic-moves').getByRole('button', { name: 'Protect Someone' }).hover();
 check('advanced shown, greyed out until advanced', [await popup.locator('.advanced').count(), await popup.locator('.advanced.inactive').count()], [1, 1]);
-const color = (locator) => locator.evaluate((el) => getComputedStyle(el).color);
+const color = (locator, property = 'color') => locator.evaluate((el, p) => getComputedStyle(el)[p], property);
+// a rating color variable, as computed
+const colorVar = (name) => page.evaluate((n) => {
+    const probe = document.body.appendChild(document.createElement('span'));
+    probe.style.color = `var(${n})`;
+    const computed = getComputedStyle(probe).color;
+    probe.remove();
+    return computed;
+}, name);
 const kickLink = page.locator('.view-feature .term[data-term="kick some ass"]').first();
-check('wikilink colored by its rating (Tough+1)', await color(kickLink), 'rgb(255, 255, 0)');
-check('+Rating colored (Weird+3)', await color(page.locator('.view-feature .rated[data-rating="weird"]').first()), 'rgb(64, 224, 208)');
+check('wikilink colored by its rating (Tough+1)', await color(kickLink), await colorVar('--color-rating-text-1'));
+check('+Rating colored (Weird+3)', await color(page.locator('.view-feature .rated[data-rating-name="weird"]').first()), await colorVar('--color-rating-text-3'));
+// out of range: the nearest color
+const bubble = page.locator('.stat-bubble').first();
+const bubbleAt = async (value) => {
+    await bubble.evaluate((el, v) => el.setAttribute('data-rating', v), value);
+    return color(bubble, 'backgroundColor');
+};
+check('bubbles: above 3 as 4, below -1 as -2', [await bubbleAt('7'), await bubbleAt('-3')], [await colorVar('--color-rating-background-4'), await colorVar('--color-rating-background--2')]);
 await kickLink.hover();
 check('wikilink popup', (await kickLink.locator('.term-popup').innerText()).startsWith('Kick Some Ass'), true);
 check('popup text in the normal color', await color(kickLink.locator('.term-popup')) !== await color(kickLink), true);
@@ -144,7 +159,7 @@ check('popup closes', await page.locator('.term-popup').count(), 0);
 await page.locator('.basic-moves').getByRole('button', { name: 'Manipulate Someone' }).hover();
 const nested = popup.locator('.term[data-term="act under pressure"]');
 await nested.hover();
-check('no popup inside a popup, colored (Cool+2)', [await page.locator('.term-popup').count(), await color(nested)], [0, 'rgb(124, 252, 0)']);
+check('no popup inside a popup, colored (Cool+2)', [await page.locator('.term-popup').count(), await color(nested)], [0, await colorVar('--color-rating-text-2')]);
 await kickLink.click();
 await page.locator('h1.hunter-name').hover();
 check('click keeps it open', await page.locator('.term-popup').count(), 1);
