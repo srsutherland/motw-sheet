@@ -333,11 +333,44 @@ pickP(changeRec, changeTape, 1, 'Hostile superiors');
 pst = S.hunterState(p);
 check('professional: red tape changed', S.picksUnder(pst, `${pr}.agency.red_tape`).map((x) => x.text), ['Bureaucratic', 'Hostile superiors']);
 
+// The Divine: granted gear in the pick list; `replace` (change your mission), written in or not
+const dv = 'the_divine';
+const d = new Hunter(playbooks.find((x) => x.id === dv), 'Gabriel');
+const dpb = d.playbook;
+const dgs = dpb.getting_started;
+d.ratings_base = { ...dpb.ratings_base.options[0] };
+const pickD = (record, holder, i, written) => {
+    const rule = rulesOf(holder)[i];
+    const entry = D.optionsOf(rule.from, dpb, holder).find((o) => o.written === written);
+    S.toggleChoice(S.choiceSet(record, holder, i), entry);
+};
+const [adversary, endOfDays] = dpb.post_moves[0].options;
+pickD(d.getting_started, dgs, 0, adversary);
+pickD(d.getting_started, dgs, 2, '@flaming_sword');
+let dst = S.hunterState(d);
+check('divine: armour granted, weapon picked', dst.gear.map((x) => x.node.name), ['Divine armour', 'Flaming sword']);
+check('divine: mission', S.picksUnder(dst, `${dv}.mission`).map((x) => x.text), [adversary]);
+d.level = 6;
+const changeMission = S.findImprovement(dpb, 'change_mission').improvement;
+d.improvements.push({ ref: S.improvementRef(dpb, changeMission), ...makeChoices(changeMission) });
+const missionRec = d.improvements.at(-1);
+S.toggleReplaced(missionRec, adversary);
+dst = S.hunterState(d);
+check('divine: chosen to replace, nothing yet: removed', S.picksUnder(dst, `${dv}.mission`).map((x) => x.text), []);
+S.setReplacement(missionRec, adversary, endOfDays);
+check('divine: replacement stored', missionRec.chosen, [{ ref: adversary, with: endOfDays }]);
+dst = S.hunterState(d);
+check('divine: mission replaced', S.picksUnder(dst, `${dv}.mission`).map((x) => x.text), [endOfDays]);
+S.setReplacement(missionRec, adversary, { ref: '@textbox', text: 'Find the lost choir' });
+dst = S.hunterState(d);
+check('divine: replaced with your own', S.picksUnder(dst, `${dv}.mission`).map((x) => x.text), ['Find the lost choir']);
+check('divine: improvement shows old → new', S.chosenFor(dpb, changeMission, missionRec).map((c) => c.text), [`${adversary} → Find the lost choir`]);
+
 // Saved hunters against schema/hunter.schema.json: fresh ones, and the ones built above
 for (const playbook of playbooks) {
     check(`schema: new ${playbook.name}`, validate('hunter.schema.json', toSaved(new Hunter(playbook, 'New'))), []);
 }
-for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p]]) {
+for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p], ['Divine', d]]) {
     check(`schema: built ${label}`, validate('hunter.schema.json', JSON.parse(JSON.stringify(toSaved(hunter)))), []);
 }
 check('schema: full, no computed', validate('hunter.schema.json', JSON.parse(JSON.stringify(full))), []);

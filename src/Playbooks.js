@@ -1,3 +1,4 @@
+import divine from '@pb/the-divine.json';
 import expert from '@pb/the-expert.json';
 import monstrous from '@pb/the-monstrous.json';
 import professional from '@pb/the-professional.json';
@@ -6,6 +7,7 @@ import basicMoves from '@pb/basic_moves.json';
 
 // Alphabetical within a book
 const playbooks = [
+    divine,
     expert,
     monstrous,
     professional,
