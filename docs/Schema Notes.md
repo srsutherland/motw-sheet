@@ -68,12 +68,15 @@ Sections: **Decided** (with where it was decided), **Needs** (from the playbook 
 - `"choose"` can be a list, for improvements that do more than one thing
 - Each `choose` rule has a `verb` and its `count`; the hunter's stored choices are references, their meaning comes from the verb:
 
-| Verb     | Meaning                                    | Choosing from |
-| -------- | ------------------------------------------ | --- |
-| `pick`   | add it                                     | the container's options |
-| `cross`  | strike it out; stays visible, crossed off  | the container's options |
-| `remove` | undo an earlier pick                       | the hunter's current picks from that container |
-| `attach` | attach this option to one of your picks    | the hunter's current picks from that container |
+| Verb      | Meaning                                   | Choosing from |
+| --------- | ----------------------------------------- | --- |
+| `pick`    | add it                                    | the container's options |
+| `cross`   | strike it out; stays visible, crossed off | the container's options |
+| `remove`  | undo an earlier pick                      | the hunter's current picks from that container |
+| `attach`  | attach this option to one of your picks   | the hunter's current picks from that container |
+| `replace` | swap an earlier pick for another option   | the hunter's current picks from that container; then one of its other options |
+
+- `replace` with `"custom": true`: the replacement may be written in (the Divine's "a new mission of your creation")
 
 - A choice that belongs to a move or feature lives on that move or feature (`"from": "@this"`, the default when `from` is left out)
    - Gaining it, from `getting_started`, a grant, or an improvement, triggers the choice
@@ -83,10 +86,8 @@ Sections: **Decided** (with where it was decided), **Needs** (from the playbook 
 // on the Tools and Techniques move
 { "choose": { "verb": "cross", "count": 1 } }
 
-// Divine: change your mission (redo = remove + pick)
-{ "choose": [
-    { "from": "@mission", "verb": "remove", "count": 1 },
-    { "from": "@mission", "verb": "pick", "count": 1 } ] }
+// Divine: change your mission
+{ "choose": { "from": "@mission", "verb": "replace", "count": 1, "custom": true } }
 
 // Flake: gain a haven
 { "description": "Gain a haven, like the Expert has, with two options",
@@ -226,9 +227,10 @@ Limits on a `choose` (exact syntax not final):
 - `id` defines (playbook); `ref` points (hunter)
    - A reference with nothing attached is just the string: `"@improvements.weird"`
    - With something attached: `{ ref, chosen }`, `{ ref, cost }`, `{ ref: "@textbox", text }`
+   - A replacement: `{ ref, with }` (`ref`: what it replaces; `with`: a choice, stored as above)
 - Choices are stored under what made you choose them:
    - One rule: `chosen` directly (`{ ref: "@practitioner", chosen: [...] }`)
-   - Several rules: `choose: [{ from, chosen }]`, mirroring the playbook (`getting_started`, Divine's redo)
+   - Several rules: `choose: [{ from, chosen }]`, mirroring the playbook (`getting_started`, Mobility)
       - The nth rule with a given `from` goes with the nth entry with that `from`
       - Shape depends on the rule count; a playbook update that changes it needs a hunter migration
    - `improvements`: in the order taken
@@ -339,6 +341,13 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - Narrative-only improvements: a description, no effect (Professional: command an Agency team; hire the other hunters)
 - `"on_view": { "description": "" }`: no instructions on the view page once picked (Agency)
 - Battlefield Awareness's +1 armour: text only (armour isn't computed)
+
+## From implementation (2026-12-06, `divine`)
+
+- A `replace` choice is stored as what it replaces until its replacement is chosen; until then, it only removes
+- Replacing free text: `{ ref: "@textbox", text, with }` (the edit page doesn't offer it yet)
+- Granted gear can be listed with the gear you pick (Divine armour), shown there as already had
+- Plain-string options are markdown, like other playbook text ("protect them at *any* cost")
 
 # Open questions
 
