@@ -1,5 +1,7 @@
 <template>
 <div class="choose-rule">
+    <!-- a rule picking from one of its object's sub-lists (Mobility's good things) -->
+    <p v-if="subList" class="group-name">{{ subList.name }}:</p>
     <p class="status" :class="{ unmet: remaining > 0 || unmetLimits.length }">
         {{ verbLabel }} {{ optional ? 'up to ' : '' }}{{ count }}
         <span v-if="remaining > 0"> ({{ remaining }} left)</span>
@@ -70,7 +72,7 @@
 import { computed, inject, ref, toRaw } from 'vue';
 import { rulesOf } from '@/Hunter';
 import { useHunter, useHunterState, usePageText } from '@/HunterContext';
-import { optionsOf, pathOf, refPath } from '@/PlaybookData';
+import { lookup, optionsOf, pathOf, refPath } from '@/PlaybookData';
 import {
     advancesBasicMoves, choiceSet, countOf, isText, overMax, pickRecord, refOf, setTextChoice,
     toggleChoice, verbOf,
@@ -100,18 +102,28 @@ const isThisSet = (set) => set === toRaw(props.set);
 
 const containerPath = computed(() => refPath(props.rule.from, hunter.value.playbook, props.self));
 
+const subList = computed(() => {
+    const selfPath = props.self && pathOf(props.self, hunter.value.playbook);
+    return selfPath && containerPath.value.startsWith(`${selfPath}.`)
+        ? lookup(containerPath.value, hunter.value.playbook)
+        : null;
+});
+
 // For "remove" and "attach", the options are the hunter's current picks from the container
 // (or its sub-list: an extra attaches to one of your bases); so are they for "cross" when the
 // container's options are picked (your curse), not had (Tools and Techniques).
 const entries = computed(() => {
     const options = optionsOf(props.rule.from, hunter.value.playbook, props.self);
     const path = containerPath.value;
+    // picks by path, or by text for plain-string options
+    const keyOf = (item) => item.path ?? (item.literal ? `text:${item.text}` : null);
     const picked = new Set(state.value.picks
-        .filter((p) => p.path && !isThisSet(p.set)
-            && (p.container === path || p.path.startsWith(`${path}.`)))
-        .map((p) => p.path));
+        .filter((p) => keyOf(p) && !isThisSet(p.set)
+            && (p.container === path || p.path?.startsWith(`${path}.`)))
+        .map(keyOf));
     if (['remove', 'attach'].includes(verb.value) || (verb.value === 'cross' && picked.size)) {
-        return options.filter((entry) => picked.has(entry.path));
+        // what this rule removed is no longer picked, but stays listed (checked)
+        return options.filter((entry) => picked.has(keyOf(entry)) || isChosen(entry));
     }
     // only moves with an advanced result can be marked advanced (not Big Magic)
     if (advancing.value) {
@@ -154,7 +166,8 @@ const isChosen = (entry) => (entry.textbox
 
 // Picked or gained through another source (another improvement, a grant...).
 const takenElsewhere = (entry) => {
-    if (entry.textbox || isChosen(entry) || verb.value === 'attach') {
+    // "remove" and "attach" choose from what you already have
+    if (entry.textbox || isChosen(entry) || ['remove', 'attach'].includes(verb.value)) {
         return false;
     }
     const s = state.value;

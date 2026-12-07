@@ -171,6 +171,15 @@ const hunterState = (h) => {
                     });
                     continue;
                 }
+                if (entry?.literal && verb === 'remove') {
+                    // a plain-string pick (the Professional's red tape)
+                    const at = picks.findIndex((p) => p.literal && p.text === entry.text
+                        && p.container === container);
+                    if (at >= 0) {
+                        picks.splice(at, 1);
+                    }
+                    continue;
+                }
                 if (!entry?.node) {
                     continue;
                 }
