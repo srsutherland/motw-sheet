@@ -48,7 +48,11 @@
       "type": "array",
       "items": { "$ref": "#/$defs/feature" }
     },
-    "starting_gear": { "$ref": "#/$defs/gearList" },
+    "starting_gear": {
+      "$ref": "#/$defs/gearList",
+      "properties": { "id": { "description": "Reference id", "const": "starting_gear" } },
+      "required": ["id"]
+    },
     "getting_started": { "$ref": "#/$defs/gettingStarted" },
     "look": { "$ref": "#/$defs/look" },
     "ratings_base": {
@@ -147,31 +151,20 @@
       "additionalProperties": false
     },
     "gearList": {
-      "description": "Starting gear options",
-      "type": "object",
-      "properties": {
-        "id": { "description": "Reference id", "const": "starting_gear" },
-        "description": { "description": "The display text from the playbook", "$ref": "common.schema.json#/$defs/paragraphs" },
-        "heading": { "description": "Heading text displayed before the options", "$ref": "common.schema.json#/$defs/markdown" },
-        "options": {
-          "description": "List of options to choose from: gear, or sub-lists of gear (the Professional's serious and normal weapons)",
-          "type": "array",
-          "items": { "anyOf": [{ "$ref": "#/$defs/gear" }, { "$ref": "#/$defs/gearSubList" }] }
-        }
-      },
-      "required": ["id", "options"],
-      "additionalProperties": false
-    },
-    "gearSubList": {
-      "description": "A sub-list of starting gear",
+      "description": "Starting gear options, or a sub-list of them",
       "type": "object",
       "properties": {
         "id": { "$ref": "common.schema.json#/$defs/id" },
         "name": { "description": "Display name", "type": "string" },
         "description": { "description": "The display text from the playbook", "$ref": "common.schema.json#/$defs/paragraphs" },
-        "options": { "description": "List of options to choose from", "type": "array", "items": { "$ref": "#/$defs/gear" } }
+        "heading": { "description": "Heading text displayed before the options", "$ref": "common.schema.json#/$defs/markdown" },
+        "options": {
+          "description": "List of options to choose from: gear, or sub-lists of gear",
+          "type": "array",
+          "items": { "anyOf": [{ "$ref": "#/$defs/gear" }, { "$ref": "#/$defs/gearList" }] }
+        }
       },
-      "required": ["name", "options"],
+      "required": ["options"],
       "additionalProperties": false
     },
     "gettingStarted": {

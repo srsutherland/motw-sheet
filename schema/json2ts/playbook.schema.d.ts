@@ -58,7 +58,10 @@ export interface Playbook {
   moves: MoveList;
   /** Features shown after the moves (Haven). */
   post_moves?: Feature[];
-  starting_gear: GearList;
+  starting_gear: GearList & {
+    /** Reference id */
+    id: "starting_gear";
+  };
   getting_started: GettingStarted;
   look: Look;
   /** Initial ratings arrays */
@@ -148,33 +151,18 @@ export interface MoveList {
 }
 
 /**
- * Starting gear options
+ * Starting gear options, or a sub-list of them
  */
 export interface GearList {
-  /** Reference id */
-  id: "starting_gear";
+  id?: Id;
+  /** Display name */
+  name?: string;
   /** The display text from the playbook */
   description?: Paragraphs;
   /** Heading text displayed before the options */
   heading?: Markdown;
-  /**
-   * List of options to choose from: gear, or sub-lists of gear (the Professional's serious and
-   * normal weapons)
-   */
-  options: (Gear | GearSubList)[];
-}
-
-/**
- * A sub-list of starting gear
- */
-export interface GearSubList {
-  id?: Id;
-  /** Display name */
-  name: string;
-  /** The display text from the playbook */
-  description?: Paragraphs;
-  /** List of options to choose from */
-  options: Gear[];
+  /** List of options to choose from: gear, or sub-lists of gear */
+  options: (Gear | GearList)[];
 }
 
 /**
