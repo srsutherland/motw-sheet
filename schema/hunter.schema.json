@@ -56,6 +56,11 @@
       "type": "array",
       "items": { "$ref": "#/$defs/refWithChoices" }
     },
+    "boons": {
+      "description": "Boons (granted from outside the sheet), in the order added.",
+      "type": "array",
+      "items": { "anyOf": [{ "$ref": "#/$defs/refWithChoices" }, { "$ref": "#/$defs/customBoon" }] }
+    },
     "extra_gear": {
       "description": "Gear added during play.",
       "type": "array",
@@ -162,6 +167,17 @@
           "unevaluatedProperties": false
         }
       ]
+    },
+    "customBoon": {
+      "description": "A boon written in by hand: its definition, then the hunter's choices for it",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/choices" }],
+      "properties": {
+        "custom": { "$ref": "playbook.schema.json#/$defs/boon" },
+        "pending": { "const": true }
+      },
+      "required": ["custom"],
+      "unevaluatedProperties": false
     },
     "computed": {
       "description": "Derived sheet values, not authoritative. Moves and features are copies of the playbook objects, plus `selected` (picked from their options, written like `chosen`) and `crossed`.",

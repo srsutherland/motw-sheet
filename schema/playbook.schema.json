@@ -76,7 +76,18 @@
       "required": ["options"],
       "additionalProperties": false
     },
-    "improvements": { "$ref": "#/$defs/improvements" }
+    "improvements": { "$ref": "#/$defs/improvements" },
+    "boons": {
+      "description": "Boons this playbook gives other hunters (the Professional's Agency hires them)",
+      "type": "object",
+      "properties": {
+        "id": { "description": "Reference id", "const": "boons" },
+        "description": { "description": "The display text", "$ref": "common.schema.json#/$defs/paragraphs" },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/boon" } }
+      },
+      "required": ["id", "options"],
+      "additionalProperties": false
+    }
   },
   "required": [
     "schema_version", "updated", "id", "type", "name", "luck", "harm", "moves",
@@ -255,6 +266,20 @@
         "options": { "description": "List of options to choose from", "type": "array", "items": { "$ref": "#/$defs/improvement" } }
       },
       "required": ["id", "name", "options"],
+      "additionalProperties": false
+    },
+    "boon": {
+      "description": "Something a hunter gets from outside their sheet (the Keeper, another hunter, homebrew), written like an improvement. References are root-relative to the hunter's own playbook, or absolute (`@the_professional.moves.deal_with_the_agency`).",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "description": "Display name", "type": "string" },
+        "description": { "description": "The display text", "$ref": "common.schema.json#/$defs/markdown" },
+        "grant": { "$ref": "common.schema.json#/$defs/grant" },
+        "choose": { "$ref": "common.schema.json#/$defs/choose" },
+        "effects": { "description": "Effects when gained", "type": "array", "items": { "$ref": "common.schema.json#/$defs/effect" } }
+      },
+      "required": ["name", "description"],
       "additionalProperties": false
     },
     "improvement": {

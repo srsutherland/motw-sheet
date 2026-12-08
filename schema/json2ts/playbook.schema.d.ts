@@ -83,6 +83,14 @@ export interface Playbook {
     options: PlainText[];
   };
   improvements: Improvements;
+  /** Boons this playbook gives other hunters (the Professional's Agency hires them) */
+  boons?: {
+    /** Reference id */
+    id: "boons";
+    /** The display text */
+    description?: Paragraphs;
+    options: Boon[];
+  };
 }
 
 export interface Text {
@@ -232,6 +240,24 @@ export interface ImprovementList {
   cost?: number;
   /** List of options to choose from */
   options: Improvement[];
+}
+
+/**
+ * Something a hunter gets from outside their sheet (the Keeper, another hunter, homebrew), written
+ * like an improvement.
+ * References are root-relative to the hunter's own playbook, or absolute
+ * (`@the_professional.moves.deal_with_the_agency`).
+ */
+export interface Boon {
+  id?: Id;
+  /** Display name */
+  name: string;
+  /** The display text */
+  description: Markdown;
+  grant?: Grant;
+  choose?: Choose;
+  /** Effects when gained */
+  effects?: Effect[];
 }
 
 /**

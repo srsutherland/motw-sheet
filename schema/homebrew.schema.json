@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "homebrew.schema.json",
+  "title": "Homebrew",
+  "$comment": "PRELIMINARY. Describes the format as the app uses it today; it isn't a spec to design against, and it changes whenever development needs it. Background and decisions: docs/Schema Notes.md.",
+  "description": "Homebrew boons, offered to every hunter.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "JSON Schema URI",
+      "type": "string"
+    },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "updated": {
+      "description": "Date last changed",
+      "$ref": "common.schema.json#/$defs/dateString"
+    },
+    "id": {
+      "const": "homebrew"
+    },
+    "type": {
+      "const": "homebrew"
+    },
+    "name": {
+      "type": "string"
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "$ref": "playbook.schema.json#/$defs/boon"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "updated",
+    "id",
+    "type",
+    "name",
+    "options"
+  ],
+  "additionalProperties": false
+}

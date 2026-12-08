@@ -6,7 +6,7 @@
  */
 
 import type {DateString, PlainText, Ratings, Reference, Tags} from "./common.schema";
-import type {Playbook} from "./playbook.schema";
+import type {Boon, Playbook} from "./playbook.schema";
 
 /**
  * Choices and plain values;
@@ -55,6 +55,8 @@ export interface Hunter {
   };
   /** In the order taken. */
   improvements: RefWithChoices[];
+  /** Boons (granted from outside the sheet), in the order added. */
+  boons?: (RefWithChoices | CustomBoon)[];
   /** Gear added during play. */
   extra_gear: {
     name: string;
@@ -136,6 +138,14 @@ export type RefWithChoices =
       cost?: number;
       pending?: true;
     });
+
+/**
+ * A boon written in by hand: its definition, then the hunter's choices for it
+ */
+export type CustomBoon = Choices & {
+  custom: Boon;
+  pending?: true;
+};
 
 /**
  * Derived sheet values, not authoritative.

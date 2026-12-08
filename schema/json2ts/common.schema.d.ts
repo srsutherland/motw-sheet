@@ -117,6 +117,12 @@ export interface ChooseRule {
   verb: "pick" | "cross" | "remove" | "attach" | "replace";
   /** The replacement may be written in (`replace`) */
   custom?: boolean;
+  /**
+   * `replace` a whole list: this list goes, with everything taken from it, and `from` gives the
+   * lists that can replace it (`@*.starting_gear`);
+   * the chosen list comes with its playbook's getting_started rules for it
+   */
+  target?: RefPath;
   /** Number of choices */
   count: number;
   /** Minimum number of choices (default: `count`) */

@@ -116,6 +116,10 @@
           "enum": ["pick", "cross", "remove", "attach", "replace"]
         },
         "custom": { "description": "The replacement may be written in (`replace`)", "type": "boolean" },
+        "target": {
+          "description": "`replace` a whole list: this list goes, with everything taken from it, and `from` gives the lists that can replace it (`@*.starting_gear`); the chosen list comes with its playbook's getting_started rules for it",
+          "$ref": "#/$defs/ref_path"
+        },
         "count": { "description": "Number of choices", "type": "integer", "minimum": 1 },
         "min": { "description": "Minimum number of choices (default: `count`)", "type": "integer", "minimum": 0 },
         "limits": {

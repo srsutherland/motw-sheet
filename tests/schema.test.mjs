@@ -8,7 +8,8 @@ import { generateFiles } from '../schema/json2ts/regenerate.mjs';
 const json = (path) => JSON.parse(fs.readFileSync(path, 'utf8'));
 
 for (const file of fs.readdirSync('playbooks').filter((f) => f.endsWith('.json'))) {
-    const schema = file === 'basic_moves.json' ? 'basic-moves.schema.json' : 'playbook.schema.json';
+    const schema = { 'basic_moves.json': 'basic-moves.schema.json', 'homebrew.json': 'homebrew.schema.json' }[file]
+        ?? 'playbook.schema.json';
     check(`${file} matches ${schema}`, validate(schema, json(`playbooks/${file}`)), []);
 }
 for (const file of fs.readdirSync('samples').filter((f) => f.endsWith('.json'))) {
