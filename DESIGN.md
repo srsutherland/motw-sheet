@@ -2,6 +2,12 @@ App to create, view, and edit digital character sheets from the Monster of the W
 
 # Pages
 
+Hunter URLs (`?view={key}`, `?edit={key}`):
+- Key: the hunter's title as words, as written, quotes dropped (`Dave-Johnson-the-Spell-Slinger`), plus the start of the uid if another hunter has the same title (`...-Spell-Slinger-33a3f8`); the uid until named
+- Also accepted: the uid, or any start of a key, ignoring case and punctuation (`dave-john`); the URL then shows the key
+- A start matching several hunters: the home page, listing those
+- The URL follows the name as it's edited
+
 ## root (no query)
 
 From the main page, the user can create a new character sheet or view an existing one.
@@ -13,7 +19,7 @@ From the main page, the user can create a new character sheet or view an existin
 
 A list of playbooks is displayed for the user to choose one. Selecting a playbook will create a new hunter with that playbook and redirect to the ?edit page for that hunter.
 
-## ?view={id}
+## ?view={key}
 
 This page displays the given hunter: everything needed to play, including the rules text of moves and features. It has responsive columns with the following sections:
 
@@ -51,7 +57,7 @@ This page displays the given hunter: everything needed to play, including the ru
 10. History
 11. Improvements taken (annotated with choices)
 
-## ?edit={id}
+## ?edit={key}
 
 This page has responsive columns with the following sections:
 

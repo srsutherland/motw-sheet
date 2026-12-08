@@ -88,10 +88,13 @@ Deployment: GitHub Pages (see 6)
    - `provideHunter`, `useHunter`, `useHunterState`
 - `Storage.js`
    - localStorage, one key per hunter
+   - `savedTitles`: each saved hunter's uid, name and playbook name, without loading it
    - Import/export
    - `toSaved`: adds `updated`, `computed`; playbook last. Options: `playbookRef` (default true), `computed` (default true)
 - `SaveUpgrade.js`
    - `upgradeSave`: one step per breaking format change, each from one version to the next
+- `Routes.js`
+   - Hunter keys for URLs (`Dave-Johnson-the-Spell-Slinger`), and matching a URL's key to hunters
 - `Markdown.js`
    - Markdown subset for display text
    - Escapes everything first (imported files can carry their own playbook text)
@@ -104,7 +107,7 @@ Deployment: GitHub Pages (see 6)
 
 #### Components (`src/components/`)
 
-- `App.vue`: router (`?new`, `?view={id}`, `?edit={id}`, `?styles`; GitHub Pages can't serve other paths), autosave, `provideHunter`
+- `App.vue`: router (`?new`, `?view={key}`, `?edit={key}`, `?styles`; GitHub Pages can't serve other paths), autosave, `provideHunter`
 - `ViewHunter.vue` + `view/`: view page; sections are `View*`; `Track.vue` is the generic box track (luck, harm, experience wrap it)
 - `EditHunter.vue` + `edit/`: edit page; sections are `Edit*` (gear, moves, features, look, ratings, history, improvements), plus the editing parts the view page also uses
    - `ChooseRule.vue`: renders any `choose` rule (options, limits, free text, nested choices)

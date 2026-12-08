@@ -419,5 +419,30 @@ check('markdown: +Rating, not +1 Rating', renderInline('**roll +Tough**, +1 Weir
 // Ratings line
 const { ratingLineHtml } = await load('/src/Format.js');
 check('ratings line', ratingLineHtml({ charm: -1, cool: 0 }), 'Charm<span class="rated" data-rating-name="charm" data-rating="-1">-1</span>, Cool<span class="rated" data-rating-name="cool" data-rating="0">=0</span>');
+// Routes: hunters in URLs by title; the uid without a name, or to tell two apart
+const { titleKey, routeKeys, matchRoute } = await load('/src/Routes.js');
+const dave = { uid: '33a3f834-aaaa', name: 'Dave Johnson', playbook_name: 'The Spell-Slinger' };
+const dave2 = { uid: '77b1c2d0-bbbb', name: 'dave  johnson', playbook_name: 'The Spell-Slinger' };
+const zoe = { uid: 'c0ffee00-cccc', name: "Zoë O'Neill", playbook_name: 'The Divine' };
+const nameless = { uid: 'deadbeef-dddd', name: '', playbook_name: 'The Expert' };
+check('route: title key', titleKey(dave), 'Dave-Johnson-the-Spell-Slinger');
+check('route: case as written, quotes dropped', titleKey({ name: 'Dwayne "the Rock" Johnson', playbook_name: 'The Celebrity' }), 'Dwayne-the-Rock-Johnson-the-Celebrity');
+check('route: all kinds of quotes', titleKey({ name: '“Doc” ‘Q’ `Smith` «X»', playbook_name: 'The Expert' }), 'Doc-Q-Smith-X-the-Expert');
+check('route: letters kept, apostrophes dropped', titleKey(zoe), 'Zoë-ONeill-the-Divine');
+check('route: no name, no title key', titleKey(nameless), '');
+check('route: keys (same title: uid start added; no name: uid)', Object.fromEntries(routeKeys([dave, dave2, zoe, nameless])), {
+    '33a3f834-aaaa': 'Dave-Johnson-the-Spell-Slinger-33a3f8',
+    '77b1c2d0-bbbb': 'dave-johnson-the-Spell-Slinger-77b1c2',
+    'c0ffee00-cccc': 'Zoë-ONeill-the-Divine',
+    'deadbeef-dddd': 'deadbeef-dddd',
+});
+const all = [dave, dave2, zoe, nameless];
+check('route: by uid', matchRoute('77b1c2d0-bbbb', all), ['77b1c2d0-bbbb']);
+check('route: by key', matchRoute('dave-johnson-the-Spell-Slinger-77b1c2', all), ['77b1c2d0-bbbb']);
+check('route: any start, any case or punctuation', [matchRoute('zoë o', all), matchRoute('Zoe', all)], [['c0ffee00-cccc'], []]);
+check('route: a start shared by several', matchRoute('Dave-John', all), ['33a3f834-aaaa', '77b1c2d0-bbbb']);
+check('route: the full title, shared', matchRoute('Dave-Johnson-the-Spell-Slinger', all).length, 2);
+check('route: an exact key beats a longer one', matchRoute('Al-the-Expert', [{ uid: 'a', name: 'Al', playbook_name: 'The Expert' }, { uid: 'b', name: 'Al the Expert Two', playbook_name: 'The Expert' }]), ['a']);
+check('route: nothing', [matchRoute('Nobody', all), matchRoute('--', all)], [[], []]);
 await server.close();
 finish();

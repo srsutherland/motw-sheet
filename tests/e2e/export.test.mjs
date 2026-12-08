@@ -33,7 +33,7 @@ check('imported moves', (await b.locator('.view-move .move-name').allInnerTexts(
 // The converted sample hunter loads
 await b.locator('header a').click();
 await b.locator('input[type=file]').setInputFiles('samples/Dave Johnson the Spell-Slinger.json');
-await b.waitForURL(/view=39e87fd3/);
+await b.waitForURL(/view=Dave-Johnson-the-Spell-Slinger$/);
 check('sample hunter', [(await b.locator('h1.hunter-name').innerText()).includes('Dave Johnson the Spell-Slinger'), await b.locator('.stat-bubble').allInnerTexts()], [true, ['-1', '2', '2', '0', '3']]);
 
 // An old-format file is refused, and an old save is listed as old

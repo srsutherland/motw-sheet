@@ -7,15 +7,19 @@
     </label>
 </section>
 <section id="hunters" v-if="hunters.length">
-    <h2>Hunters</h2>
+    <h2 v-if="filter">Hunters matching “{{ filter.query }}”</h2>
+    <h2 v-else>Hunters</h2>
+    <p v-if="filter">
+        <a href="?" @click.prevent="$emit('change-view', 'action')">All hunters</a>
+    </p>
     <ul>
-        <li v-for="entry in hunters" :key="entry.uid">
+        <li v-for="entry in shown" :key="entry.uid">
             <span v-if="entry.outdated" title="Saved by an older version of the app">
                 {{ entry.label }} (old format)
             </span>
             <a
                 v-else
-                :href="`?view=${entry.uid}`"
+                :href="`?view=${encodeURIComponent(keys.get(entry.uid))}`"
                 @click.prevent="$emit('change-view', 'view', entry.hunter)"
             >
                 {{ entry.hunter.playbook?.emoji }} {{ entry.hunter.toString() }}
@@ -27,18 +31,31 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { listHunters, deleteHunter, importHunter } from '@/Storage';
+import { computed, ref } from 'vue';
+import { listHunters, deleteHunter, importHunter, savedTitles } from '@/Storage';
+import { routeKeys } from '@/Routes';
 
+const props = defineProps({
+    filter: Object, // { query, uids }: only the hunters a URL matched
+});
 const emit = defineEmits(['change-view']);
 
 const hunters = ref(listHunters());
+const keys = ref(routeKeys(savedTitles())); // uid -> the key in its URL
+const shown = computed(() => (props.filter
+    ? hunters.value.filter((entry) => props.filter.uids.includes(entry.uid))
+    : hunters.value));
+
+const refresh = () => {
+    hunters.value = listHunters();
+    keys.value = routeKeys(savedTitles());
+};
 
 const onDelete = (entry) => {
     const label = entry.hunter?.toString() ?? entry.label;
     if (confirm(`Delete ${label}? This can't be undone.`)) {
         deleteHunter(entry.uid);
-        hunters.value = listHunters();
+        refresh();
     }
 };
 

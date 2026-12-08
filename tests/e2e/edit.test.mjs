@@ -12,9 +12,11 @@ await page.goto(BASE);
 await page.getByRole('button', { name: 'New Hunter' }).click();
 await page.locator('#the_spellslinger').click();
 await page.waitForURL(/\?edit=/);
-const id = new URL(page.url()).searchParams.get('edit');
+const uid = new URL(page.url()).searchParams.get('edit');
+check('URL: the uid until named', /^[0-9a-f-]{36}$/.test(uid), true);
 
 await page.locator('.hunter-name input').fill('Alice');
+await page.waitForURL(/edit=Alice-the-Spell-Slinger$/);
 // Pronouns: typed, or filled in by a button
 const pronouns = page.locator('.pronouns input');
 await pronouns.fill('xe/xem');
@@ -89,7 +91,7 @@ check('reload: pronouns', await page.locator('.pronouns input').inputValue(), 't
 
 // Save -> view page
 await page.getByRole('button', { name: 'Save' }).click();
-await page.waitForURL(new RegExp(`view=${id}`));
+await page.waitForURL(/view=Alice-the-Spell-Slinger$/);
 check('view: moves', (await page.locator('.view-move .move-name').allInnerTexts()).map((t) => t.trim()), ['Tools and Techniques:', 'Practitioner:', 'Arcane Reputation:', 'Third Eye:']);
 check('view: gear', (await page.locator('.view-gear li').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim()), ['Ritual knife (1-harm hand)', 'Flashlight (utility)']);
 check('view: ratings', await page.locator('.stat-bubble').allInnerTexts(), ['-1', '1', '1', '0', '2']);

@@ -95,6 +95,23 @@ const listHunters = () => {
     return entries;
 };
 
+/**
+ * The name and playbook of every saved hunter, for URLs (Routes.js), without loading them.
+ * @returns {{ uid: string, name: string, playbook_name: string }[]}
+ */
+const savedTitles = () => {
+    const titles = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key.startsWith(PREFIX)) {
+            const data = JSON.parse(localStorage.getItem(key));
+            const uid = key.slice(PREFIX.length);
+            titles.push({ uid, name: data?.name, playbook_name: data?.playbook_name });
+        }
+    }
+    return titles;
+};
+
 const deleteHunter = (uid) => {
     localStorage.removeItem(PREFIX + uid);
 };
@@ -127,4 +144,7 @@ const importHunter = async (file) => {
     return hunter;
 };
 
-export { toSaved, saveHunter, loadHunter, listHunters, deleteHunter, exportHunter, importHunter };
+export {
+    toSaved, saveHunter, loadHunter, listHunters, savedTitles, deleteHunter,
+    exportHunter, importHunter,
+};

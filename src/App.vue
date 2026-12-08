@@ -4,7 +4,11 @@
 </header>
 
 <main>
-    <ActionList v-if="currentView === 'action'" @change-view="changeView"/>
+    <ActionList
+        v-if="currentView === 'action'"
+        :filter="filter"
+        @change-view="changeView"
+    />
     <NewHunter v-if="currentView === 'new'" @change-view="changeView"/>
     <EditHunter v-if="currentView === 'edit'" @change-view="changeView"/>
     <ViewHunter v-if="currentView === 'view'" @change-view="changeView"/>
@@ -19,45 +23,76 @@ import NewHunter from './components/NewHunter.vue';
 import EditHunter from './components/EditHunter.vue';
 import ViewHunter from './components/ViewHunter.vue';
 import StylesPage from './components/debug/StylesPage.vue';
-import { loadHunter, saveHunter } from './Storage';
+import { loadHunter, saveHunter, savedTitles } from './Storage';
+import { matchRoute, routeKeys } from './Routes';
 import { provideHunter } from './HunterContext';
 
 const currentView = ref('action');
 const hunter = ref(null);
 provideHunter(hunter);
+// a URL naming several hunters: the home page lists only those ({ query, uids })
+const filter = ref(null);
 
 // Routes live in the query string (GitHub Pages can't serve arbitrary paths):
-//   ?          -> action (home)
-//   ?new       -> new
-//   ?view={id} -> view
-//   ?edit={id} -> edit
-//   ?styles    -> styles (a preview of the sheet's styles)
-const urlFor = (view, id) => {
+//   ?           -> action (home)
+//   ?new        -> new
+//   ?view={key} -> view
+//   ?edit={key} -> edit
+//   ?styles     -> styles (a preview of the sheet's styles)
+// A hunter's key is its title, or its uid (Routes.js).
+const urlFor = (view, key) => {
     switch (view) {
         case 'new': return '?new';
-        case 'view': return `?view=${id}`;
-        case 'edit': return `?edit=${id}`;
+        case 'view': return `?view=${encodeURIComponent(key)}`;
+        case 'edit': return `?edit=${encodeURIComponent(key)}`;
         case 'styles': return '?styles';
         default: return '?';
     }
 };
 
-// Set the view from the current URL. Unknown hunter ids fall back to home.
+/**
+ * A hunter's key, by its current name (it may not be saved yet).
+ * @param {Hunter} h - the hunter
+ * @returns {string} its key
+ */
+const keyOf = (h) => routeKeys([...savedTitles().filter((t) => t.uid !== h.uid), h]).get(h.uid);
+
+/**
+ * Replace the URL, without a new history entry, if it changed.
+ * @param {string} url - the query string, e.g. "?view=Dave-Johnson-the-Spell-Slinger"
+ * @returns {void}
+ */
+const replaceUrl = (url) => {
+    if (url !== location.search) {
+        history.replaceState(null, '', url);
+    }
+};
+
+// Set the view from the current URL. A key naming several hunters lists them on the home
+// page; one naming none falls back to home.
 const loadRoute = () => {
     const params = new URLSearchParams(location.search);
-    const id = params.get('view') || params.get('edit');
+    const query = params.get('view') || params.get('edit');
+    filter.value = null;
     if (params.has('new')) {
         currentView.value = 'new';
     } else if (params.has('styles')) {
         currentView.value = 'styles';
-    } else if (id) {
-        hunter.value = loadHunter(id);
-        if (hunter.value) {
-            currentView.value = params.has('edit') ? 'edit' : 'view';
+    } else if (query) {
+        const uids = matchRoute(query, savedTitles());
+        if (uids.length > 1) {
+            filter.value = { query, uids };
+            currentView.value = 'action';
             return;
         }
-        console.error(`No saved hunter with id ${id}`);
-        history.replaceState(null, '', urlFor('action'));
+        hunter.value = uids.length ? loadHunter(uids[0]) : null;
+        if (hunter.value) {
+            currentView.value = params.has('edit') ? 'edit' : 'view';
+            replaceUrl(urlFor(currentView.value, keyOf(hunter.value)));
+            return;
+        }
+        console.error(`No saved hunter named ${query}`);
+        replaceUrl(urlFor('action'));
         currentView.value = 'action';
     } else {
         currentView.value = 'action';
@@ -69,12 +104,20 @@ const changeView = (view, hunter_arg) => {
         hunter.value = hunter_arg;
         saveHunter(hunter_arg);
     }
+    filter.value = null;
     currentView.value = view;
-    history.pushState(null, '', urlFor(view, hunter.value?.uid));
+    history.pushState(null, '', urlFor(view, hunter.value && keyOf(hunter.value)));
 };
 
 // Autosave: any change to the current hunter is written to localStorage
 watch(hunter, (h) => h && saveHunter(h), { deep: true });
+
+// The URL follows the hunter's name as it's edited
+watch(() => hunter.value && [hunter.value.name, hunter.value.playbook_name], () => {
+    if (['view', 'edit'].includes(currentView.value)) {
+        replaceUrl(urlFor(currentView.value, keyOf(hunter.value)));
+    }
+});
 
 window.addEventListener('popstate', loadRoute);
 loadRoute();
