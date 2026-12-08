@@ -1,5 +1,7 @@
 <template>
-<div class="choose-rule">
+<!-- a whole list replaced (your starting gear, by another playbook's) -->
+<ReplaceListRule v-if="rule.target" :rule="rule" :self="self" :set="set" />
+<div v-else class="choose-rule">
     <!-- a rule picking from one of its object's sub-lists (Mobility's good things) -->
     <p v-if="subList" class="group-name">{{ subList.name }}:</p>
     <p class="status" :class="{ unmet: remaining > 0 || unmetLimits.length }">
@@ -114,6 +116,7 @@ import {
 } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 import MoveDetails from '../shared/MoveDetails.vue';
+import ReplaceListRule from './ReplaceListRule.vue';
 
 const props = defineProps({
     rule: { type: Object, required: true },

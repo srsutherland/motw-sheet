@@ -32,6 +32,7 @@
 <ViewFeature v-for="feature in features('post_moves')" :key="feature.path" :feature="feature" />
 <ViewHistory />
 <ViewImprovements />
+<ViewBoons />
 </template>
 
 <script setup>
@@ -45,6 +46,7 @@ import ViewFeature from './view/ViewFeature.vue';
 import ViewGear from './view/ViewGear.vue';
 import ViewHistory from './view/ViewHistory.vue';
 import ViewImprovements from './view/ViewImprovements.vue';
+import ViewBoons from './view/ViewBoons.vue';
 import Move from './view/Move.vue';
 import { exportHunter } from '@/Storage';
 

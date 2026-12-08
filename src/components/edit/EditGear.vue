@@ -2,8 +2,14 @@
 <section id="gear">
     <fieldset>
         <legend>Starting Gear</legend>
-        <MarkdownText :text="startingGear?.description" />
-        <GettingStartedChoices :from="`${hunter.playbook.id}.starting_gear`" />
+        <!-- replaced whole by a boon (another playbook's starting gear) -->
+        <p v-if="replacedWith" class="note">
+            Replaced with {{ replacedWith }}'s starting gear, by a boon (below, under Boons).
+        </p>
+        <template v-else>
+            <MarkdownText :text="startingGear?.description" />
+            <GettingStartedChoices :from="`${hunter.playbook.id}.starting_gear`" />
+        </template>
     </fieldset>
     <fieldset>
         <legend>Other Gear</legend>
@@ -30,19 +36,32 @@
 <script setup>
 // Starting gear (picked from the playbook), then gear added during play
 import { computed } from 'vue';
-import { useHunter } from '@/HunterContext';
+import { useHunter, useHunterState } from '@/HunterContext';
+import { files } from '@/Playbooks';
 import { parseTags } from '@/Tags';
 import MarkdownText from '../shared/MarkdownText.vue';
 import GettingStartedChoices from './GettingStartedChoices.vue';
 
 const hunter = useHunter();
+const state = useHunterState();
 
 const startingGear = computed(() => hunter.value.playbook.starting_gear);
+
+// The playbook whose starting gear replaced this one's, if any ("The Divine")
+const replacedWith = computed(() => {
+    const target = `${hunter.value.playbook.id}.starting_gear`;
+    const replaced = state.value.replaced.findLast((r) => r.target === target);
+    return replaced && (files.get(replaced.list.split('.')[0])?.name ?? replaced.list);
+});
 </script>
 
 <style scoped>
 ul.plain {
     list-style: none;
     padding-left: 0;
+}
+
+.note {
+    font-style: italic;
 }
 </style>
