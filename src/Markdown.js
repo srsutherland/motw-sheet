@@ -1,7 +1,8 @@
 // The small markdown subset used in playbook text (DESIGN.md: "Display text is markdown"):
 // paragraphs (a string, or an array of paragraph strings), **bold**, *italics*,
 // [[wikilinks]] / [[target|text]], and <span class='name'>.
-// Wikilinks to basic moves and "+Rating" carry their rating and its value, for its color.
+// Wikilinks to basic moves and "+Rating" carry their rating and its value, for its color;
+// "+Rating" also shows the value: "+Weird (3)".
 //
 // Everything is escaped first and only those constructs are turned back into HTML:
 // imported hunter files carry their own copy of the playbook, so its text isn't trusted.
@@ -39,16 +40,28 @@ const termHtml = (target, shown, ratings) => {
 };
 
 /**
+ * A rating rolled ("+Weird") as HTML, with the hunter's value if known: "+Weird (3)".
+ * @param {string} match - the text matched, e.g. "+Weird"
+ * @param {string} name - the rating, as written, e.g. "Weird"
+ * @param {object} [ratings] - the hunter's ratings, { charm: -1, cool: 1, ... }
+ * @returns {string} HTML
+ */
+const rollRatingHtml = (match, name, ratings) => {
+    const rating = name.toLowerCase();
+    const value = ratings?.[rating];
+    // kept on one line with its rating
+    const shown = value === undefined ? match : `${match}&nbsp;(${value})`;
+    return `<span class="rated"${ratingData(rating, value)}>${shown}</span>`;
+};
+
+/**
  * Text as inline HTML (paragraphs joined by spaces).
  * @param {string|string[]} text - paragraphs
  * @param {object} [ratings] - the hunter's ratings, for the values of rated text
  * @returns {string} HTML
  */
 const renderInline = (text, ratings) => escape(paragraphs(text, ' ') ?? '')
-    .replace(re_rollRating, (match, name) => {
-        const rating = name.toLowerCase();
-        return `<span class="rated"${ratingData(rating, ratings?.[rating])}>${match}</span>`;
-    })
+    .replace(re_rollRating, (match, name) => rollRatingHtml(match, name, ratings))
     .replace(re_escapedSpan, '<span class="$1">$2</span>')
     .replace(re_wikilink, (match, target, shown) => termHtml(target, shown, ratings))
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')

@@ -100,7 +100,7 @@ The app uses json files in `/playbooks/` as its source of truth.
    - `[[wikilinks]]` to game terms that should have a dotted line and a popup.
       - Basic moves: popup with the move (advanced section greyed out unless advanced); colored by the hunter's rating
       - No popups inside a popup (colored only)
-   - "+Rating" (e.g. "roll +Tough") colored by the hunter's rating
+   - "+Rating" (e.g. "roll +Tough") colored by the hunter's rating, with its value: "+Tough (1)"
    - `<span class='something'>` for stuff with other special tags
 
 ## Hunter class/json

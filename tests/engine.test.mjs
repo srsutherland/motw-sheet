@@ -411,9 +411,10 @@ const { renderInline } = await load('/src/Markdown.js');
 const ratings = { charm: -1, cool: 1, sharp: 5, tough: 0, weird: 2 };
 check('markdown: wikilink to a basic move', renderInline('[[kick some ass]]', ratings), '<span class="term rated" data-rating-name="tough" data-rating="0" data-term="kick some ass">kick some ass</span>');
 check('markdown: wikilink with its own text', renderInline('[[investigate a mystery|investigate]]', ratings), '<span class="term rated" data-rating-name="sharp" data-rating="5" data-term="investigate a mystery">investigate</span>');
+check('markdown: +Rating without a hunter: no value', renderInline('+Tough'), '<span class="rated" data-rating-name="tough">+Tough</span>');
 check('markdown: without a hunter, just the rating', renderInline('[[kick some ass]]'), '<span class="term rated" data-rating-name="tough" data-term="kick some ass">kick some ass</span>');
 check('markdown: basic move without a rating', renderInline('[[Big Magic]]', ratings), '<span class="term" data-term="Big Magic">Big Magic</span>');
-check('markdown: +Rating, not +1 Rating', renderInline('**roll +Tough**, +1 Weird', ratings), '<strong>roll <span class="rated" data-rating-name="tough" data-rating="0">+Tough</span></strong>, +1 Weird');
+check('markdown: +Rating, not +1 Rating', renderInline('**roll +Tough**, +1 Weird', ratings), '<strong>roll <span class="rated" data-rating-name="tough" data-rating="0">+Tough&nbsp;(0)</span></strong>, +1 Weird');
 
 // Ratings line
 const { ratingLineHtml } = await load('/src/Format.js');

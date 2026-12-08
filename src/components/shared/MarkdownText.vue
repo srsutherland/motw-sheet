@@ -113,6 +113,7 @@ watch(() => props.text, () => {
 .md :deep(.term) {
     position: relative;
     text-decoration: underline dotted;
+    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
     cursor: help;
 }
 
