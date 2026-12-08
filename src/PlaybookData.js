@@ -163,6 +163,33 @@ const optionsOf = (ref, root, self) => {
     return entries;
 };
 
+/**
+ * The lists a `from` reference offers whole, for a `replace` with a `target`:
+ * "@*.starting_gear" -> each other playbook's starting gear.
+ * @param {string} ref - the rule's `from`
+ * @param {object} root - the hunter's playbook
+ * @param {object} [self] - the object the rule is written in
+ * @returns {{ key: string, path: string, node: object, written: string, name: string }[]}
+ *     `written`: how a choice of it is stored (absolute for "@*." lists); `name`: its playbook's
+ */
+const listsOf = (ref, root, self) => {
+    const paths = ref.startsWith('@*.')
+        ? [...files.values()]
+            .filter((file) => file.type === 'playbook' && file.id !== root.id)
+            .map((file) => `${file.id}.${ref.slice(3)}`)
+        : [refPath(ref, root, self)];
+    return paths
+        .map((path) => ({ path, node: lookup(path, root) }))
+        .filter(({ node }) => node)
+        .map(({ path, node }) => ({
+            key: path,
+            path,
+            node,
+            written: ref.startsWith('@*.') ? `@${path}` : ref,
+            name: fileFor(path.split('.')[0], root)?.name ?? path,
+        }));
+};
+
 // "@..." in an on_edit / on_view override stands for the object's own value.
 const SPLICE = '@...';
 
@@ -180,4 +207,5 @@ const onPage = (node, key, page) => {
 export {
     TEXTBOX, PLACEABLE, SPLICE, onPage,
     slug, idOf, indexOf, lookup, basicMoveNamed, pathOf, refPath, resolve, isContainer, optionsOf,
+    listsOf,
 };

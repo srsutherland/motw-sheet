@@ -366,11 +366,69 @@ dst = S.hunterState(d);
 check('divine: replaced with your own', S.picksUnder(dst, `${dv}.mission`).map((x) => x.text), ['Find the lost choir']);
 check('divine: improvement shows old → new', S.chosenFor(dpb, changeMission, missionRec).map((c) => c.text), [`${adversary} → Find the lost choir`]);
 
+// Boons: from another playbook (hired by the Agency), homebrew (another playbook's gear, or
+// its whole starting gear list, by its rules), and written in (custom)
+const hired = D.lookup(`${pr}.boons.hired_by_the_agency`);
+const otherGear = D.lookup('homebrew.other_starting_gear');
+const oneItem = D.lookup('homebrew.other_playbook_gear');
+const takeBoon = (hunter, boon) => {
+    hunter.boons.push({ ref: `@${D.pathOf(boon)}`, ...makeChoices(boon) });
+    return hunter.boons.at(-1);
+};
+const bd = new Hunter(playbooks.find((x) => x.id === dv), 'Uriel');
+bd.ratings_base = { ...bd.playbook.ratings_base.options[0] };
+bd.boons.push(`@${D.pathOf(hired)}`);
+let bst = S.hunterState(bd);
+check('boon: hired by the Agency, the move granted', bst.moves.map((x) => x.node.name), ['Deal with the Agency']);
+check('boon: definition by reference', S.boonOf(bd.playbook, bd.boons[0]), hired);
+const itemRec = takeBoon(bd, oneItem);
+const sniper = D.optionsOf(oneItem.choose.from, bd.playbook, oneItem).find((o) => o.written === `@${pr}.starting_gear.serious.sniper_rifle`);
+S.toggleChoice(itemRec, sniper);
+bst = S.hunterState(bd);
+check('boon: an item from another playbook', bst.gear.map((x) => x.node.name), ['Divine armour', 'Sniper rifle']);
+check('boon: shown with what was chosen', S.chosenFor(bd.playbook, oneItem, itemRec).map((c) => c.text ?? c.node.name), ['Sniper rifle']);
+
+// the Professional, with the Divine's starting gear: their own picks go, the Divine's rules come
+const bp = new Hunter(playbooks.find((x) => x.id === pr), 'Dana');
+bp.ratings_base = { ...bp.playbook.ratings_base.options[0] };
+const pickBp = (record, holder, i, written) => {
+    const rule = rulesOf(holder)[i];
+    const entry = D.optionsOf(rule.from, bp.playbook, holder).find((o) => o.written === written);
+    S.toggleChoice(S.choiceSet(record, holder, i), entry);
+};
+pickBp(bp.getting_started, bp.playbook.getting_started, 5, '@sniper_rifle');
+pickBp(bp.getting_started, bp.playbook.getting_started, 7, '@flak_vest');
+const swapRec = takeBoon(bp, otherGear);
+bst = S.hunterState(bp);
+check('boon: no list chosen yet, own gear kept', bst.gear.map((x) => x.node.name), ['Sniper rifle', 'Flak vest']);
+const divineGear = D.listsOf(otherGear.choose.from, bp.playbook, otherGear).find((l) => l.path === `${dv}.starting_gear`);
+check('boon: the lists on offer, one per other playbook', D.listsOf(otherGear.choose.from, bp.playbook, otherGear).map((l) => l.name), ['The Divine', 'The Expert', 'The Monstrous', 'The Spell-Slinger']);
+const divineRules = S.listRules(divineGear.path);
+check('boon: the Divine\'s rules for its gear, absolute', divineRules, { grant: [`@${dv}.starting_gear.divine_armour`], choose: [{ from: `@${dv}.starting_gear`, verb: 'pick', count: 1 }] });
+S.setOnlyChoice(swapRec, { ref: divineGear.written, ...makeChoices(divineRules) });
+bst = S.hunterState(bp);
+check('boon: replaced, the Divine\'s armour granted', bst.gear.map((x) => x.node.name), ['Divine armour']);
+check('boon: what was replaced', bst.replaced, [{ target: `${pr}.starting_gear`, list: `${dv}.starting_gear`, source: '@homebrew.other_starting_gear' }]);
+const thunder = D.optionsOf(divineRules.choose[0].from, bp.playbook, divineRules).find((o) => o.written === '@thunder_hammer');
+S.toggleChoice(S.choiceSet(swapRec.chosen[0], divineRules, 0), thunder);
+bst = S.hunterState(bp);
+check('boon: a weapon picked by the Divine\'s rule', bst.gear.map((x) => x.node.name), ['Divine armour', 'Thunder hammer']);
+check('boon: stored', swapRec, { ref: '@homebrew.other_starting_gear', chosen: [{ ref: `@${dv}.starting_gear`, chosen: ['@thunder_hammer'] }] });
+check('boon: shown as the list, with its picks', S.chosenFor(bp.playbook, otherGear, swapRec).map((c) => c.text), ['The Divine (Thunder hammer)']);
+
+// a custom boon: its own definition, references root-relative to the hunter's playbook
+bp.boons.push({ custom: { name: 'Keeper\'s gift', description: 'One more Professional move.', choose: { from: '@moves', verb: 'pick', count: 1 } }, chosen: [] });
+const custom = bp.boons.at(-1);
+pickBp(custom, custom.custom, 0, '@unfazeable');
+bst = S.hunterState(bp);
+check('boon: custom, picked from your own moves', [bst.moves.map((x) => x.node.name), bst.ratings.cool], [['Deal with the Agency', 'Unfazeable'], bp.playbook.ratings_base.options[0].cool + 1]);
+check('boon: pending ones are dropped on load', Hunter.fromJSON({ ...toSaved(bp), boons: [...bp.boons, { ...custom, pending: true }] }).boons.length, 2);
+
 // Saved hunters against schema/hunter.schema.json: fresh ones, and the ones built above
 for (const playbook of playbooks) {
     check(`schema: new ${playbook.name}`, validate('hunter.schema.json', toSaved(new Hunter(playbook, 'New'))), []);
 }
-for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p], ['Divine', d]]) {
+for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p], ['Divine', d], ['with boons', bd], ['with replaced gear', bp]]) {
     check(`schema: built ${label}`, validate('hunter.schema.json', JSON.parse(JSON.stringify(toSaved(hunter)))), []);
 }
 check('schema: full, no computed', validate('hunter.schema.json', JSON.parse(JSON.stringify(full))), []);

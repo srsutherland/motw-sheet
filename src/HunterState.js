@@ -1,8 +1,8 @@
 import { toRaw } from 'vue';
 import { asList, makeRecord, rulesOf } from '@/Hunter';
-import { basicMoves } from '@/Playbooks';
+import { basicMoves, files } from '@/Playbooks';
 import {
-    TEXTBOX, PLACEABLE, isContainer, lookup, optionsOf, pathOf, refPath, resolve,
+    TEXTBOX, PLACEABLE, isContainer, listsOf, lookup, optionsOf, pathOf, refPath, resolve,
 } from '@/PlaybookData';
 
 // Everything about a hunter that's computed from its choices rather than stored
@@ -49,6 +49,46 @@ const improvementOf = (playbook, taken) => {
 // How the hunter refers to an improvement: root-relative ("@improvements.advanced.any_rating")
 const improvementRef = (playbook, improvement) => `@${pathOf(improvement, playbook)
     .slice(playbook.id.length + 1)}`;
+
+// A boon's definition: its own (`custom`), or the one it refers to
+// ("@the_professional.boons.hired_by_the_agency", "@homebrew.other_starting_gear").
+const boonOf = (playbook, taken) => taken?.custom ?? resolve(refOf(taken), playbook);
+
+// Boons taken (not counting one being picked right now).
+const takenBoons = (h) => (h.boons ?? []).filter((taken) => !taken?.pending);
+
+// One holder per list (so the edit page sees the same object each time): path -> holder
+const listHolders = new Map();
+
+/**
+ * A list as a whole replacement (`replace` with a `target`): the getting_started grants and
+ * rules of its playbook that are for that list, written absolute.
+ * @param {string} path - the list, e.g. "the_divine.starting_gear"
+ * @returns {{ grant: string[], choose: object[] }} a holder, like an improvement
+ */
+const listRules = (path) => {
+    if (!listHolders.has(path)) {
+        const home = files.get(path.split('.')[0]);
+        const gs = home?.getting_started ?? {};
+        const isFor = (ref) => {
+            const at = refPath(ref, home, gs);
+            return at === path || at.startsWith(`${path}.`);
+        };
+        const absolute = (ref) => `@${refPath(ref, home, gs)}`;
+        listHolders.set(path, {
+            grant: asList(gs.grant).filter(isFor).map(absolute),
+            choose: rulesOf(gs).filter((rule) => isFor(rule.from)).map((rule) => ({
+                ...rule,
+                from: absolute(rule.from),
+                ...(rule.limits && {
+                    limits: Object.fromEntries(Object.entries(rule.limits)
+                        .map(([ref, limit]) => [absolute(ref), limit])),
+                }),
+            })),
+        });
+    }
+    return listHolders.get(path);
+};
 
 // The hunter's choices for rule i of `holder`, inside `record` (the hunter's side of it).
 // One rule: the record itself holds `chosen`. Several: `choose: [{ from, chosen }]`, and the
@@ -101,6 +141,11 @@ const setReplacement = (set, written, replacement) => {
     set.chosen.splice(at, 1, replacement ? { ref: written, with: replacement } : written);
 };
 
+// Make `choice` a set's only choice (null clears it): a `replace` with a `target`
+const setOnlyChoice = (set, choice) => {
+    set.chosen.splice(0, set.chosen.length, ...(choice ? [choice] : []));
+};
+
 // Set the nth free-text choice in a set ("" removes it).
 const setTextChoice = (set, n, text) => {
     const existing = set.chosen.filter(isText)[n];
@@ -128,13 +173,24 @@ const gettingStartedRules = (h) => {
 
 // What was chosen for a holder's rules, resolved: [{ node, path, written } | { text }]
 // A replacement resolves to { text: "old → new" }.
+// A replacing list resolves to { text: "The Divine (Flaming sword)" }.
 const chosenFor = (playbook, holder, record) => rulesOf(holder).flatMap((rule, i) => {
+    const label = (entry) => entry?.text ?? entry?.node?.name ?? entry?.node?.description ?? '?';
+    if (rule.target) {
+        const lists = new Map(listsOf(rule.from, playbook, holder)
+            .map((list) => [list.written, list]));
+        return (choiceSet(record, holder, i)?.chosen ?? []).map((choice) => {
+            const list = lists.get(refOf(choice));
+            const picks = list ? chosenFor(playbook, listRules(list.path), choice).map(label) : [];
+            const name = list?.name ?? refOf(choice);
+            return { text: picks.length ? `${name} (${picks.join(', ')})` : name };
+        });
+    }
     const options = new Map(optionsOf(rule.from, playbook, holder)
         .map((entry) => [entry.written, entry]));
     const resolved = (choice) => (isText(choice)
         ? { text: choice.text }
         : options.get(refOf(choice)));
-    const label = (entry) => entry?.text ?? entry?.node?.name ?? entry?.node?.description ?? '?';
     return (choiceSet(record, holder, i)?.chosen ?? [])
         .map((choice) => (verbOf(rule) === 'replace'
             ? { text: `${label(resolved(replacedOf(choice)))} → ${label(resolved(choice.with))}` }
@@ -155,6 +211,7 @@ const hunterState = (h) => {
     const attached = [];
     const gained = new Map(); // path -> { node, source, record }
     const effects = []; // { effect, source }
+    const replaced = []; // a list replaced whole: { target, list, source } (absolute paths)
 
     const gain = (node, source, record) => {
         const path = pathOf(node, root);
@@ -185,6 +242,12 @@ const hunterState = (h) => {
                 return;
             }
             const verb = verbOf(rule);
+            if (rule.target) {
+                for (const choice of set.chosen) {
+                    replaceList(rule, choice, self, source);
+                }
+                return;
+            }
             const container = rule.from.startsWith('@*.')
                 ? rule.from
                 : refPath(rule.from, root, self);
@@ -259,6 +322,30 @@ const hunterState = (h) => {
         }
     };
 
+    // `replace` with a `target`: the target list goes, with everything picked or gained from
+    // it, and the chosen list comes in with its playbook's getting_started rules for it.
+    const replaceList = (rule, choice, self, source) => {
+        const target = refPath(rule.target, root, self);
+        const list = listsOf(rule.from, root, self).find((l) => l.written === refOf(choice));
+        if (!list) {
+            return;
+        }
+        const under = (path) => path === target || path?.startsWith(`${target}.`);
+        for (let i = picks.length - 1; i >= 0; i--) {
+            if (under(picks[i].path) || under(picks[i].container)) {
+                picks.splice(i, 1);
+            }
+        }
+        for (const path of [...gained.keys()]) {
+            if (under(path)) {
+                gained.delete(path);
+            }
+        }
+        replaced.push({ target, list: list.path, source });
+        const holder = listRules(list.path);
+        process({ holder, record: choice, self: holder, source });
+    };
+
     // every hunter has the basic moves
     for (const node of basicMoves.options) {
         gain(node, 'basic_moves');
@@ -269,6 +356,13 @@ const hunterState = (h) => {
         self: root.getting_started,
         source: 'getting_started',
     });
+    // boons: after getting started (so a replaced list is the starting one), before improvements
+    for (const taken of h.boons ?? []) {
+        const boon = boonOf(root, taken);
+        if (boon) {
+            process({ holder: boon, record: taken, self: boon, source: refOf(taken) ?? 'custom' });
+        }
+    }
     const { disabled } = improvementBudget(h);
     for (const taken of h.improvements) {
         const found = improvementOf(root, taken);
@@ -319,6 +413,7 @@ const hunterState = (h) => {
         crosses,
         attached,
         effects,
+        replaced,
         ratings,
         advanced,
         gained: all,
@@ -458,6 +553,7 @@ export {
     RATINGS, improvementListsOf,
     verbOf, countOf, findImprovement, improvementOf, improvementRef, refOf, isText,
     choiceSet, grantRecord, pickRecord, toggleChoice, toggleReplaced, setReplacement, setTextChoice,
+    setOnlyChoice, boonOf, takenBoons, listRules,
     gettingStartedRules, chosenFor,
     advancesBasicMoves,
     hunterState, picksUnder, crossedUnder, attachedTo, basicMovesByRating,
