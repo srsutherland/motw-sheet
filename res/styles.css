@@ -4,11 +4,18 @@
     font-display: swap;
 }
 
+/* Light and dark: each color is light-dark(light, dark), picked by the element's color-scheme
+   (the system's by default; `color-scheme: dark` on an element forces dark inside it) */
 :root {
-    --color-button-background: #ffffff;
-    --color-button-border: #333333;
-    --color-dialog-background: #ffffff;
-    --color-text: #000000;
+    color-scheme: light dark;
+
+    --color-background: light-dark(#ffffff, #1a1a1a);
+    --color-button-background: light-dark(#ffffff, #333333);
+    --color-button-border: light-dark(#333333, #666666);
+    --color-dialog-background: light-dark(#ffffff, #1a1a1a);
+    --color-text: light-dark(#000000, #ffffff);
+    --color-heading: light-dark(#000000, #ffcc00);
+    --color-subtitle: light-dark(#666666, #cccccc);
 
     /* rating values, -2 to +4 (out-of-range values use the nearest) */
     --color-rating--2: darkred;
@@ -69,44 +76,16 @@ header h1 {
 }
 
 .subtitle {
-    color: #666666;
+    color: var(--color-subtitle);
 }
 
-/* Dark Mode */
-@media (prefers-color-scheme: dark) {
-    /* Add your dark mode styles here */
-    body {
-        background-color: #1a1a1a;
-        color: #ffffff;
-    }
+body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
 
-    /* vars */
-    :root {
-        --color-button-background: #333333;
-        --color-button-border: #666666;
-        --color-dialog-background: #1a1a1a;
-        --color-text: #ffffff;
-    }
-    
-    /* Example: Change the color of headings */
-    h1, h2, h3 {
-        color: #ffcc00;
-    }
-    
-    /* Example: Change the background color of buttons */
-    .button {
-        background-color: #333333;
-        color: #ffffff;
-    }
-
-    input, textarea, select, button {
-        background-color: #333333;
-        color: #ffffff;
-    }
-
-    .subtitle {
-        color: #cccccc;
-    }
+h1, h2, h3 {
+    color: var(--color-heading);
 }
 
 a, a:visited {
