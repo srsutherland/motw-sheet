@@ -104,12 +104,13 @@ Deployment: GitHub Pages (see 6)
 
 #### Components (`src/components/`)
 
-- `App.vue`: router (`?new`, `?view={id}`, `?edit={id}`; GitHub Pages can't serve other paths), autosave, `provideHunter`
+- `App.vue`: router (`?new`, `?view={id}`, `?edit={id}`, `?styles`; GitHub Pages can't serve other paths), autosave, `provideHunter`
 - `ViewHunter.vue` + `view/`: view page; sections are `View*`; `Track.vue` is the generic box track (luck, harm, experience wrap it)
 - `EditHunter.vue` + `edit/`: edit page; sections are `Edit*` (gear, moves, features, look, ratings, history, improvements), plus the editing parts the view page also uses
    - `ChooseRule.vue`: renders any `choose` rule (options, limits, free text, nested choices)
    - `AdvancementButton.vue` opens `ImprovementPicker.vue` (the Advancement dialog)
 - `ActionList.vue`: home page (saved hunters, import); `NewHunter.vue` + `new/`: new hunter page
+- `debug/`: `StylesPage.vue`, a styles preview; each `StylesPanel.vue` provides one stub hunter, in one color scheme
 - `shared/`: `MarkdownText.vue` (with basic move popups on wikilinks), `MoveDetails.vue`, `HoverPopup.vue`, `BasicMoveText.vue`
 
 #### Patterns

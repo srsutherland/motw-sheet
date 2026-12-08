@@ -80,6 +80,10 @@ This page has responsive columns with the following sections:
    - The user selects an improvement, and if it offers a choice, the choice is tied to the improvement itself.
    - Improvement choices should be made in a popup window (or dropdown if simple)
 
+## ?styles
+
+A preview of the sheet's styles in light and dark, side by side: stub hunters (ratings -2 to +4, and out of range) shown through the sheet's components.
+
 # Data Model
 
 Format details: `docs/Schema Notes.md`

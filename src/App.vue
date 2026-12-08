@@ -8,6 +8,7 @@
     <NewHunter v-if="currentView === 'new'" @change-view="changeView"/>
     <EditHunter v-if="currentView === 'edit'" @change-view="changeView"/>
     <ViewHunter v-if="currentView === 'view'" @change-view="changeView"/>
+    <StylesPage v-if="currentView === 'styles'" @change-view="changeView"/>
 </main>
 </template>
 
@@ -17,6 +18,7 @@ import ActionList from './components/ActionList.vue';
 import NewHunter from './components/NewHunter.vue';
 import EditHunter from './components/EditHunter.vue';
 import ViewHunter from './components/ViewHunter.vue';
+import StylesPage from './components/debug/StylesPage.vue';
 import { loadHunter, saveHunter } from './Storage';
 import { provideHunter } from './HunterContext';
 
@@ -29,11 +31,13 @@ provideHunter(hunter);
 //   ?new       -> new
 //   ?view={id} -> view
 //   ?edit={id} -> edit
+//   ?styles    -> styles (a preview of the sheet's styles)
 const urlFor = (view, id) => {
     switch (view) {
         case 'new': return '?new';
         case 'view': return `?view=${id}`;
         case 'edit': return `?edit=${id}`;
+        case 'styles': return '?styles';
         default: return '?';
     }
 };
@@ -44,6 +48,8 @@ const loadRoute = () => {
     const id = params.get('view') || params.get('edit');
     if (params.has('new')) {
         currentView.value = 'new';
+    } else if (params.has('styles')) {
+        currentView.value = 'styles';
     } else if (id) {
         hunter.value = loadHunter(id);
         if (hunter.value) {
