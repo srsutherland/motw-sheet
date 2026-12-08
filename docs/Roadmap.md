@@ -85,7 +85,6 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 
 # Later
 
-- Homebrew `replace` from another playbook (e.g. "replace your starting gear with the starting gear from the Divine"): replacements from a different container than the one replaced
 - Keeper view: several hunters on one page (`provideHunter` per hunter)
 - Google Drive sync
 - Share by URL? (using a compressed, minified hunter json as a URL param)
