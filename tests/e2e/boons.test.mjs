@@ -1,0 +1,88 @@
+import { check, finish } from '../check.mjs';
+import { BASE, launch, watchedPage } from './browser.mjs';
+
+const browser = await launch();
+const errors = [];
+const page = await watchedPage(browser, errors);
+
+const section = (legend) => page.locator('fieldset', { has: page.locator(`legend:text-is("${legend}")`) });
+const box = (scope, name) => scope.getByRole('checkbox', { name: new RegExp(`^${name.replace(/[()+.]/g, '\\$&')}`) });
+const dialog = page.locator('dialog');
+
+/**
+ * Start a hunter: name, first ratings line.
+ * @param {string} playbook - its id
+ * @param {string} name - the hunter's name
+ * @returns {Promise<void>}
+ */
+const newHunter = async (playbook, name) => {
+    await page.goto(BASE);
+    await page.getByRole('button', { name: 'New Hunter' }).click();
+    await page.locator(`#${playbook}`).click();
+    await page.waitForURL(/\?edit=/);
+    await page.locator('.hunter-name input').fill(name);
+    await page.locator('#edit-ratings input[type=radio]').first().check();
+};
+const viewMoves = async () => (await page.locator('.view-move .move-name').allInnerTexts()).map((t) => t.trim().replace(/:$/, ''));
+const viewGear = async () => (await page.locator('.view-gear li').allInnerTexts()).map((t) => t.split(' (')[0].trim());
+
+// A Divine, hired by a Professional's Agency: a boon with nothing to choose is added at once
+await newHunter('the_divine', 'Uriel');
+await box(section('Starting Gear'), 'Flaming sword').check();
+const boons = section('Boons');
+await boons.getByRole('button', { name: 'Add a boon' }).click();
+check('from other hunters: the Professional', await dialog.locator('.group-name').allInnerTexts(), ['💼 The Professional']);
+await dialog.getByRole('button', { name: /^Hired by the Agency/ }).click();
+check('added at once', [await dialog.isVisible(), await boons.locator('.boon > p > strong').allInnerTexts()], [false, ['Hired by the Agency']]);
+await boons.getByRole('button', { name: 'Add a boon' }).click();
+check('can\'t be added twice', await dialog.getByRole('button', { name: /^Hired by the Agency/ }).isDisabled(), true);
+
+// Custom JSON: checked, then taken like any other boon
+const custom = dialog.locator('textarea');
+await custom.fill('{ "name": "Gift" }');
+await dialog.getByRole('button', { name: 'Add custom boon' }).click();
+await dialog.locator('.errors li').first().waitFor();
+check('custom: schema errors shown', (await dialog.locator('.errors').innerText()).includes('description'), true);
+await custom.fill(JSON.stringify({ name: 'Gift', description: 'A move from the Spell-Slinger.', choose: { from: '@the_nowhere.moves', verb: 'pick', count: 1 } }));
+await dialog.getByRole('button', { name: 'Add custom boon' }).click();
+await dialog.locator('.errors li', { hasText: 'nothing to choose from' }).waitFor();
+await custom.fill(JSON.stringify({ name: 'Gift', description: 'A move from the Spell-Slinger.', choose: { from: '@the_spellslinger.moves', verb: 'pick', count: 1 } }));
+await dialog.getByRole('button', { name: 'Add custom boon' }).click();
+await box(dialog, 'Third Eye').check();
+await dialog.getByRole('button', { name: 'Take it' }).click();
+await page.getByRole('button', { name: 'Save' }).click();
+await page.waitForURL(/\?view=/);
+check('view: the granted and chosen moves', await viewMoves(), ['Deal with the Agency', 'Third Eye']);
+check('view: boons, below improvements', await page.locator('.view-boons li').allInnerTexts(), ['Hired by the Agency', 'Gift: Third Eye']);
+check('boons come last', await page.locator('section').last().getAttribute('class'), 'view-boons');
+
+// A Professional with a weapon from the Divine: chosen like any other pick
+await newHunter('the_professional', 'Dana');
+await box(section('Starting Gear'), 'Sniper rifle').check();
+await section('Boons').getByRole('button', { name: 'Add a boon' }).click();
+check('from other hunters: none for a Professional', await dialog.locator('section').first().locator('.note').innerText(), 'None yet.');
+await dialog.getByRole('button', { name: /^Gear from another playbook/ }).click();
+await box(dialog, 'Thunder hammer').check();
+await dialog.getByRole('button', { name: 'Take it' }).click();
+await page.getByRole('button', { name: 'Save' }).click();
+await page.waitForURL(/\?view=/);
+check('view: own gear, and the Divine\'s',await viewGear(), ['Sniper rifle', 'Thunder hammer']);
+check('view: the boon', await page.locator('.view-boons li').allInnerTexts(), ['Gear from another playbook: Thunder hammer']);
+const savedBoons = () => page.evaluate(() => Object.keys(localStorage)
+    .filter((key) => key.startsWith('motw-sheet.hunter.'))
+    .map((key) => JSON.parse(localStorage.getItem(key)))
+    .find((h) => h.name === 'Dana').boons);
+const [stored] = await savedBoons();
+check('homebrew: stored in full', [stored.ref, stored.boon.id, stored.chosen], [undefined, 'gear_from_another_playbook', ['@the_divine.starting_gear.thunder_hammer']]);
+
+// removed: the gear goes with it
+await page.getByTitle('Edit').click();
+page.once('dialog', (d) => d.accept());
+await section('Boons').getByTitle('Remove').click();
+await page.getByRole('button', { name: 'Save' }).click();
+await page.waitForURL(/\?view=/);
+check('removed', [await viewGear(), await page.locator('.view-boons').count()], [['Sniper rifle'], 0]);
+
+check('console errors', errors, []);
+await browser.close();
+finish();

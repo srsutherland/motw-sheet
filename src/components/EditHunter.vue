@@ -51,6 +51,7 @@
     <EditRatings />
     <EditHistory />
     <EditImprovements />
+    <EditBoons />
 
     <button @click="$emit('change-view', 'view', hunter)">Save</button>
     <!-- escape valve: lift pick limits -->
@@ -67,6 +68,7 @@ import { ratingLineHtml } from '@/Format';
 import { providePage, useHunter, useHunterState } from '@/HunterContext';
 import { gettingStartedRules } from '@/HunterState';
 import ChooseRule from './edit/ChooseRule.vue';
+import EditBoons from './edit/EditBoons.vue';
 import EditFeature from './edit/EditFeature.vue';
 import EditGear from './edit/EditGear.vue';
 import EditHistory from './edit/EditHistory.vue';
