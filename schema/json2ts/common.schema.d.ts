@@ -142,6 +142,24 @@ export type Choose = ChooseRule | ChooseRule[];
 export type Grant = RefPath | RefPath[];
 
 /**
+ * Something a hunter gets from outside their sheet (the Keeper, another hunter, homebrew), written
+ * like an improvement.
+ * References are root-relative to the hunter's own playbook, or absolute
+ * (`@the_professional.moves.deal_with_the_agency`).
+ */
+export interface Boon {
+  id?: Id;
+  /** Display name */
+  name: string;
+  /** The display text */
+  description: Markdown;
+  grant?: Grant;
+  choose?: Choose;
+  /** Effects when gained */
+  effects?: Effect[];
+}
+
+/**
  * A fixed effect: a rating change (respecting `max`), luck (one-off, when taken), or marking this
  * object's picks of basic moves as advanced.
  */

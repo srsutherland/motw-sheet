@@ -7,5 +7,6 @@
 
 export * from "./basic-moves.schema";
 export * from "./common.schema";
+export * from "./homebrew.schema";
 export * from "./hunter.schema";
 export * from "./playbook.schema";

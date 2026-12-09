@@ -5,7 +5,7 @@
  * and run `npm run schema:types` to regenerate this file.
  */
 
-import type {DateString, PlainText, Ratings, Reference, Tags} from "./common.schema";
+import type {Boon, DateString, PlainText, Ratings, Reference, Tags} from "./common.schema";
 import type {Playbook} from "./playbook.schema";
 
 /**
@@ -55,6 +55,8 @@ export interface Hunter {
   };
   /** In the order taken. */
   improvements: RefWithChoices[];
+  /** Boons (granted from outside the sheet), in the order added. */
+  boons?: (RefWithChoices | BoonCopy)[];
   /** Gear added during play. */
   extra_gear: {
     name: string;
@@ -136,6 +138,14 @@ export type RefWithChoices =
       cost?: number;
       pending?: true;
     });
+
+/**
+ * A boon stored in full (homebrew, custom JSON): its definition, then the hunter's choices for it
+ */
+export type BoonCopy = Choices & {
+  boon: Boon;
+  pending?: true;
+};
 
 /**
  * Derived sheet values, not authoritative.

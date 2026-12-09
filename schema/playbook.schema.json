@@ -76,7 +76,18 @@
       "required": ["options"],
       "additionalProperties": false
     },
-    "improvements": { "$ref": "#/$defs/improvements" }
+    "improvements": { "$ref": "#/$defs/improvements" },
+    "boons": {
+      "description": "Boons this playbook offers other hunters (e.g. the Professional's Agency hires them)",
+      "type": "object",
+      "properties": {
+        "id": { "description": "Reference id", "const": "boons" },
+        "description": { "description": "The display text", "$ref": "common.schema.json#/$defs/paragraphs" },
+        "options": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/boon" } }
+      },
+      "required": ["id", "options"],
+      "additionalProperties": false
+    }
   },
   "required": [
     "schema_version", "updated", "id", "type", "name", "luck", "harm", "moves",

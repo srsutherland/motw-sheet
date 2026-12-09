@@ -6,6 +6,7 @@
  */
 
 import type {
+  Boon,
   Choose,
   DateString,
   Details,
@@ -83,6 +84,17 @@ export interface Playbook {
     options: PlainText[];
   };
   improvements: Improvements;
+  /**
+   * Boons this playbook offers other hunters (e.g.
+   * the Professional's Agency hires them)
+   */
+  boons?: {
+    /** Reference id */
+    id: "boons";
+    /** The display text */
+    description?: Paragraphs;
+    options: Boon[];
+  };
 }
 
 export interface Text {
