@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/playbook.schema.json",
   "schema_version": "0.1.2026.11.25",
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "id": "the_professional",
   "type": "playbook",
   "name": "The Professional",
@@ -379,6 +379,17 @@
             "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
           }
         ]
+      }
+    ]
+  },
+  "boons": {
+    "id": "boons",
+    "options": [
+      {
+        "id": "hired_by_the_agency",
+        "name": "Hired by the Agency",
+        "description": "A Professional got you hired by their Agency: you get the **deal with the Agency** move, as well as salary and benefits.",
+        "grant": "@the_professional.moves.deal_with_the_agency"
       }
     ]
   }

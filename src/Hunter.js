@@ -56,6 +56,7 @@ class Hunter {
     history = []; // { name, option, notes }
     getting_started = undefined; // { grant, choose }, mirroring the playbook's getting_started
     improvements = []; // references, or { ref, chosen, cost }, in the order taken
+    boons = []; // granted from outside the sheet: references, { ref, chosen }, { boon, chosen }
     extra_gear = []; // gear added during play: { name, tags }
     harm = 0;
     unstable = false;
@@ -96,8 +97,9 @@ class Hunter {
             }
             hunter.playbook = copyOf(file);
         }
-        // an improvement still being picked when the page was closed
+        // an improvement or boon still being picked when the page was closed
         hunter.improvements = hunter.improvements.filter((taken) => !taken?.pending);
+        hunter.boons = (hunter.boons ?? []).filter((taken) => !taken?.pending);
         return hunter;
     }
 

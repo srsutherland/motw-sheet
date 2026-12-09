@@ -12,7 +12,7 @@ const server = await createServer({
 });
 const load = (p) => server.ssrLoadModule(p);
 const { Hunter, rulesOf, makeChoices } = await load('/src/Hunter.js');
-const { playbooks } = await load('/src/Playbooks.js');
+const { playbooks, homebrew } = await load('/src/Playbooks.js');
 const D = await load('/src/PlaybookData.js');
 const S = await load('/src/HunterState.js');
 
@@ -366,11 +366,47 @@ dst = S.hunterState(d);
 check('divine: replaced with your own', S.picksUnder(dst, `${dv}.mission`).map((x) => x.text), ['Find the lost choir']);
 check('divine: improvement shows old → new', S.chosenFor(dpb, changeMission, missionRec).map((c) => c.text), [`${adversary} → Find the lost choir`]);
 
+// Boons: from another playbook (hired by the Agency), homebrew (another playbook's gear), and
+// written in (custom)
+const hired = D.lookup(`${pr}.boons.hired_by_the_agency`);
+const oneItem = homebrew.options.find((x) => x.id === 'gear_from_another_playbook');
+const bd = new Hunter(playbooks.find((x) => x.id === dv), 'Uriel');
+bd.ratings_base = { ...bd.playbook.ratings_base.options[0] };
+bd.boons.push(`@${D.pathOf(hired)}`);
+let bst = S.hunterState(bd);
+check('boon: hired by the Agency, the move granted', bst.moves.map((x) => x.node.name), ['Deal with the Agency']);
+check('boon: definition by reference', S.boonOf(bd.playbook, bd.boons[0]), hired);
+// homebrew: copied in full
+bd.boons.push({ boon: structuredClone(oneItem), ...makeChoices(oneItem) });
+const itemRec = bd.boons.at(-1);
+const sniper = D.optionsOf(oneItem.choose.from, bd.playbook, itemRec.boon).find((o) => o.written === `@${pr}.starting_gear.serious.sniper_rifle`);
+S.toggleChoice(itemRec, sniper);
+bst = S.hunterState(bd);
+check('boon: an item from another playbook', bst.gear.map((x) => x.node.name), ['Divine armour', 'Sniper rifle']);
+check('boon: shown with what was chosen', S.chosenFor(bd.playbook, itemRec.boon, itemRec).map((c) => c.text ?? c.node.name), ['Sniper rifle']);
+
+// a Professional with a custom boon
+const bp = new Hunter(playbooks.find((x) => x.id === pr), 'Dana');
+bp.ratings_base = { ...bp.playbook.ratings_base.options[0] };
+const pickBp = (record, holder, i, written) => {
+    const rule = rulesOf(holder)[i];
+    const entry = D.optionsOf(rule.from, bp.playbook, holder).find((o) => o.written === written);
+    S.toggleChoice(S.choiceSet(record, holder, i), entry);
+};
+
+// a custom boon: its own definition, references root-relative to the hunter's playbook
+bp.boons.push({ boon: { name: 'Keeper\'s gift', description: 'One more Professional move.', choose: { from: '@moves', verb: 'pick', count: 1 } }, chosen: [] });
+const custom = bp.boons.at(-1);
+pickBp(custom, custom.boon, 0, '@unfazeable');
+bst = S.hunterState(bp);
+check('boon: custom, picked from your own moves', [bst.moves.map((x) => x.node.name), bst.ratings.cool], [['Deal with the Agency', 'Unfazeable'], bp.playbook.ratings_base.options[0].cool + 1]);
+check('boon: pending ones are dropped on load', Hunter.fromJSON({ ...toSaved(bp), boons: [...bp.boons, { ...custom, pending: true }] }).boons.length, 1);
+
 // Saved hunters against schema/hunter.schema.json: fresh ones, and the ones built above
 for (const playbook of playbooks) {
     check(`schema: new ${playbook.name}`, validate('hunter.schema.json', toSaved(new Hunter(playbook, 'New'))), []);
 }
-for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p], ['Divine', d]]) {
+for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p], ['Divine', d], ['with boons', bd], ['with a custom boon', bp]]) {
     check(`schema: built ${label}`, validate('hunter.schema.json', JSON.parse(JSON.stringify(toSaved(hunter)))), []);
 }
 check('schema: full, no computed', validate('hunter.schema.json', JSON.parse(JSON.stringify(full))), []);

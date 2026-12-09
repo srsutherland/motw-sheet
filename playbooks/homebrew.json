@@ -1,0 +1,16 @@
+{
+  "$schema": "../schema/homebrew.schema.json",
+  "schema_version": "0.1.2026.11.25",
+  "updated": "2026-12-08",
+  "id": "homebrew",
+  "type": "homebrew",
+  "name": "Homebrew",
+  "options": [
+    {
+      "id": "gear_from_another_playbook",
+      "name": "Gear from another playbook",
+      "description": "Add an item from another playbook's starting gear.",
+      "choose": { "from": "@*.starting_gear", "verb": "pick", "count": 1 }
+    }
+  ]
+}

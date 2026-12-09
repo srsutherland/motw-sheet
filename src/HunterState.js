@@ -50,6 +50,13 @@ const improvementOf = (playbook, taken) => {
 const improvementRef = (playbook, improvement) => `@${pathOf(improvement, playbook)
     .slice(playbook.id.length + 1)}`;
 
+// A boon's definition: stored in full (`boon`: homebrew, custom JSON), or the one it refers to
+// ("@the_professional.boons.hired_by_the_agency").
+const boonOf = (playbook, taken) => taken?.boon ?? resolve(refOf(taken), playbook);
+
+// Boons taken (not counting one being picked right now).
+const takenBoons = (h) => (h.boons ?? []).filter((taken) => !taken?.pending);
+
 // The hunter's choices for rule i of `holder`, inside `record` (the hunter's side of it).
 // One rule: the record itself holds `chosen`. Several: `choose: [{ from, chosen }]`, and the
 // nth rule with a given `from` goes with the nth entry with that `from`.
@@ -269,6 +276,13 @@ const hunterState = (h) => {
         self: root.getting_started,
         source: 'getting_started',
     });
+    // boons: after getting started, before improvements
+    for (const taken of h.boons ?? []) {
+        const boon = boonOf(root, taken);
+        if (boon) {
+            process({ holder: boon, record: taken, self: boon, source: refOf(taken) ?? 'boon' });
+        }
+    }
     const { disabled } = improvementBudget(h);
     for (const taken of h.improvements) {
         const found = improvementOf(root, taken);
@@ -458,6 +472,7 @@ export {
     RATINGS, improvementListsOf,
     verbOf, countOf, findImprovement, improvementOf, improvementRef, refOf, isText,
     choiceSet, grantRecord, pickRecord, toggleChoice, toggleReplaced, setReplacement, setTextChoice,
+    boonOf, takenBoons,
     gettingStartedRules, chosenFor,
     advancesBasicMoves,
     hunterState, picksUnder, crossedUnder, attachedTo, basicMovesByRating,
