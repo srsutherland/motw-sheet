@@ -48,6 +48,16 @@ check('old import refused', dialogs[0]?.includes('older version'), true);
 await b.evaluate(() => localStorage.setItem('motw-sheet.hunter.old-2', JSON.stringify({ uid: 'old-2', name: 'Ancient', playbook_name: 'The Spell-Slinger' })));
 await b.reload();
 check('old save listed', (await b.locator('#hunters li').allInnerTexts()).some((t) => t.includes('Ancient the Spell-Slinger (old format)')), true);
+
+// Downloads from the home list are the saved text, as is, old formats too
+const downloadFrom = async (text, uid) => {
+    const row = b.locator('#hunters li', { hasText: text });
+    const [saved] = await Promise.all([b.waitForEvent('download'), row.getByTitle('Download as saved').click()]);
+    const stored = await b.evaluate((key) => localStorage.getItem(key), `motw-sheet.hunter.${uid}`);
+    return [saved.suggestedFilename(), fs.readFileSync(await saved.path(), 'utf8') === stored];
+};
+check('download: current', await downloadFrom('Exported', data.uid), ['Exported the Spell-Slinger.json', true]);
+check('download: old format', await downloadFrom('Ancient', 'old-2'), ['Ancient the Spell-Slinger.json', true]);
 await b.goto(`${BASE}?view=old-2`);
 check('old save not opened', new URL(b.url()).search, '');
 

@@ -24,6 +24,7 @@
             >
                 {{ entry.hunter.playbook?.emoji }} {{ entry.hunter.toString() }}
             </a>
+            <button @click="onDownload(entry)" title="Download as saved">⬇</button>
             <button @click="onDelete(entry)" title="Delete">🗑</button>
         </li>
     </ul>
@@ -32,7 +33,7 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { listHunters, deleteHunter, importHunter, savedTitles } from '@/Storage';
+import { listHunters, deleteHunter, downloadSaved, importHunter, savedTitles } from '@/Storage';
 import { routeKeys } from '@/Routes';
 
 const props = defineProps({
@@ -51,8 +52,19 @@ const refresh = () => {
     keys.value = routeKeys(savedTitles());
 };
 
+/**
+ * An entry's name, for messages and file names.
+ * @param {object} entry - from listHunters
+ * @returns {string}
+ */
+const labelOf = (entry) => entry.hunter?.toString() || entry.label || entry.uid;
+
+const onDownload = (entry) => {
+    downloadSaved(entry.uid, labelOf(entry));
+};
+
 const onDelete = (entry) => {
-    const label = entry.hunter?.toString() ?? entry.label;
+    const label = labelOf(entry);
     if (confirm(`Delete ${label}? This can't be undone.`)) {
         deleteHunter(entry.uid);
         refresh();

@@ -116,13 +116,33 @@ const deleteHunter = (uid) => {
     localStorage.removeItem(PREFIX + uid);
 };
 
-const exportHunter = (hunter) => {
-    const blob = new Blob([JSON.stringify(toSaved(hunter), null, 2)], { type: 'application/json' });
+/**
+ * Offer text to the user as a JSON file.
+ * @param {string} text - the file's contents
+ * @param {string} name - the file name, without `.json`
+ * @returns {void}
+ */
+const downloadJson = (text, name) => {
+    const blob = new Blob([text], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${hunter.toString()}.json`;
+    a.download = `${name}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
+};
+
+const exportHunter = (hunter) => {
+    downloadJson(JSON.stringify(toSaved(hunter), null, 2), hunter.toString());
+};
+
+/**
+ * Download a saved hunter exactly as it's stored, in any format version.
+ * @param {string} uid - the hunter's uid
+ * @param {string} name - the file name, without `.json`
+ * @returns {void}
+ */
+const downloadSaved = (uid, name) => {
+    downloadJson(localStorage.getItem(PREFIX + uid), name);
 };
 
 // Returns the imported hunter, or null if the user declined to overwrite.
@@ -146,5 +166,5 @@ const importHunter = async (file) => {
 
 export {
     toSaved, saveHunter, loadHunter, listHunters, savedTitles, deleteHunter,
-    exportHunter, importHunter,
+    exportHunter, downloadSaved, importHunter,
 };

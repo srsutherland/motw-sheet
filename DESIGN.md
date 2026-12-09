@@ -13,6 +13,7 @@ Hunter URLs (`?view={key}`, `?edit={key}`):
 From the main page, the user can create a new character sheet or view an existing one.
 
 - Import a hunter from a file
+- Download a hunter as saved (old formats too)
 - Delete a hunter (with confirmation)
 
 ## ?new
