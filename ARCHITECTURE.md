@@ -19,6 +19,7 @@ motw-sheet/
 │   ├── PlaybookData.js       # Ids, paths, @ references
 │   ├── Playbooks.js          # Loads the playbook JSON
 │   ├── Storage.js            # localStorage, import/export
+│   ├── Validate.js           # Custom boons, checked against schema/
 │   ├── SaveUpgrade.js        # Old saves to the current format
 │   ├── Markdown.js           # Display-text markdown subset
 │   ├── Format.js             # Text formatting (ratings lines)
@@ -72,6 +73,7 @@ Deployment: GitHub Pages (see 6)
 - `Playbooks.js`
    - Imports the playbook JSON files
    - `files`: file id (`the_spellslinger`, `basic_moves`...) -> data
+   - `homebrew`: homebrew boons (copied into a hunter in full, never referenced)
 - `PlaybookData.js`
    - Auto ids, path index, `@` reference resolution
    - `optionsOf`: a container's options, each with its `written` form
@@ -84,6 +86,7 @@ Deployment: GitHub Pages (see 6)
    - `hunterState(h)`: moves, features, gear, ratings, picks, cross-offs, advanced basic moves
    - Choice editing: `choiceSet`, `toggleChoice`, `setTextChoice`
    - Improvements: budget, disabled, availability, costs
+   - Boons: `boonOf`, `takenBoons`
 - `HunterContext.js`
    - `provideHunter`, `useHunter`, `useHunterState`
 - `Storage.js`
@@ -93,6 +96,8 @@ Deployment: GitHub Pages (see 6)
    - `toSaved`: adds `updated`, `computed`; playbook last. Options: `playbookRef` (default true), `computed` (default true)
 - `SaveUpgrade.js`
    - `upgradeSave`: one step per breaking format change, each from one version to the next
+- `Validate.js`
+   - `readCustomBoon`: a boon written as JSON, checked against the schema (ajv, loaded on first use) and its references
 - `Routes.js`
    - Hunter keys for URLs (`Dave-Johnson-the-Spell-Slinger`), and matching a URL's key to hunters
 - `Markdown.js`
@@ -109,9 +114,10 @@ Deployment: GitHub Pages (see 6)
 
 - `App.vue`: router (`?new`, `?view={key}`, `?edit={key}`, `?styles`; GitHub Pages can't serve other paths), autosave, `provideHunter`
 - `ViewHunter.vue` + `view/`: view page; sections are `View*`; `Track.vue` is the generic box track (luck, harm, experience wrap it)
-- `EditHunter.vue` + `edit/`: edit page; sections are `Edit*` (gear, moves, features, look, ratings, history, improvements), plus the editing parts the view page also uses
+- `EditHunter.vue` + `edit/`: edit page; sections are `Edit*` (gear, moves, features, look, ratings, history, improvements, boons), plus the editing parts the view page also uses
    - `ChooseRule.vue`: renders any `choose` rule (options, limits, free text, nested choices)
    - `AdvancementButton.vue` opens `ImprovementPicker.vue` (the Advancement dialog)
+   - `EditBoons.vue` opens `BoonPicker.vue` (the "Add a boon" dialog)
 - `ActionList.vue`: home page (saved hunters, import); `NewHunter.vue` + `new/`: new hunter page
 - `debug/`: `StylesPage.vue`, a styles preview; each `StylesPanel.vue` provides one stub hunter, in one color scheme
 - `shared/`: `MarkdownText.vue` (with basic move popups on wikilinks), `MoveDetails.vue`, `HoverPopup.vue`, `BasicMoveText.vue`

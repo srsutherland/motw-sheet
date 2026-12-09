@@ -57,6 +57,7 @@ This page displays the given hunter: everything needed to play, including the ru
 9. "Post-moves" section(s), if any (playbook-specific features)
 10. History
 11. Improvements taken (annotated with choices)
+12. Boons (annotated with choices)
 
 ## ?edit={key}
 
@@ -86,6 +87,9 @@ This page has responsive columns with the following sections:
    - Improvements provide either a pre-determined increase or provide a reference to some list you can choose from
    - The user selects an improvement, and if it offers a choice, the choice is tied to the improvement itself.
    - Improvement choices should be made in a popup window (or dropdown if simple)
+10. Boons (working name: things granted from outside the sheet: the Keeper, another hunter, homebrew)
+   - Manage those taken (edit choices, remove with confirmation)
+   - "Add a boon" dialog: from other hunters (another playbook's boons, e.g. hired by the Professional's Agency), homebrew (gear from another playbook), custom JSON
 
 ## ?styles
 

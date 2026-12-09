@@ -190,6 +190,41 @@ Limits on a `choose` (exact syntax not final):
 - Leveling up can be skipped; the improvement stays unspent (e.g. to save up for a mythic one)
 - An improvement can be taken before all its choices are made
 
+## Boons
+
+Working name: things granted from outside the sheet (the Keeper, another hunter, homebrew).
+
+- A playbook declares what it gives other hunters in a top-level `boons` list; the edit page offers every other playbook's (`@*.boons`)
+- Homebrew boons: their own file, `playbooks/homebrew.json`; copied into the hunter in full when taken, never referenced
+   - Ids can be long, for clarity (`gear_from_another_playbook`)
+- Written like improvements (grant / choose / effects)
+- Stored in the hunter's `boons`, written like improvements; applied after `getting_started`, before improvements
+   - A boon stored in full: wrapped, with the hunter's choices beside it (`{ boon, chosen }`)
+- "Add an item from another playbook": gear only
+- Custom JSON: one boon in the playbook format, checked against the schema, stored in full
+- Edit page: at the bottom, like improvements ("Add a boon" dialog: from other hunters, homebrew, custom JSON); view page: their own list, below improvements
+
+```jsonc
+// the-professional.json
+"boons": { "id": "boons", "options": [
+  { "id": "hired_by_the_agency", "name": "Hired by the Agency",
+    "grant": "@the_professional.moves.deal_with_the_agency", ... } ] }
+
+// homebrew.json
+{ "id": "gear_from_another_playbook", "name": "Gear from another playbook",
+  "choose": { "from": "@*.starting_gear", "verb": "pick", "count": 1 } }
+
+// hunter
+"boons": [
+  "@the_professional.boons.hired_by_the_agency",
+  { "boon": { "id": "gear_from_another_playbook", "name": "Gear from another playbook", ... },
+    "chosen": ["@the_divine.starting_gear.thunder_hammer"] },
+  { "boon": { "name": "Keeper's gift", "description": "...",
+      "choose": { "from": "@moves", "verb": "pick", "count": 1 } },
+    "chosen": ["@unfazeable"] }
+]
+```
+
 ## Rules enforcement
 
 - Enforced where applicable, with escape valves: individual options to bend or skip rules
@@ -234,6 +269,7 @@ Limits on a `choose` (exact syntax not final):
       - The nth rule with a given `from` goes with the nth entry with that `from`
       - Shape depends on the rule count; a playbook update that changes it needs a hunter migration
    - `improvements`: in the order taken
+   - `boons`: in the order added; one stored in full keeps its definition: `{ boon, chosen }`
 - Choices are relative to the container they're chosen from: `"@bases.blast"`, `"@consumables"`
    - An option that's itself a reference keeps it: `"@basic_moves.use_magic.heal"`
    - Known first segment = absolute (`@basic_moves...`, `@the_expert...`); if a relative name collides, escape hatch: `"@.rel_ref"`
@@ -348,6 +384,15 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - Replacing free text: `{ ref: "@textbox", text, with }` (the edit page doesn't offer it yet)
 - Granted gear can be listed with the gear you pick (Divine armour), shown there as already had
 - Plain-string options are markdown, like other playbook text ("protect them at *any* cost")
+
+## From implementation (2026-12-07, `boons`)
+
+- References in a boon are root-relative to the hunter's own playbook, or absolute; a playbook's boons refer to its own content absolutely (`@the_professional.moves.deal_with_the_agency`)
+- A boon needs `name` and `description`; `id` as usual
+- The key for a boon stored in full is `boon` (`boonCopy` in `schema/hunter.schema.json`)
+- A boon with nothing to choose is added at once, and can't be added twice; one with choices can be added again
+- Custom JSON: every reference must also lead somewhere
+- The view page's Boons list only shows when there are any
 
 # Open questions
 
