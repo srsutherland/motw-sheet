@@ -14,12 +14,14 @@ This branch is a dead end, kept for reference. (Update this file as the discussi
 ## Why rejected
 
 - `target` is meant to be generic, for several verbs to come; its descriptions and docs here present it as belonging to `replace` only
-- `target` is a reference to whatever is replaced, of any kind; the descriptions and code here make it about lists
+- Replacing has nothing to do with lists: one section of a playbook is replaced with another section (from another playbook or not). The descriptions and code here make it about lists
+- "That playbook's rules come with it" is how one boon behaves (another playbook's starting gear), not part of replacing in general; here it's built into the verb
 - Replacing is a modification of the data (swapping what a reference points at), not a choice: squeezed into `choose`, it takes the wrong shape. `choose` with `replace` fits only its narrow case (replace a previous pick from a list)
-- (Possibly better expressed as `remove` and `pick`)
+- (The existing `choose` `replace`, for that narrow case, e.g. the Divine changing their mission: possibly better expressed as `remove` and `pick`)
 
 ## Direction (under discussion)
 
-- A `modify` key, at the same level as `effects`; modifications are their own category
-- First modification: `replace`, with a `target` and a `with`, each a reference or a `choose` rule
+- Usermods: their own category, in a key at the same level as `effects`
+- First usermod: `replace`, with what's replaced and a `with`, each a reference or a `choose` rule
+- Leaning towards the shape of effects, the kind as the key: `{ "replace": "@starting_gear", "with": ... }`; no separate `target` key just for that. Open: kind-named keys (like effects) or a `verb` (like `choose`, whose special keys were unified into `verb`)
 - Later: e.g. appending an item to a list
