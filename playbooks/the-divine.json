@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/playbook.schema.json",
-  "schema_version": "0.1.2026.11.25",
-  "updated": "2026-12-06",
+  "schema_version": "0.1.2026.12.11",
+  "updated": "2026-12-11",
   "id": "the_divine",
   "type": "playbook",
   "name": "The Divine",
@@ -88,12 +88,16 @@
     ]
   },
   "getting_started": {
+    "id": "getting_started",
     "description": "To make your Divine, first pick a name. Then follow the instructions in this playbook to decide your look, ratings, mission, moves, and gear. Finally, introduce yourself and pick history.",
-    "grant": ["@starting_gear.divine_armour"],
-    "choose": [
-      { "from": "@mission", "verb": "pick", "count": 1 },
-      { "from": "@moves", "verb": "pick", "count": 3 },
-      { "from": "@starting_gear", "verb": "pick", "count": 1 }
+    "steps": [
+      { "id": "mission", "choose": { "from": "@mission", "verb": "pick", "count": 1 } },
+      { "id": "moves", "choose": { "from": "@moves", "verb": "pick", "count": 3 } },
+      {
+        "id": "gear",
+        "grant": ["@starting_gear.divine_armour"],
+        "choose": { "from": "@starting_gear", "verb": "pick", "count": 1 }
+      }
     ]
   },
   "look": {

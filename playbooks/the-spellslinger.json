@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/playbook.schema.json",
-  "schema_version": "0.1.2026.11.25",
-  "updated": "2026-12-04",
+  "schema_version": "0.1.2026.12.11",
+  "updated": "2026-12-11",
   "id": "the_spellslinger",
   "type": "playbook",
   "name": "The Spell-Slinger",
@@ -194,12 +194,19 @@
     ]
   },
   "getting_started": {
+    "id": "getting_started",
     "description": "To make your Spell-slinger, first pick a name. Then follow the instructions below to decide your look, ratings, Combat Magic, moves, and gear. Finally, introduce yourself and pick history.",
-    "grant": ["@moves.tools_and_techniques"],
-    "choose": [
-      { "from": "@combat_magic", "verb": "pick", "count": 3, "limits": { "@combat_magic.bases": { "min": 1 }} },
-      { "from": "@moves", "verb": "pick", "count": 3 },
-      { "from": "@starting_gear", "verb": "pick", "count": 1 }
+    "steps": [
+      {
+        "id": "combat_magic",
+        "choose": { "from": "@combat_magic", "verb": "pick", "count": 3, "limits": { "@combat_magic.bases": { "min": 1 } } }
+      },
+      {
+        "id": "moves",
+        "grant": ["@moves.tools_and_techniques"],
+        "choose": { "from": "@moves", "verb": "pick", "count": 3 }
+      },
+      { "id": "gear", "choose": { "from": "@starting_gear", "verb": "pick", "count": 1 } }
     ]
   },
   "look": {

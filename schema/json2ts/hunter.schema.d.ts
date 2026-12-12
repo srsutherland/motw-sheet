@@ -10,14 +10,14 @@ import type {Playbook} from "./playbook.schema";
 
 /**
  * Choices and plain values;
- * ratings, moves, gear and features follow from replaying getting_started, then each improvement in
- * the order taken.
+ * ratings, moves, gear and features follow from replaying getting_started, then boons, then each
+ * improvement in the order taken.
  */
 export interface Hunter {
   /** JSON Schema URI */
   $schema?: string;
   /** Hunter format version (date of the last breaking change) */
-  schema_version: "0.1.2026.11.25";
+  schema_version: "0.1.2026.12.11";
   /** Unique id */
   uid: string;
   /** Creation timestamp */
@@ -46,12 +46,9 @@ export interface Hunter {
     option?: string;
     notes?: string;
   }[];
-  /**
-   * Choices for the playbook's getting_started: an entry per grant, and the choices for the choose
-   * rule(s)
-   */
-  getting_started: Choices & {
-    grant: RefWithChoices[];
+  /** Choices for the playbook's getting_started, by step id */
+  getting_started: {
+    [k: string]: StepChoices;
   };
   /** In the order taken. */
   improvements: RefWithChoices[];
@@ -96,6 +93,14 @@ export interface Choices {
     chosen: Choice[];
   }[];
 }
+
+/**
+ * The hunter's side of a getting_started step: an entry per grant (if it grants anything), and the
+ * choices for its choose rule(s)
+ */
+export type StepChoices = Choices & {
+  grant?: RefWithChoices[];
+};
 
 /**
  * One choice:

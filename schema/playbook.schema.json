@@ -179,13 +179,25 @@
       "additionalProperties": false
     },
     "gettingStarted": {
-      "description": "Character creation: what you're granted and the choices you make, in the same shape as an improvement.",
+      "description": "Character creation, in steps (`@getting_started.gear`)",
       "type": "object",
       "properties": {
+        "id": { "description": "Reference id", "const": "getting_started" },
         "description": { "description": "The display text from the playbook", "$ref": "common.schema.json#/$defs/paragraphs" },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/gettingStartedStep" }, "minItems": 1 }
+      },
+      "required": ["id", "steps"],
+      "additionalProperties": false
+    },
+    "gettingStartedStep": {
+      "description": "One step of character creation: what you're granted and the choices you make, in the same shape as an improvement.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
         "grant": { "$ref": "common.schema.json#/$defs/grant" },
         "choose": { "$ref": "common.schema.json#/$defs/choose" }
       },
+      "required": ["id"],
       "additionalProperties": false
     },
     "look": {

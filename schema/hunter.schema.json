@@ -3,11 +3,11 @@
   "$id": "hunter.schema.json",
   "title": "Hunter",
   "$comment": "PRELIMINARY. Describes the format as the app uses it today; it isn't a spec to design against, and it changes whenever development needs it. Background and decisions: docs/Schema Notes.md.",
-  "description": "Choices and plain values; ratings, moves, gear and features follow from replaying getting_started, then each improvement in the order taken.",
+  "description": "Choices and plain values; ratings, moves, gear and features follow from replaying getting_started, then boons, then each improvement in the order taken.",
   "type": "object",
   "properties": {
     "$schema": { "description": "JSON Schema URI", "type": "string" },
-    "schema_version": { "description": "Hunter format version (date of the last breaking change)", "const": "0.1.2026.11.25" },
+    "schema_version": { "description": "Hunter format version (date of the last breaking change)", "const": "0.1.2026.12.11" },
     "uid": { "description": "Unique id", "type": "string", "minLength": 1 },
     "created": { "description": "Creation timestamp", "$ref": "#/$defs/timestamp" },
     "updated": { "description": "When last saved.", "$ref": "#/$defs/timestamp" },
@@ -42,14 +42,10 @@
       }
     },
     "getting_started": {
-      "description": "Choices for the playbook's getting_started: an entry per grant, and the choices for the choose rule(s)",
+      "description": "Choices for the playbook's getting_started, by step id",
       "type": "object",
-      "allOf": [{ "$ref": "#/$defs/choices" }],
-      "properties": {
-        "grant": { "type": "array", "items": { "$ref": "#/$defs/refWithChoices" } }
-      },
-      "required": ["grant"],
-      "unevaluatedProperties": false
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/stepChoices" }
     },
     "improvements": {
       "description": "In the order taken.",
@@ -120,6 +116,15 @@
         }
       },
       "not": { "required": ["chosen", "choose"] }
+    },
+    "stepChoices": {
+      "description": "The hunter's side of a getting_started step: an entry per grant (if it grants anything), and the choices for its choose rule(s)",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/choices" }],
+      "properties": {
+        "grant": { "type": "array", "items": { "$ref": "#/$defs/refWithChoices" } }
+      },
+      "unevaluatedProperties": false
     },
     "choice": {
       "description": "One choice:\n- a reference: relative to the container it's chosen from (`@bases.blast`), as written there if the option is itself a reference (`@basic_moves.use_magic.heal`), or absolute for another playbook (`@the_spellslinger.moves.practitioner`)\n- a plain-string option: as written\n- free text: { ref: \"@textbox\", text }\n- a choice with its own choices: { ref, chosen } / { ref, choose }\n- a replacement (`replace`): what it replaces, then `with`, the choice that replaces it",

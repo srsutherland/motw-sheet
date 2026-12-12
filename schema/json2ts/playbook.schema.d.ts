@@ -178,12 +178,23 @@ export interface GearList {
 }
 
 /**
- * Character creation: what you're granted and the choices you make, in the same shape as an
- * improvement.
+ * Character creation, in steps (`@getting_started.gear`)
  */
 export interface GettingStarted {
+  /** Reference id */
+  id: "getting_started";
   /** The display text from the playbook */
   description?: Paragraphs;
+  /** @minItems 1 */
+  steps: GettingStartedStep[];
+}
+
+/**
+ * One step of character creation: what you're granted and the choices you make, in the same shape
+ * as an improvement.
+ */
+export interface GettingStartedStep {
+  id: Id;
   grant?: Grant;
   choose?: Choose;
 }

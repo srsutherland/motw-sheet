@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/playbook.schema.json",
-  "schema_version": "0.1.2026.11.25",
-  "updated": "2026-10-22",
+  "schema_version": "0.1.2026.12.11",
+  "updated": "2026-12-11",
   "id": "the_expert",
   "type": "playbook",
   "name": "The Expert",
@@ -124,11 +124,12 @@
     ]
   },
   "getting_started": {
+    "id": "getting_started",
     "description": "To make your Expert, first pick a name. Then follow the instructions in this playbook to decide your look, ratings, haven, moves, and gear. Finally, introduce yourself and pick history.",
-    "choose": [
-      { "from": "@haven", "verb": "pick", "count": 3 },
-      { "from": "@moves", "verb": "pick", "count": 2 },
-      { "from": "@starting_gear", "verb": "pick", "count": 3 }
+    "steps": [
+      { "id": "haven", "choose": { "from": "@haven", "verb": "pick", "count": 3 } },
+      { "id": "moves", "choose": { "from": "@moves", "verb": "pick", "count": 2 } },
+      { "id": "gear", "choose": { "from": "@starting_gear", "verb": "pick", "count": 3 } }
     ]
   },
   "look": {
