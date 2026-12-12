@@ -1,6 +1,7 @@
 // A boon written by hand (custom JSON): checked against the format (schema/), and that its
 // references lead somewhere. The validator and the schemas load on first use.
 import { asList, rulesOf } from '@/Hunter';
+import { candidatesOf, kindOf } from '@/HunterState';
 import { optionsOf, resolve } from '@/PlaybookData';
 
 let boonValidator = null;
@@ -50,6 +51,16 @@ const readCustomBoon = async (text, playbook) => {
     for (const rule of rulesOf(boon)) {
         if (!optionsOf(rule.from, playbook, boon).length) {
             errors.push(`choose: nothing to choose from at ${rule.from}`);
+        }
+    }
+    for (const usermod of boon.usermods ?? []) {
+        const target = resolve(usermod.replace, playbook, boon);
+        if (!target) {
+            errors.push(`usermods: nothing at ${usermod.replace}`);
+        } else if (!kindOf(target, playbook)) {
+            errors.push(`usermods: ${usermod.replace} can't be replaced (a getting_started step or an item can)`);
+        } else if (!candidatesOf(usermod, playbook, boon).length) {
+            errors.push(`usermods: nothing of the same kind to replace ${usermod.replace} with`);
         }
     }
     return errors.length ? { errors } : { boon, errors };

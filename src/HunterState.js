@@ -1,6 +1,8 @@
 import { toRaw } from 'vue';
-import { asList, makeRecord, rulesOf, stepsOf } from '@/Hunter';
-import { basicMoves } from '@/Playbooks';
+import {
+    asList, makeRecord, makeStepRecord, rulesOf, stepsOf,
+} from '@/Hunter';
+import { basicMoves, files } from '@/Playbooks';
 import {
     TEXTBOX, PLACEABLE, isContainer, lookup, optionsOf, pathOf, refPath, resolve,
 } from '@/PlaybookData';
@@ -56,6 +58,136 @@ const boonOf = (playbook, taken) => taken?.boon ?? resolve(refOf(taken), playboo
 
 // Boons taken (not counting one being picked right now).
 const takenBoons = (h) => (h.boons ?? []).filter((taken) => !taken?.pending);
+
+const re_stepPath = /^[a-z0-9_]+\.getting_started\.[a-z0-9_]+$/;
+
+/**
+ * A part's kind, for replacing it with one of the same kind.
+ * @param {object} node - the part
+ * @param {object} root - the hunter's playbook
+ * @returns {'step'|'item'|null} a getting_started step, an item placed on a hunter, or neither
+ */
+const kindOf = (node, root) => {
+    if (!node || typeof node !== 'object') {
+        return null;
+    }
+    if (re_stepPath.test(pathOf(node, root) ?? '')) {
+        return 'step';
+    }
+    return PLACEABLE.has(node.type) ? 'item' : null;
+};
+
+/**
+ * The parts a reference names, themselves (`one_of`, or a `with` reference): for `@*.`, that
+ * part in every other playbook.
+ * @param {string} ref - the reference
+ * @param {object} root - the hunter's playbook
+ * @param {object} self - the object the reference is written in
+ * @returns {object[]} entries, as optionsOf gives them
+ */
+const partsNamed = (ref, root, self) => {
+    if (ref.startsWith('@*.')) {
+        return [...files.values()]
+            .filter((file) => file.type === 'playbook' && file.id !== root.id)
+            .map((file) => ({ file, node: lookup(`${file.id}.${ref.slice(3)}`) }))
+            .filter(({ node }) => node)
+            .map(({ file, node }) => {
+                const path = pathOf(node);
+                return { key: path, path, node, group: file.name, written: `@${path}` };
+            });
+    }
+    const node = resolve(ref, root, self);
+    const path = node && refPath(ref, root, self);
+    return node ? [{ key: path, path, node, group: null, written: ref }] : [];
+};
+
+/**
+ * What can replace a usermod's target: its `with` reference, or what its rule offers, of the
+ * target's kind.
+ * @param {object} usermod - { replace, with }
+ * @param {object} root - the hunter's playbook
+ * @param {object} self - the boon it's written in
+ * @returns {object[]} entries as optionsOf gives them, plus `kind`, and `base`: the file their
+ *     references are relative to
+ */
+const candidatesOf = (usermod, root, self) => {
+    const kind = kindOf(resolve(usermod.replace, root, self), root);
+    const rule = usermod.with;
+    let entries;
+    if (typeof rule === 'string') {
+        entries = partsNamed(rule, root, self);
+    } else if (rule.one_of) {
+        entries = partsNamed(rule.one_of, root, self);
+    } else {
+        entries = optionsOf(rule.from, root, self);
+    }
+    return entries.filter((entry) => kind && kindOf(entry.node, root) === kind)
+        .map((entry) => ({ ...entry, kind, base: lookup(entry.path.split('.')[0], root) }));
+};
+
+/**
+ * How a replacement is stored once chosen: its reference, or { ref, grant, chosen } when it has
+ * grants or choices of its own.
+ * @param {object} entry - from candidatesOf
+ * @returns {string|object}
+ */
+const makeReplacementRecord = (entry) => {
+    if (entry.kind !== 'step') {
+        return makeRecord(entry.written, entry.node);
+    }
+    const record = makeStepRecord(entry.node, entry.base);
+    return Object.keys(record).length ? { ref: entry.written, ...record } : entry.written;
+};
+
+/**
+ * The hunter's side of a boon's usermods, as taken: a `with` reference is chosen already.
+ * @param {object} root - the hunter's playbook
+ * @param {object} boon - its definition
+ * @returns {{ chosen: Array }[]}
+ */
+const makeUsermodRecords = (root, boon) => (boon.usermods ?? []).map((usermod) => ({
+    chosen: typeof usermod.with === 'string'
+        ? candidatesOf(usermod, root, boon).map(makeReplacementRecord)
+        : [],
+}));
+
+/**
+ * A boon's usermods, each with the path it replaces and what replaces it.
+ * @param {object} root - the hunter's playbook
+ * @param {object} boon - its definition
+ * @param {string|object} taken - the hunter's record of it
+ * @returns {{ usermod: object, index: number, target: string, with: object[] }[]} `with`: the
+ *     candidates chosen (candidatesOf), each with its `record`
+ */
+const usermodsFor = (root, boon, taken) => (boon?.usermods ?? []).map((usermod, index) => {
+    const candidates = candidatesOf(usermod, root, boon);
+    const byWritten = new Map(candidates.map((entry) => [entry.written, entry]));
+    const fixed = typeof usermod.with === 'string' ? candidates.map(makeReplacementRecord) : [];
+    const chosen = taken?.usermods?.[index]?.chosen ?? fixed;
+    return {
+        usermod,
+        index,
+        target: refPath(usermod.replace, root, boon),
+        with: chosen.filter((record) => byWritten.has(refOf(record)))
+            .map((record) => ({ ...byWritten.get(refOf(record)), record })),
+    };
+});
+
+/**
+ * What the hunter's boons replace, by path (a boon being picked included, to preview it).
+ * @param {object} h - the hunter
+ * @returns {Map<string, { with: object[], source: string, boon: object }>}
+ */
+const replacementsOf = (h) => {
+    const replaced = new Map();
+    for (const taken of h.boons ?? []) {
+        const boon = boonOf(h.playbook, taken);
+        for (const mod of usermodsFor(h.playbook, boon, taken)) {
+            replaced.set(mod.target, { with: mod.with, source: refOf(taken) ?? 'boon', boon });
+        }
+    }
+    return replaced;
+};
 
 // The hunter's choices for rule i of `holder`, inside `record` (the hunter's side of it).
 // One rule: the record itself holds `chosen`. Several: `choose: [{ from, chosen }]`, and the
@@ -122,16 +254,23 @@ const setTextChoice = (set, n, text) => {
 };
 
 // The getting_started rules, step by step, each with its step, the hunter's choice set and the
-// absolute path of the container it picks from.
-const gettingStartedRules = (h) => stepsOf(h.playbook).flatMap((step) => rulesOf(step)
-    .map((rule, index) => ({
-        rule,
-        index,
-        step,
-        key: `${step.id}.${index}`,
-        set: choiceSet(h.getting_started?.[step.id], step, index),
-        container: refPath(rule.from, h.playbook, step),
-    })));
+// absolute path of the container it picks from. A step a boon replaces is one entry, with
+// `replacedBy` (the boon), where its first rule would be.
+const gettingStartedRules = (h) => {
+    const replaced = replacementsOf(h);
+    return stepsOf(h.playbook).flatMap((step) => {
+        const rules = rulesOf(step).map((rule, index) => ({
+            rule,
+            index,
+            step,
+            key: `${step.id}.${index}`,
+            set: choiceSet(h.getting_started?.[step.id], step, index),
+            container: refPath(rule.from, h.playbook, step),
+        }));
+        const by = replaced.get(pathOf(step, h.playbook))?.boon;
+        return by && rules.length ? [{ ...rules[0], set: null, replacedBy: by }] : rules;
+    });
+};
 
 // What was chosen for a holder's rules, resolved: [{ node, path, written } | { text }]
 // A replacement resolves to { text: "old → new" }.
@@ -149,6 +288,17 @@ const chosenFor = (playbook, holder, record) => rulesOf(holder).flatMap((rule, i
         .filter(Boolean);
 });
 
+// A resolved choice as text
+const labelOf = (entry) => entry.text ?? entry.node?.name ?? entry.node?.description ?? '?';
+
+// What replaces a boon's targets, as text: "The Divine (Thunder hammer)"
+const replacementLabels = (root, boon, taken) => usermodsFor(root, boon, taken)
+    .flatMap((mod) => mod.with.map((entry) => {
+        const name = entry.node.name ?? entry.group ?? entry.written;
+        const picks = chosenFor(entry.base, entry.node, entry.record).map(labelOf);
+        return picks.length ? `${name} (${picks.join(', ')})` : name;
+    }));
+
 const advancesBasicMoves = (holder) => (holder?.effects ?? [])
     .some((e) => e.advance_basic_move);
 
@@ -163,22 +313,35 @@ const hunterState = (h) => {
     const gained = new Map(); // path -> { node, source, record }
     const effects = []; // { effect, source }
 
-    const gain = (node, source, record) => {
+    const replaced = replacementsOf(h);
+    const place = (node, source, record) => {
         const path = pathOf(node, root);
         if (path && !gained.has(path)) {
             gained.set(path, { node, source, record: typeof record === 'object' ? record : null });
         }
     };
+    // an item a boon replaces: what replaces it instead (nothing, until that's chosen)
+    const gain = (node, source, record) => {
+        const swap = replaced.get(pathOf(node, root));
+        if (!swap) {
+            place(node, source, record);
+            return;
+        }
+        for (const replacement of swap.with) {
+            place(replacement.node, swap.source, replacement.record);
+        }
+    };
 
-    // `holder`: the playbook object with grant/choose/effects; `record`: the hunter's side
-    const process = ({ holder, record, self, source }) => {
+    // `holder`: the playbook object with grant/choose/effects; `record`: the hunter's side;
+    // `base`: the playbook its references are relative to (another's, for a replacement)
+    const process = ({ holder, record, self, source, base = root }) => {
         for (const ref of asList(holder.grant)) {
-            const node = resolve(ref, root, self);
+            const node = resolve(ref, base, self);
             if (PLACEABLE.has(node?.type)) {
                 gain(node, source, grantRecord(record, ref));
             } else if (isContainer(node)) {
                 // granting a list grants everything in it (e.g. @basic_moves)
-                for (const entry of optionsOf(ref, root, self)) {
+                for (const entry of optionsOf(ref, base, self)) {
                     if (PLACEABLE.has(entry.node?.type)) {
                         gain(entry.node, source);
                     }
@@ -194,9 +357,9 @@ const hunterState = (h) => {
             const verb = verbOf(rule);
             const container = rule.from.startsWith('@*.')
                 ? rule.from
-                : refPath(rule.from, root, self);
+                : refPath(rule.from, base, self);
             // stored choices are matched to options by how they're written
-            const options = new Map(optionsOf(rule.from, root, self)
+            const options = new Map(optionsOf(rule.from, base, self)
                 .map((entry) => [entry.written, entry]));
             // One stored choice, by verb. A replacement ({ ref, with }) removes the old choice
             // and picks the new one; without `with` yet, it only removes.
@@ -253,7 +416,7 @@ const hunterState = (h) => {
                     // once gained, below
                     if (node.choose && !PLACEABLE.has(node.type)) {
                         const own = { choose: node.choose };
-                        process({ holder: own, record: choice, self: node, source });
+                        process({ holder: own, record: choice, self: node, source, base });
                     }
                 }
             };
@@ -271,9 +434,16 @@ const hunterState = (h) => {
         gain(node, 'basic_moves');
     }
     for (const step of stepsOf(root)) {
-        process({
-            holder: step, record: h.getting_started?.[step.id], self: step, source: 'getting_started',
-        });
+        const swap = replaced.get(pathOf(step, root));
+        if (!swap) {
+            const record = h.getting_started?.[step.id];
+            process({ holder: step, record, self: step, source: 'getting_started' });
+            continue;
+        }
+        // a step a boon replaces: what replaces it, in its place
+        for (const { node, record, base } of swap.with) {
+            process({ holder: node, record, self: node, source: swap.source, base });
+        }
     }
     // boons: after getting started, before improvements
     for (const taken of h.boons ?? []) {
@@ -301,7 +471,9 @@ const hunterState = (h) => {
             if (!done.has(path) && node.choose) {
                 done.add(path);
                 more = true;
-                process({ holder: { choose: node.choose }, record, self: node, source: path });
+                const holder = { choose: node.choose };
+                const base = lookup(path.split('.')[0], root);
+                process({ holder, record, self: node, source: path, base });
             }
         }
     }
@@ -471,7 +643,8 @@ export {
     RATINGS, improvementListsOf,
     verbOf, countOf, findImprovement, improvementOf, improvementRef, refOf, isText,
     choiceSet, grantRecord, pickRecord, toggleChoice, toggleReplaced, setReplacement, setTextChoice,
-    boonOf, takenBoons,
+    boonOf, takenBoons, kindOf, candidatesOf, makeReplacementRecord, makeUsermodRecords,
+    usermodsFor, replacementsOf, replacementLabels, labelOf,
     gettingStartedRules, chosenFor,
     advancesBasicMoves,
     hunterState, picksUnder, crossedUnder, attachedTo, basicMovesByRating,

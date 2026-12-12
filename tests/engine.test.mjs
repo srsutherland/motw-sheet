@@ -409,11 +409,51 @@ bst = S.hunterState(bp);
 check('boon: custom, picked from your own moves', [bst.moves.map((x) => x.node.name), bst.ratings.cool], [['Deal with the Agency', 'Unfazeable'], bp.playbook.ratings_base.options[0].cool + 1]);
 check('boon: pending ones are dropped on load', Hunter.fromJSON({ ...toSaved(bp), boons: [...bp.boons, { ...custom, pending: true }] }).boons.length, 1);
 
+// Usermods: a Professional with another playbook's starting gear (a step replaced, `one_of`)
+const swapGear = homebrew.options.find((x) => x.id === 'starting_gear_from_another_playbook');
+const us = new Hunter(playbooks.find((x) => x.id === pr), 'Sam');
+us.ratings_base = { ...us.playbook.ratings_base.options[0] };
+const sniperRifle = D.optionsOf('@starting_gear.serious', us.playbook).find((o) => o.written === '@sniper_rifle');
+S.toggleChoice(S.choiceSet(us.getting_started.gear, stepIn(us.playbook, 'gear'), 0), sniperRifle);
+const swapMods = S.makeUsermodRecords(us.playbook, swapGear);
+us.boons.push({ boon: structuredClone(swapGear), usermods: swapMods });
+const swapRec = us.boons.at(-1);
+check('usermod: nothing chosen yet, your gear is gone', S.hunterState(us).gear, []);
+check('usermod: the step it replaces', S.usermodsFor(us.playbook, swapRec.boon, swapRec)[0].target, `${pr}.getting_started.gear`);
+const gearSteps = S.candidatesOf(swapRec.boon.usermods[0], us.playbook, swapRec.boon);
+check('usermod: one_of offers the other playbooks\' steps themselves', [gearSteps.every((c) => c.kind === 'step'), gearSteps.some((c) => c.path.startsWith(pr)), gearSteps.map((c) => c.written).includes('@the_divine.getting_started.gear')], [true, false, true]);
+swapRec.usermods[0].chosen.push(S.makeReplacementRecord(gearSteps.find((c) => c.written === '@the_divine.getting_started.gear')));
+check('usermod: stored with its grants and choices', swapRec.usermods[0].chosen, [{ ref: '@the_divine.getting_started.gear', grant: ['@starting_gear.divine_armour'], chosen: [] }]);
+const [divineGear] = S.usermodsFor(us.playbook, swapRec.boon, swapRec)[0].with;
+const hammer = D.optionsOf('@starting_gear', divineGear.base, divineGear.node).find((o) => o.written === '@thunder_hammer');
+S.toggleChoice(S.choiceSet(divineGear.record, divineGear.node, 0), hammer);
+let ust = S.hunterState(us);
+check('usermod: the Divine\'s gear, its armour granted, in place of yours', ust.gear.map((x) => x.node.name), ['Divine armour', 'Thunder hammer']);
+check('usermod: picks relative to the Divine\'s gear', divineGear.record.chosen, ['@thunder_hammer']);
+check('usermod: shown with what replaces it', S.replacementLabels(us.playbook, swapRec.boon, swapRec), ['The Divine (Thunder hammer)']);
+check('usermod: your gear step, shown as replaced', S.gettingStartedRules(us).filter((r) => r.step.id === 'gear').map((r) => r.replacedBy?.name), ['Another playbook\'s starting gear']);
+check('usermod: your own gear choices kept', us.getting_started.gear.choose[0].chosen, ['@sniper_rifle']);
+us.boons.pop();
+check('usermod: boon removed, your gear is back', S.hunterState(us).gear.map((x) => x.node.name), ['Sniper rifle']);
+us.boons.push(swapRec);
+
+// an item replaced (`from`), and a rule offering the wrong kind
+const ud = new Hunter(playbooks.find((x) => x.id === dv), 'Ariel');
+ud.ratings_base = { ...ud.playbook.ratings_base.options[0] };
+const armourSwap = { name: 'Borrowed armour', description: 'Another playbook\'s armour for your Divine armour.', usermods: [{ replace: '@starting_gear.divine_armour', with: { from: '@*.starting_gear', count: 1 } }] };
+ud.boons.push({ boon: armourSwap, usermods: S.makeUsermodRecords(ud.playbook, armourSwap) });
+const armourRec = ud.boons.at(-1);
+const flak = S.candidatesOf(armourSwap.usermods[0], ud.playbook, armourSwap).find((c) => c.written === `@${pr}.starting_gear.armour.flak_vest`);
+armourRec.usermods[0].chosen.push(S.makeReplacementRecord(flak));
+ust = S.hunterState(ud);
+check('usermod: an item replaced by another playbook\'s', ust.gear.map((x) => x.node.name), ['Flak vest']);
+check('usermod: only the same kind is offered', S.candidatesOf({ replace: '@getting_started.gear', with: { from: '@*.starting_gear', count: 1 } }, ud.playbook, armourSwap), []);
+
 // Saved hunters against schema/hunter.schema.json: fresh ones, and the ones built above
 for (const playbook of playbooks) {
     check(`schema: new ${playbook.name}`, validate('hunter.schema.json', toSaved(new Hunter(playbook, 'New'))), []);
 }
-for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p], ['Divine', d], ['with boons', bd], ['with a custom boon', bp]]) {
+for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p], ['Divine', d], ['with boons', bd], ['with a custom boon', bp], ['with a step replaced', us], ['with an item replaced', ud]]) {
     check(`schema: built ${label}`, validate('hunter.schema.json', JSON.parse(JSON.stringify(toSaved(hunter)))), []);
 }
 check('schema: full, no computed', validate('hunter.schema.json', JSON.parse(JSON.stringify(full))), []);
