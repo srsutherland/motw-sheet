@@ -4,7 +4,7 @@ import { upgradeSave } from '@/SaveUpgrade';
 
 // Date of the last breaking change to the hunter format (0.1.yyyy.mm.dd, plus .1, .2...
 // if it breaks again on a day it was already pushed).
-const SCHEMA_VERSION = '0.1.2026.11.25';
+const SCHEMA_VERSION = '0.1.2026.12.11';
 
 // A `choose` or `grant` may be one rule or a list of them.
 const asList = (value) => (value === undefined ? [] : [].concat(value));
@@ -30,6 +30,23 @@ const makeChoices = (holder) => {
 // { ref, chosen }; anything else is just its reference, a string.
 const makeRecord = (ref, node) => (node?.choose ? { ref, ...makeChoices(node) } : ref);
 
+// A playbook's getting_started steps
+const stepsOf = (playbook) => playbook?.getting_started?.steps ?? [];
+
+/**
+ * The hunter's side of a getting_started step: an entry per grant (if it grants anything),
+ * then the choices for its rules.
+ * @param {object} step - the step
+ * @param {object} root - the playbook its references are relative to
+ * @returns {object} { grant?, chosen } / { grant?, choose }
+ */
+const makeStepRecord = (step, root) => ({
+    ...(step.grant !== undefined && {
+        grant: asList(step.grant).map((ref) => makeRecord(ref, resolve(ref, root, step))),
+    }),
+    ...makeChoices(step),
+});
+
 // A hunter's own copy of a playbook, without the file's $schema (a path relative to that file)
 const copyOf = (playbook) => {
     const { $schema, ...copy } = playbook; // eslint-disable-line no-unused-vars
@@ -54,9 +71,9 @@ class Hunter {
     look = {}; // look trait id -> text
     ratings_base = null; // a copy of the chosen ratings line
     history = []; // { name, option, notes }
-    getting_started = undefined; // { grant, choose }, mirroring the playbook's getting_started
+    getting_started = undefined; // step id -> { grant, chosen | choose }, mirroring the steps
     improvements = []; // references, or { ref, chosen, cost }, in the order taken
-    boons = []; // granted from outside the sheet: references, { ref, chosen }, { boon, chosen }
+    boons = []; // granted from outside the sheet: references, { ref, ... }, { boon, ... }
     extra_gear = []; // gear added during play: { name, tags }
     harm = 0;
     unstable = false;
@@ -73,11 +90,8 @@ class Hunter {
         if (name) {
             this.name = name;
         }
-        const gs = this.playbook.getting_started;
-        this.getting_started = {
-            grant: asList(gs?.grant).map((ref) => makeRecord(ref, resolve(ref, this.playbook, gs))),
-            ...makeChoices(gs),
-        };
+        this.getting_started = Object.fromEntries(stepsOf(this.playbook)
+            .map((step) => [step.id, makeStepRecord(step, this.playbook)]));
     }
 
     // Returns null for data saved in an older format that can't be upgraded (SaveUpgrade.js).
@@ -121,4 +135,7 @@ class Hunter {
     }
 }
 
-export { Hunter, SCHEMA_VERSION, asList, rulesOf, makeChoices, makeRecord, hunterTitle };
+export {
+    Hunter, SCHEMA_VERSION, asList, rulesOf, makeChoices, makeRecord, stepsOf, makeStepRecord,
+    hunterTitle,
+};

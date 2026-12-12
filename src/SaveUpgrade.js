@@ -1,6 +1,8 @@
 // Brings a hunter saved in an older format up to the current one (Hunter.js: SCHEMA_VERSION),
 // one step per breaking change: each step takes a save from one format version to the next.
 // A save in a version no step starts from is left as it is (and loads as "old format").
+import { files } from '@/Playbooks';
+import { slug } from '@/PlaybookData';
 
 /**
  * Calls `visit` on every object in a tree, parents before children.
@@ -141,6 +143,116 @@ const containersForLookAndImprovements = (save) => {
     save.playbook = { ...improvementsAsContainer(playbook), schema_version: '0.1.2026.11.25' };
 };
 
+// One or a list of them (as in Hunter.js, which imports this file)
+const asList = (value) => (value === undefined ? [] : [].concat(value));
+const fromOf = (rule) => rule.from ?? '@this';
+
+/**
+ * A playbook's getting_started as it was before steps: every grant, then every rule, in step
+ * order.
+ * @deprecated To be removed in 2027.
+ * @param {object[]} steps
+ * @returns {{ grant: string[], choose: object[] }}
+ */
+const flattenSteps = (steps) => ({
+    grant: steps.flatMap((step) => asList(step.grant)),
+    choose: steps.flatMap((step) => asList(step.choose)),
+});
+
+/**
+ * An old getting_started's grants and rules, grouped into steps the way `layout` (the library
+ * playbook's steps) groups them: a rule goes with the step that has a rule from the same list,
+ * a grant with the step that has the same grant; anything else gets a step of its own.
+ * @deprecated To be removed in 2027.
+ * @param {object} old - { grant, choose }
+ * @param {object[]} layout - steps
+ * @returns {{ id: string, grant: string[], rules: number[] }[]} rules as indexes into old's
+ */
+const groupIntoSteps = (old, layout) => {
+    const groups = layout.map((step) => ({ id: step.id, grant: [], rules: [] }));
+    const own = (id) => {
+        let group = groups.find((g) => g.id === id);
+        if (!group) {
+            group = { id, grant: [], rules: [] };
+            groups.push(group);
+        }
+        return group;
+    };
+    for (const ref of asList(old.grant)) {
+        const at = layout.findIndex((step) => asList(step.grant).includes(ref));
+        (at >= 0 ? groups[at] : own('granted')).grant.push(ref);
+    }
+    asList(old.choose).forEach((rule, i) => {
+        const at = layout.findIndex((step) => asList(step.choose)
+            .some((other) => fromOf(other) === fromOf(rule)));
+        (at >= 0 ? groups[at] : own(slug(fromOf(rule)))).rules.push(i);
+    });
+    return groups.filter((group) => group.grant.length || group.rules.length);
+};
+
+/**
+ * The old record's choices for rule i (as in HunterState.js: choiceSet).
+ * @deprecated To be removed in 2027.
+ * @param {object} record - { chosen } or { choose: [{ from, chosen }] }
+ * @param {object[]} rules - the old rules
+ * @param {number} i
+ * @returns {*[]} the choices
+ */
+const oldChosen = (record, rules, i) => {
+    if (rules.length === 1) {
+        return record?.chosen ?? [];
+    }
+    const from = fromOf(rules[i]);
+    const nth = rules.slice(0, i).filter((rule) => fromOf(rule) === from).length;
+    return (record?.choose ?? []).filter((set) => set.from === from)[nth]?.chosen ?? [];
+};
+
+/**
+ * 0.1.2026.11.25 -> 0.1.2026.12.11: getting_started is in steps (the hunter's record is keyed
+ * by step id), grouped as the library playbook groups them.
+ * @deprecated To be removed in 2027.
+ * @param {object} save changed in place
+ */
+const gettingStartedSteps = (save) => {
+    const copy = playbookCopy(save);
+    const id = copy ? copy.id : save.playbook.slice(1);
+    const layout = files.get(id)?.getting_started?.steps ?? [];
+    const old = copy ? copy.getting_started ?? {} : flattenSteps(layout);
+    const rules = asList(old.choose);
+    const groups = groupIntoSteps(old, layout);
+    const record = save.getting_started;
+    const stepRecord = (group) => ({
+        ...(group.grant.length && {
+            grant: (record?.grant ?? []).filter((g) => group.grant.includes(g?.ref ?? g)),
+        }),
+        ...(group.rules.length === 1 && { chosen: oldChosen(record, rules, group.rules[0]) }),
+        ...(group.rules.length > 1 && {
+            choose: group.rules.map((i) => ({
+                from: fromOf(rules[i]),
+                chosen: oldChosen(record, rules, i),
+            })),
+        }),
+    });
+    save.getting_started = Object.fromEntries(groups.map((group) => [group.id, stepRecord(group)]));
+    if (!copy) {
+        return;
+    }
+    const step = (group) => {
+        const choose = group.rules.map((i) => rules[i]);
+        return {
+            id: group.id,
+            ...(group.grant.length && { grant: group.grant }),
+            ...(choose.length && { choose: choose.length === 1 ? choose[0] : choose }),
+        };
+    };
+    copy.getting_started = {
+        id: 'getting_started',
+        ...(old.description !== undefined && { description: old.description }),
+        steps: groups.map(step),
+    };
+    copy.schema_version = '0.1.2026.12.11';
+};
+
 // ---------------------------------------------------------------------------------------------
 // end of DEPRECATED
 // ---------------------------------------------------------------------------------------------
@@ -149,6 +261,7 @@ const containersForLookAndImprovements = (save) => {
 const STEPS = [
     { from: '0.1.2026.10.16', to: '0.1.2026.11.24', upgrade: chooseVerbAndCount },
     { from: '0.1.2026.11.24', to: '0.1.2026.11.25', upgrade: containersForLookAndImprovements },
+    { from: '0.1.2026.11.25', to: '0.1.2026.12.11', upgrade: gettingStartedSteps },
 ];
 
 /**

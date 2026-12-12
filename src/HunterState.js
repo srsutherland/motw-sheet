@@ -1,5 +1,5 @@
 import { toRaw } from 'vue';
-import { asList, makeRecord, rulesOf } from '@/Hunter';
+import { asList, makeRecord, rulesOf, stepsOf } from '@/Hunter';
 import { basicMoves } from '@/Playbooks';
 import {
     TEXTBOX, PLACEABLE, isContainer, lookup, optionsOf, pathOf, refPath, resolve,
@@ -121,17 +121,17 @@ const setTextChoice = (set, n, text) => {
     }
 };
 
-// The getting_started rules, each with the hunter's choice set and the absolute path of
-// the container it picks from.
-const gettingStartedRules = (h) => {
-    const gs = h.playbook.getting_started;
-    return rulesOf(gs).map((rule, index) => ({
+// The getting_started rules, step by step, each with its step, the hunter's choice set and the
+// absolute path of the container it picks from.
+const gettingStartedRules = (h) => stepsOf(h.playbook).flatMap((step) => rulesOf(step)
+    .map((rule, index) => ({
         rule,
         index,
-        set: choiceSet(h.getting_started, gs, index),
-        container: refPath(rule.from, h.playbook, gs),
-    }));
-};
+        step,
+        key: `${step.id}.${index}`,
+        set: choiceSet(h.getting_started?.[step.id], step, index),
+        container: refPath(rule.from, h.playbook, step),
+    })));
 
 // What was chosen for a holder's rules, resolved: [{ node, path, written } | { text }]
 // A replacement resolves to { text: "old → new" }.
@@ -270,12 +270,11 @@ const hunterState = (h) => {
     for (const node of basicMoves.options) {
         gain(node, 'basic_moves');
     }
-    process({
-        holder: root.getting_started ?? {},
-        record: h.getting_started,
-        self: root.getting_started,
-        source: 'getting_started',
-    });
+    for (const step of stepsOf(root)) {
+        process({
+            holder: step, record: h.getting_started?.[step.id], self: step, source: 'getting_started',
+        });
+    }
     // boons: after getting started, before improvements
     for (const taken of h.boons ?? []) {
         const boon = boonOf(root, taken);

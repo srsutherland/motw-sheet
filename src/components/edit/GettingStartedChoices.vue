@@ -1,5 +1,5 @@
 <template>
-<div v-for="{ rule, index, set, container } in rules" :key="index">
+<div v-for="{ rule, step, set, container, key } in rules" :key="key">
     <!-- a rule picking from one of the container's sub-lists (Monster Breed's Origin) -->
     <template v-if="container !== from">
         <p class="sub-list-name">{{ nameOf(container) }}:</p>
@@ -7,7 +7,7 @@
     </template>
     <ChooseRule
         :rule="rule"
-        :self="hunter.playbook.getting_started"
+        :self="step"
         :set="set"
     />
 </div>

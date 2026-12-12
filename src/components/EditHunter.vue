@@ -38,10 +38,10 @@
         <fieldset>
             <legend>Other choices</legend>
             <ChooseRule
-                v-for="{ rule, index, set } in otherRules"
-                :key="index"
+                v-for="{ rule, step, set, key } in otherRules"
+                :key="key"
                 :rule="rule"
-                :self="hunter.playbook.getting_started"
+                :self="step"
                 :set="set"
             />
         </fieldset>

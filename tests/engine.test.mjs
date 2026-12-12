@@ -15,6 +15,8 @@ const { Hunter, rulesOf, makeChoices } = await load('/src/Hunter.js');
 const { playbooks, homebrew } = await load('/src/Playbooks.js');
 const D = await load('/src/PlaybookData.js');
 const S = await load('/src/HunterState.js');
+// A getting_started step, by id
+const stepIn = (playbook, id) => playbook.getting_started.steps.find((step) => step.id === id);
 
 const spellslinger = playbooks.find((p) => p.id === 'the_spellslinger');
 const h = new Hunter(spellslinger, 'Alice');
@@ -22,9 +24,10 @@ const pb = h.playbook;
 const sp = 'the_spellslinger';
 check('copy, not shared', h.playbook !== spellslinger, true);
 check('copy without the file\'s $schema', ['$schema' in spellslinger, '$schema' in h.playbook], [true, false]);
-check('getting_started mirrors the playbook', h.getting_started.choose.map((c) => c.from), ['@combat_magic', '@moves', '@starting_gear']);
-check('granted records', h.getting_started.grant, [{ ref: '@moves.tools_and_techniques', chosen: [] }]);
-check('version', h.schema_version, '0.1.2026.11.25');
+check('getting_started: a record per step', Object.keys(h.getting_started), ['combat_magic', 'moves', 'gear']);
+check('granted records, in their step', [h.getting_started.moves.grant, 'grant' in h.getting_started.gear], [[{ ref: '@moves.tools_and_techniques', chosen: [] }], false]);
+check('step paths', D.pathOf(stepIn(pb, 'gear'), pb), `${sp}.getting_started.gear`);
+check('version', h.schema_version, '0.1.2026.12.11');
 check('created timestamp', /^\d{4}-\d\d-\d\dT/.test(h.created), true);
 check('playbook updated', h.playbook_updated, spellslinger.updated);
 check('slug', D.slug("Could've Been Worse"), 'couldve_been_worse');
@@ -57,23 +60,23 @@ const pick = (record, holder, i, path) => {
     const entry = D.optionsOf(rule.from, pb, holder).find((e) => e.path === path);
     S.toggleChoice(S.choiceSet(record, holder, i), entry);
 };
-const gs = pb.getting_started;
+const gs = h.getting_started;
 h.ratings_base = { ...pb.ratings_base.options[0] };
-for (const p of ['combat_magic.bases.blast', 'combat_magic.effects.fire', 'combat_magic.effects.earth']) pick(h.getting_started, gs, 0, `${sp}.${p}`);
-for (const p of ['moves.practitioner', 'moves.arcane_reputation', 'moves.third_eye']) pick(h.getting_started, gs, 1, `${sp}.${p}`);
-pick(h.getting_started, gs, 2, `${sp}.starting_gear.ritual_knife`);
+for (const p of ['combat_magic.bases.blast', 'combat_magic.effects.fire', 'combat_magic.effects.earth']) pick(gs.combat_magic, stepIn(pb, 'combat_magic'), 0, `${sp}.${p}`);
+for (const p of ['moves.practitioner', 'moves.arcane_reputation', 'moves.third_eye']) pick(gs.moves, stepIn(pb, 'moves'), 0, `${sp}.${p}`);
+pick(gs.gear, stepIn(pb, 'gear'), 0, `${sp}.starting_gear.ritual_knife`);
 const tt = D.lookup(`${sp}.moves.tools_and_techniques`, pb);
-pick(S.grantRecord(h.getting_started, '@moves.tools_and_techniques'), tt, 0, `${sp}.moves.tools_and_techniques.gestures`);
-const movesSet = S.choiceSet(h.getting_started, gs, 1);
+pick(S.grantRecord(gs.moves, '@moves.tools_and_techniques'), tt, 0, `${sp}.moves.tools_and_techniques.gestures`);
+const movesSet = S.choiceSet(gs.moves, stepIn(pb, 'moves'), 0);
 pick(S.pickRecord(movesSet, '@practitioner'), practitioner, 0, 'basic_moves.use_magic.heal');
 pick(S.pickRecord(movesSet, '@practitioner'), practitioner, 0, 'basic_moves.use_magic.banish');
 S.setTextChoice(S.choiceSet(S.pickRecord(movesSet, '@arcane_reputation'), ar, 0), 0, 'The White Council');
 
-check('stored: relative to the container', S.choiceSet(h.getting_started, gs, 0), { from: '@combat_magic', chosen: ['@bases.blast', '@effects.fire', '@effects.earth'] });
-check('stored: a grant with choices', h.getting_started.grant[0], { ref: '@moves.tools_and_techniques', chosen: ['@gestures'] });
+check('stored: relative to the container', gs.combat_magic, { chosen: ['@bases.blast', '@effects.fire', '@effects.earth'] });
+check('stored: a grant with choices', gs.moves.grant[0], { ref: '@moves.tools_and_techniques', chosen: ['@gestures'] });
 check('stored: a pick with its own choices', movesSet.chosen[0], { ref: '@practitioner', chosen: ['@basic_moves.use_magic.heal', '@basic_moves.use_magic.banish'] });
 check('stored: free text', movesSet.chosen[1], { ref: '@arcane_reputation', chosen: [{ ref: '@textbox', text: 'The White Council' }] });
-check('stored: plain picks are strings', [movesSet.chosen[2], S.choiceSet(h.getting_started, gs, 2).chosen], ['@third_eye', ['@ritual_knife']]);
+check('stored: plain picks are strings', [movesSet.chosen[2], gs.gear.chosen], ['@third_eye', ['@ritual_knife']]);
 
 st = S.hunterState(h);
 check('moves', st.moves.map((m) => m.node.name), ['Tools and Techniques', 'Practitioner', 'Arcane Reputation', 'Third Eye']);
@@ -179,13 +182,13 @@ const pickIn = (playbook, record, holder, i, path) => {
     S.toggleChoice(S.choiceSet(record, holder, i), entry);
 };
 let est = S.hunterState(e);
-check('expert: nothing granted; basic moves anyway', [e.getting_started.grant, est.moves.length, est.basicMoves.length], [[], 0, 9]);
+check('expert: nothing granted; basic moves anyway', [Object.values(e.getting_started).some((r) => r.grant), est.moves.length, est.basicMoves.length], [false, 0, 9]);
 check('expert: haven is post-moves', est.features.map((f) => `${f.area}:${f.path}`), [`post_moves:${ex}.haven`]);
-const egs = epb.getting_started;
-for (const p of ['lore_library', 'armory', 'panic_room']) pickIn(epb, e.getting_started, egs, 0, `${ex}.haven.${p}`);
-for (const p of ['dark_past', 'the_woman_or_man_with_the_plan']) pickIn(epb, e.getting_started, egs, 1, `${ex}.moves.${p}`);
-for (const p of ['silver_sword', 'magnum', 'juju_bag']) pickIn(epb, e.getting_started, egs, 2, `${ex}.starting_gear.${p}`);
-check('expert: stored haven', S.choiceSet(e.getting_started, egs, 0), { from: '@haven', chosen: ['@lore_library', '@armory', '@panic_room'] });
+const egs = e.getting_started;
+for (const p of ['lore_library', 'armory', 'panic_room']) pickIn(epb, egs.haven, stepIn(epb, 'haven'), 0, `${ex}.haven.${p}`);
+for (const p of ['dark_past', 'the_woman_or_man_with_the_plan']) pickIn(epb, egs.moves, stepIn(epb, 'moves'), 0, `${ex}.moves.${p}`);
+for (const p of ['silver_sword', 'magnum', 'juju_bag']) pickIn(epb, egs.gear, stepIn(epb, 'gear'), 0, `${ex}.starting_gear.${p}`);
+check('expert: stored haven', egs.haven, { chosen: ['@lore_library', '@armory', '@panic_room'] });
 est = S.hunterState(e);
 check('expert: moves', est.moves.map((m) => m.node.name), ['Dark Past', 'The Woman (or Man) With The Plan']);
 check('expert: gear', est.gear.map((g) => g.node.name), ['Silver sword', 'Magnum', 'Juju bag']);
@@ -220,7 +223,8 @@ check('spell-slinger: offered the Expert moves', D.optionsOf('@*.moves', pb).fil
 const mo = 'the_monstrous';
 const m = new Hunter(playbooks.find((p) => p.id === mo), 'Vlad');
 const mpb = m.playbook;
-const mgs = mpb.getting_started;
+const mgs = m.getting_started;
+const [breed, curse, attacks, mmoves] = ['breed', 'curse', 'natural_attacks', 'moves'].map((id) => stepIn(mpb, id));
 m.ratings_base = { ...mpb.ratings_base.options[0] };
 // `written`: how the option is stored (a plain string option has no path)
 const pickW = (record, holder, i, written) => {
@@ -229,27 +233,29 @@ const pickW = (record, holder, i, written) => {
     S.toggleChoice(S.choiceSet(record, holder, i), entry);
 };
 check('monstrous: plain string options', D.optionsOf('@monster_breed.origin', mpb).map((o) => [o.literal ?? false, o.written]), [[true, 'Always this way'], [true, 'Originally human, transformed somehow'], [false, '@textbox']]);
-pickW(m.getting_started, mgs, 0, 'Originally human, transformed somehow');
-S.setTextChoice(S.choiceSet(m.getting_started, mgs, 1), 0, 'Evil until 1890');
-pickW(m.getting_started, mgs, 2, '@pure_drive');
+pickW(mgs.breed, breed, 0, 'Originally human, transformed somehow');
+S.setTextChoice(S.choiceSet(mgs.breed, breed, 1), 0, 'Evil until 1890');
+pickW(mgs.curse, curse, 0, '@pure_drive');
 const pureDrive = D.lookup(`${mo}.curse.pure_drive`, mpb);
-pickW(S.pickRecord(S.choiceSet(m.getting_started, mgs, 2), '@pure_drive'), pureDrive, 0, 'hunger');
-pickW(m.getting_started, mgs, 3, '@bases.teeth');
-pickW(m.getting_started, mgs, 3, '@extras.add_1_harm_to_a_base');
+pickW(S.pickRecord(mgs.curse, '@pure_drive'), pureDrive, 0, 'hunger');
+pickW(mgs.natural_attacks, attacks, 0, '@bases.teeth');
+pickW(mgs.natural_attacks, attacks, 0, '@extras.add_1_harm_to_a_base');
 const plusHarm = D.lookup(`${mo}.natural_attacks.extras.add_1_harm_to_a_base`, mpb);
-pickW(S.pickRecord(S.choiceSet(m.getting_started, mgs, 3), '@extras.add_1_harm_to_a_base'), plusHarm, 0, '@teeth');
-pickW(m.getting_started, mgs, 4, '@something_borrowed');
-pickW(m.getting_started, mgs, 4, '@immortal');
-check('monstrous: stored', m.getting_started.choose.map((c) => c.chosen), [
-    ['Originally human, transformed somehow'],
-    [{ ref: '@textbox', text: 'Evil until 1890' }],
-    [{ ref: '@pure_drive', chosen: ['hunger'] }],
-    ['@bases.teeth', { ref: '@extras.add_1_harm_to_a_base', chosen: ['@teeth'] }],
-    [{ ref: '@something_borrowed', chosen: [] }, '@immortal'],
-    [],
-]);
+pickW(S.pickRecord(mgs.natural_attacks, '@extras.add_1_harm_to_a_base'), plusHarm, 0, '@teeth');
+pickW(mgs.moves, mmoves, 0, '@something_borrowed');
+pickW(mgs.moves, mmoves, 0, '@immortal');
+check('monstrous: stored', mgs, {
+    breed: { choose: [
+        { from: '@monster_breed.origin', chosen: ['Originally human, transformed somehow'] },
+        { from: '@monster_breed.alignment', chosen: [{ ref: '@textbox', text: 'Evil until 1890' }] },
+    ] },
+    curse: { chosen: [{ ref: '@pure_drive', chosen: ['hunger'] }] },
+    natural_attacks: { chosen: ['@bases.teeth', { ref: '@extras.add_1_harm_to_a_base', chosen: ['@teeth'] }] },
+    moves: { chosen: [{ ref: '@something_borrowed', chosen: [] }, '@immortal'] },
+    gear: { chosen: [] },
+});
 const borrowed = D.lookup(`${mo}.moves.something_borrowed`, mpb);
-const borrowedRecord = S.pickRecord(S.choiceSet(m.getting_started, mgs, 4), '@something_borrowed');
+const borrowedRecord = S.pickRecord(mgs.moves, '@something_borrowed');
 pickW(borrowedRecord, borrowed, 0, '@the_expert.moves.preparedness');
 let mst = S.hunterState(m);
 check('monstrous: features', mst.features.map((f) => f.node.name), ['Monster Breed', 'Curse', 'Natural Attacks']);
@@ -297,20 +303,21 @@ check('monstrous: saved crossed curse', msaved.computed.features[1].crossed, ['@
 const pr = 'the_professional';
 const p = new Hunter(playbooks.find((x) => x.id === pr), 'Frank');
 const ppb = p.playbook;
-const pgs = ppb.getting_started;
+const pgs = p.getting_started;
 p.ratings_base = { ...ppb.ratings_base.options[0] };
 const pickP = (record, holder, i, written) => {
     const rule = rulesOf(holder)[i];
     const entry = D.optionsOf(rule.from, ppb, holder).find((o) => o.written === written);
     S.toggleChoice(S.choiceSet(record, holder, i), entry);
 };
-for (const [i, written] of [[0, 'A secret military unit'], [2, 'Well-armed'], [2, 'Good intel'],
-    [3, 'Bureaucratic'], [3, 'Budget cuts'], [4, '@mobility'], [4, '@unfazeable'],
-    [5, '@sniper_rifle'], [6, '@9mm'], [6, '@big_knife'], [7, '@flak_vest']]) {
-    pickP(p.getting_started, pgs, i, written);
+for (const [id, i, written] of [['agency', 0, 'A secret military unit'], ['agency', 2, 'Well-armed'],
+    ['agency', 2, 'Good intel'], ['agency', 3, 'Bureaucratic'], ['agency', 3, 'Budget cuts'],
+    ['moves', 0, '@mobility'], ['moves', 0, '@unfazeable'], ['gear', 0, '@sniper_rifle'],
+    ['gear', 1, '@9mm'], ['gear', 1, '@big_knife'], ['gear', 2, '@flak_vest']]) {
+    pickP(pgs[id], stepIn(ppb, id), i, written);
 }
 const mobility = D.lookup(`${pr}.moves.mobility`, ppb);
-const mobilityRecord = S.pickRecord(S.choiceSet(p.getting_started, pgs, 4), '@mobility');
+const mobilityRecord = S.pickRecord(pgs.moves, '@mobility');
 pickP(mobilityRecord, mobility, 0, 'fast');
 pickP(mobilityRecord, mobility, 0, 'roomy');
 pickP(mobilityRecord, mobility, 1, 'loud');
@@ -337,7 +344,7 @@ check('professional: red tape changed', S.picksUnder(pst, `${pr}.agency.red_tape
 const dv = 'the_divine';
 const d = new Hunter(playbooks.find((x) => x.id === dv), 'Gabriel');
 const dpb = d.playbook;
-const dgs = dpb.getting_started;
+const dgs = d.getting_started;
 d.ratings_base = { ...dpb.ratings_base.options[0] };
 const pickD = (record, holder, i, written) => {
     const rule = rulesOf(holder)[i];
@@ -345,8 +352,8 @@ const pickD = (record, holder, i, written) => {
     S.toggleChoice(S.choiceSet(record, holder, i), entry);
 };
 const [adversary, endOfDays] = dpb.post_moves[0].options;
-pickD(d.getting_started, dgs, 0, adversary);
-pickD(d.getting_started, dgs, 2, '@flaming_sword');
+pickD(dgs.mission, stepIn(dpb, 'mission'), 0, adversary);
+pickD(dgs.gear, stepIn(dpb, 'gear'), 0, '@flaming_sword');
 let dst = S.hunterState(d);
 check('divine: armour granted, weapon picked', dst.gear.map((x) => x.node.name), ['Divine armour', 'Flaming sword']);
 check('divine: mission', S.picksUnder(dst, `${dv}.mission`).map((x) => x.text), [adversary]);
@@ -422,10 +429,23 @@ const byRef = { schema_version: '0.1.2026.11.24', playbook: '@the_spellslinger',
 check('upgrade: improvement references gain their list', upgradeSave(byRef).improvements,
     ['@improvements.basic.weird', { ref: '@improvements.advanced.any_rating', chosen: ['@cool'] }]);
 check('upgrade: the save itself is unchanged', byRef.improvements[0], '@improvements.weird');
+const set = (from, chosen) => ({ from, chosen });
+const beforeSteps = { schema_version: '0.1.2026.11.25', playbook: '@the_professional', improvements: [],
+    getting_started: { grant: ['@moves.deal_with_the_agency'], choose: [
+        set('@agency.employer', ['A corporation']), set('@agency.goal', ['Destroy monsters']),
+        set('@agency.resources', ['Well-armed', 'Cover identities']), set('@agency.red_tape', ['Bureaucratic', 'Hostile superiors']),
+        set('@moves', ['@unfazeable', '@battlefield_awareness', '@tactical_genius']),
+        set('@starting_gear.serious', ['@sniper_rifle']), set('@starting_gear.normal', ['@9mm', '@shotgun']), set('@starting_gear.armour', ['@flak_vest']),
+    ] } };
+check('upgrade: getting_started in the playbook\'s steps', upgradeSave(beforeSteps).getting_started, {
+    agency: { choose: beforeSteps.getting_started.choose.slice(0, 4) },
+    moves: { grant: ['@moves.deal_with_the_agency'], chosen: ['@unfazeable', '@battlefield_awareness', '@tactical_genius'] },
+    gear: { choose: beforeSteps.getting_started.choose.slice(5) },
+});
 
 // DEPRECATED, with the steps they test (to be removed in 2027): real saves in 2026 formats
 const fs = await import('node:fs');
-for (const version of ['0.1.2026.10.16', '0.1.2026.11.24']) {
+for (const version of ['0.1.2026.10.16', '0.1.2026.11.24', '0.1.2026.11.25']) {
     const old = JSON.parse(fs.readFileSync(`tests/fixtures/save-${version}.json`, 'utf8'));
     const upgraded = Hunter.fromJSON(old);
     check(`upgrade ${version}: loads`, upgraded?.schema_version, SCHEMA_VERSION);
@@ -435,7 +455,7 @@ for (const version of ['0.1.2026.10.16', '0.1.2026.11.24']) {
         .map((key) => computed[key].map((item) => item.name));
     check(`upgrade ${version}: same sheet`, [replayed.ratings, names(replayed)],
         [old.computed.ratings, names(old.computed)]);
-    check(`upgrade ${version}: playbook copy upgraded`, upgraded.playbook.schema_version, '0.1.2026.11.25');
+    check(`upgrade ${version}: playbook copy upgraded`, upgraded.playbook.schema_version, '0.1.2026.12.11');
 }
 const sample = JSON.parse(fs.readFileSync('samples/Dave Johnson the Spell-Slinger.json', 'utf8'));
 const { $schema: _, ...sampleData } = sample; // eslint-disable-line no-unused-vars
