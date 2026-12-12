@@ -18,6 +18,7 @@
                 :self="boon"
                 :set="choiceSet(taken, boon, i)"
             />
+            <UsermodChoices :boon="boon" :taken="taken" />
         </div>
         <button class="small" @click="picking = true">Add a boon</button>
     </fieldset>
@@ -34,6 +35,7 @@ import { boonOf, choiceSet } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 import BoonPicker from './BoonPicker.vue';
 import ChooseRule from './ChooseRule.vue';
+import UsermodChoices from './UsermodChoices.vue';
 
 const hunter = useHunter();
 const picking = ref(false);

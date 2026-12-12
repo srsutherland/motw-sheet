@@ -26,7 +26,8 @@
         <section class="custom">
             <h3>Custom JSON</h3>
             <p class="note">
-                A boon in the playbook format: name, description, and grant / choose / effects.
+                A boon in the playbook format: name, description, and grant / choose / effects /
+                usermods.
                 References are to your own playbook (<code>@moves</code>) or another's
                 (<code>@the_divine.starting_gear</code>).
             </p>
@@ -56,6 +57,7 @@
             :self="pending"
             :set="choiceSet(hunter.boons[pendingIndex], pending, i)"
         />
+        <UsermodChoices :boon="pending" :taken="hunter.boons[pendingIndex]" />
         <button @click="confirm">Take it</button>
         <button @click="back">Back</button>
     </template>
@@ -69,12 +71,15 @@
 import { computed, onMounted, ref, toRaw } from 'vue';
 import { makeChoices, rulesOf } from '@/Hunter';
 import { providePage, useHunter } from '@/HunterContext';
-import { boonOf, choiceSet, refOf, takenBoons } from '@/HunterState';
+import {
+    boonOf, choiceSet, makeUsermodRecords, refOf, takenBoons,
+} from '@/HunterState';
 import { pathOf } from '@/PlaybookData';
 import { homebrew, playbooks } from '@/Playbooks';
 import { readCustomBoon } from '@/Validate';
 import ChooseRule from './ChooseRule.vue';
 import MarkdownText from '../shared/MarkdownText.vue';
+import UsermodChoices from './UsermodChoices.vue';
 
 const emit = defineEmits(['done']);
 
@@ -141,18 +146,21 @@ const addCopy = (boon) => {
 };
 
 /**
- * Add a boon's record, pending if it has choices to make.
+ * Add a boon's record, pending if it has choices to make or usermods to show.
  * @param {object} record - { ref } or { boon }
  * @param {object} boon - its definition
  * @returns {void}
  */
 const add = (record, boon) => {
-    if (!rulesOf(boon).length) {
+    const usermods = boon.usermods?.length ? makeUsermodRecords(hunter.value.playbook, boon) : null;
+    if (!rulesOf(boon).length && !usermods) {
         hunter.value.boons.push(record.ref ?? record);
         close();
         return;
     }
-    hunter.value.boons.push({ ...record, ...makeChoices(boon), pending: true });
+    hunter.value.boons.push({
+        ...record, ...makeChoices(boon), ...(usermods && { usermods }), pending: true,
+    });
 };
 
 const customText = ref('');

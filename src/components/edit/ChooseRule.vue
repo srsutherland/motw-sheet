@@ -119,6 +119,7 @@ const props = defineProps({
     rule: { type: Object, required: true },
     self: Object, // the object the rule is written in, for @this
     set: Object, // the hunter's { from, chosen } for this rule (HunterState.js: choiceSet)
+    root: Object, // the playbook its references are relative to (default: the hunter's)
 });
 
 const hunter = useHunter();
@@ -137,18 +138,20 @@ const verbLabel = computed(() => VERB_LABELS[verb.value]);
 const advancing = computed(() => advancesBasicMoves(props.self));
 const isThisSet = (set) => set === toRaw(props.set);
 
-const containerPath = computed(() => refPath(props.rule.from, hunter.value.playbook, props.self));
+const base = computed(() => props.root ?? hunter.value.playbook);
+
+const containerPath = computed(() => refPath(props.rule.from, base.value, props.self));
 
 const subList = computed(() => {
-    const selfPath = props.self && pathOf(props.self, hunter.value.playbook);
+    const selfPath = props.self && pathOf(props.self, base.value);
     return selfPath && containerPath.value.startsWith(`${selfPath}.`)
-        ? lookup(containerPath.value, hunter.value.playbook)
+        ? lookup(containerPath.value, base.value)
         : null;
 });
 
 const uid = useId(); // radio group names
 
-const options = computed(() => optionsOf(props.rule.from, hunter.value.playbook, props.self));
+const options = computed(() => optionsOf(props.rule.from, base.value, props.self));
 
 // Picks and options by path, or by text for plain-string options
 const keyOf = (item) => item.path ?? (item.literal ? `text:${item.text}` : null);
@@ -183,7 +186,7 @@ const groups = computed(() => {
     const list = [];
     for (const entry of entries.value) {
         const group = entry.group;
-        const key = group ? pathOf(group, hunter.value.playbook) ?? group : '';
+        const key = group ? pathOf(group, base.value) ?? group : '';
         let found = list.find((g) => g.key === key);
         if (!found) {
             // "@*." lists group by playbook name (a string)
@@ -234,7 +237,7 @@ const takenElsewhere = (entry) => {
 
 // Per sub-list limits, e.g. { "@combat_magic.bases": { "min": 1 } }
 const limits = computed(() => Object.entries(props.rule.limits ?? {}).map(([ref, limit]) => {
-    const path = refPath(ref, hunter.value.playbook, props.self);
+    const path = refPath(ref, base.value, props.self);
     const group = groups.value.find((g) => g.key === path);
     const inGroup = group ? group.entries.filter(isChosen).length : 0;
     return { path, name: group?.name ?? ref, inGroup, ...limit };
@@ -258,7 +261,7 @@ const isDisabled = (entry) => {
     if (takenElsewhere(entry) || atMax(entry) || chosen.value.length >= count.value) {
         return true;
     }
-    const groupPath = entry.group ? pathOf(entry.group, hunter.value.playbook) : null;
+    const groupPath = entry.group ? pathOf(entry.group, base.value) : null;
     return limits.value.some((limit) => limit.path === groupPath && limit.max !== undefined
         && limit.inGroup >= limit.max);
 };

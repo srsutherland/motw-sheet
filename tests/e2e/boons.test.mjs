@@ -83,6 +83,27 @@ await page.getByRole('button', { name: 'Save' }).click();
 await page.waitForURL(/\?view=/);
 check('removed', [await viewGear(), await page.locator('.view-boons').count()], [['Sniper rifle'], 0]);
 
+// A Professional with the Divine's starting gear: a usermod replaces the gear step
+await newHunter('the_professional', 'Sam');
+await box(section('Starting Gear'), 'Sniper rifle').check();
+await section('Boons').getByRole('button', { name: 'Add a boon' }).click();
+await dialog.getByRole('button', { name: /^Another playbook's starting gear/ }).click();
+check('usermod: what it replaces', (await dialog.locator('.usermod .status').innerText()).startsWith('Replace getting started: gear with one of these'), true);
+await dialog.getByRole('radio', { name: 'The Divine' }).check();
+check('usermod: the Divine\'s armour, already had', (await dialog.locator('li', { has: page.getByRole('checkbox', { name: /^Divine armour/ }) }).innerText()).includes('already have'), true);
+await box(dialog, 'Thunder hammer').check();
+await dialog.getByRole('button', { name: 'Take it' }).click();
+check('usermod: your gear step, replaced', await section('Starting Gear').locator('.note').innerText(), 'Replaced by a boon: Another playbook\'s starting gear');
+await page.getByRole('button', { name: 'Save' }).click();
+await page.waitForURL(/\?view=/);
+check('usermod: view, the Divine\'s gear', await viewGear(), ['Divine armour', 'Thunder hammer']);
+check('usermod: view, the boon', await page.locator('.view-boons li').allInnerTexts(), ['Another playbook\'s starting gear: The Divine (Thunder hammer)']);
+const samBoons = await page.evaluate(() => Object.keys(localStorage)
+    .filter((key) => key.startsWith('motw-sheet.hunter.'))
+    .map((key) => JSON.parse(localStorage.getItem(key)))
+    .find((h) => h.name === 'Sam').boons);
+check('usermod: stored in the boon\'s record', samBoons[0].usermods, [{ chosen: [{ ref: '@the_divine.getting_started.gear', grant: ['@starting_gear.divine_armour'], chosen: ['@thunder_hammer'] }] }]);
+
 check('console errors', errors, []);
 await browser.close();
 finish();

@@ -37,13 +37,15 @@
     <section v-if="otherRules.length" id="other-choices">
         <fieldset>
             <legend>Other choices</legend>
-            <ChooseRule
-                v-for="{ rule, step, set, key } in otherRules"
-                :key="key"
-                :rule="rule"
-                :self="step"
-                :set="set"
-            />
+            <template v-for="{ rule, step, set, key, replacedBy } in otherRules" :key="key">
+                <p v-if="replacedBy"><em>Replaced by a boon: {{ replacedBy.name }}</em></p>
+                <ChooseRule
+                    v-else
+                    :rule="rule"
+                    :self="step"
+                    :set="set"
+                />
+            </template>
         </fieldset>
     </section>
 

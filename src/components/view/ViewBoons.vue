@@ -11,10 +11,13 @@
 </template>
 
 <script setup>
-// Boons taken, each with what was chosen for it ("Gear from another playbook: Sniper rifle")
+// Boons taken, each with what was chosen for it ("Gear from another playbook: Sniper rifle"),
+// then what replaces what its usermods replace ("The Divine (Thunder hammer)")
 import { computed } from 'vue';
 import { useHunter } from '@/HunterContext';
-import { boonOf, chosenFor, takenBoons } from '@/HunterState';
+import {
+    boonOf, chosenFor, labelOf, replacementLabels, takenBoons,
+} from '@/HunterState';
 
 const hunter = useHunter();
 
@@ -23,8 +26,10 @@ const taken = computed(() => takenBoons(hunter.value)
     .filter(({ boon }) => boon)
     .map((item) => ({
         ...item,
-        chosen: chosenFor(hunter.value.playbook, item.boon, item.record)
-            .map((c) => c.text ?? c.node.name ?? c.node.description),
+        chosen: [
+            ...chosenFor(hunter.value.playbook, item.boon, item.record).map(labelOf),
+            ...replacementLabels(hunter.value.playbook, item.boon, item.record),
+        ],
     })));
 </script>
 

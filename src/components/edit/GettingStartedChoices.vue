@@ -1,15 +1,18 @@
 <template>
-<div v-for="{ rule, step, set, container, key } in rules" :key="key">
-    <!-- a rule picking from one of the container's sub-lists (Monster Breed's Origin) -->
-    <template v-if="container !== from">
-        <p class="sub-list-name">{{ nameOf(container) }}:</p>
-        <MarkdownText :text="shown(lookup(container, hunter.playbook), 'description')" />
+<div v-for="{ rule, step, set, container, key, replacedBy } in rules" :key="key">
+    <p v-if="replacedBy" class="note">Replaced by a boon: {{ replacedBy.name }}</p>
+    <template v-else>
+        <!-- a rule picking from one of the container's sub-lists (Monster Breed's Origin) -->
+        <template v-if="container !== from">
+            <p class="sub-list-name">{{ nameOf(container) }}:</p>
+            <MarkdownText :text="shown(lookup(container, hunter.playbook), 'description')" />
+        </template>
+        <ChooseRule
+            :rule="rule"
+            :self="step"
+            :set="set"
+        />
     </template>
-    <ChooseRule
-        :rule="rule"
-        :self="step"
-        :set="set"
-    />
 </div>
 </template>
 
@@ -42,5 +45,9 @@ const nameOf = (path) => lookup(path, hunter.value.playbook)?.name ?? path;
 .sub-list-name {
     font-weight: bold;
     margin-bottom: 0;
+}
+
+.note {
+    font-style: italic;
 }
 </style>
