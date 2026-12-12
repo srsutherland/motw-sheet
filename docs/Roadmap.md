@@ -85,7 +85,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 
 # Later
 
-- Homebrew boon: replace your starting gear with another playbook's (e.g. the Divine's), with that playbook's rules for it; needs usermods (replacing one part of a playbook with another)
+- Usermods: replacing other parts (a section, e.g. `@starting_gear`); other kinds (e.g. appending an item to a list)
 - Keeper view: several hunters on one page (`provideHunter` per hunter)
 - Google Drive sync
 - Share by URL? (using a compressed, minified hunter json as a URL param)

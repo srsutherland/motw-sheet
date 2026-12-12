@@ -52,7 +52,8 @@ Sections: **Decided** (with where it was decided), **Needs** (from the playbook 
 
 ## Getting started
 
-- Character creation is `getting_started` (as on the paper playbook), in the same shape as improvements: `grant` + `choose`
+- Character creation is `getting_started` (as on the paper playbook), in steps, each in the same shape as improvements: `grant` + `choose`
+   - A step has an id, so it can be referred to (`@getting_started.gear`); its grants go with it (Divine armour, in `gear`)
 - For moves and features (the things improvements can add to), plus starting gear
    - Look, ratings, history are not in `getting_started`; they have their own logic
 - Every choice has a source: `getting_started`, or a specific improvement
@@ -225,6 +226,28 @@ Working name: things granted from outside the sheet (the Keeper, another hunter,
 ]
 ```
 
+## Usermods
+
+- Changes to the hunter's playbook, in a boon's `usermods`, at the same level as `effects`
+- The kind is the key, as in effects: `{ "replace": "@getting_started.gear", "with": ... }`
+- `replace`: one part of a playbook is replaced with another (from another playbook or the same one)
+- `with`: a reference, or a rule offering several:
+   - `from`: what's inside the parts it names, as in a pick
+   - `one_of`: the parts it names, themselves
+   - A candidate of a different kind from what's replaced is an error
+- Picks for a replacement are stored in the boon's entry (`hunter.boons`)
+
+```jsonc
+// homebrew.json: your gear step for another playbook's (its grants and rules with it)
+{ "id": "starting_gear_from_another_playbook", "name": "Another playbook's starting gear",
+  "usermods": [{ "replace": "@getting_started.gear", "with": { "one_of": "@*.getting_started.gear", "count": 1 } }] }
+
+// hunter (a Professional)
+{ "boon": { "id": "starting_gear_from_another_playbook", ... },
+  "usermods": [{ "chosen": [{ "ref": "@the_divine.getting_started.gear",
+    "grant": ["@starting_gear.divine_armour"], "chosen": ["@thunder_hammer"] }] }] }
+```
+
 ## Rules enforcement
 
 - Enforced where applicable, with escape valves: individual options to bend or skip rules
@@ -265,9 +288,10 @@ Working name: things granted from outside the sheet (the Keeper, another hunter,
    - A replacement: `{ ref, with }` (`ref`: what it replaces; `with`: a choice, stored as above)
 - Choices are stored under what made you choose them:
    - One rule: `chosen` directly (`{ ref: "@practitioner", chosen: [...] }`)
-   - Several rules: `choose: [{ from, chosen }]`, mirroring the playbook (`getting_started`, Mobility)
+   - Several rules: `choose: [{ from, chosen }]`, mirroring the playbook (a `getting_started` step, Mobility)
       - The nth rule with a given `from` goes with the nth entry with that `from`
       - Shape depends on the rule count; a playbook update that changes it needs a hunter migration
+   - `getting_started`: by step id
    - `improvements`: in the order taken
    - `boons`: in the order added; one stored in full keeps its definition: `{ boon, chosen }`
 - Choices are relative to the container they're chosen from: `"@bases.blast"`, `"@consumables"`
@@ -280,13 +304,11 @@ Working name: things granted from outside the sheet (the Keeper, another hunter,
 
 ```jsonc
 "getting_started": {
-  "grant": [{ "ref": "@moves.tools_and_techniques", "chosen": ["@consumables"] }],
-  "choose": [
-    { "from": "@combat_magic", "chosen": ["@bases.blast", "@effects.fire"] },
-    { "from": "@moves", "chosen": [
-      "@third_eye",
-      { "ref": "@practitioner", "chosen": ["@basic_moves.use_magic.heal"] }] }
-  ]
+  "combat_magic": { "chosen": ["@bases.blast", "@effects.fire"] },
+  "moves": {
+    "grant": [{ "ref": "@moves.tools_and_techniques", "chosen": ["@consumables"] }],
+    "chosen": ["@third_eye", { "ref": "@practitioner", "chosen": ["@basic_moves.use_magic.heal"] }] },
+  "gear": { "chosen": ["@heirloom_sword"] }
 },
 "improvements": [
   "@improvements.weird",
@@ -394,6 +416,22 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - Custom JSON: every reference must also lead somewhere
 - The view page's Boons list only shows when there are any
 
+## From implementation (2026-12-11, `usermods`)
+
+- `getting_started` has `"id": "getting_started"`, so its steps have paths (`the_divine.getting_started.gear`)
+- Step ids: `moves`, `gear`, and one per feature picked from (`mission`, `agency`, `breed`, `curse`...)
+- A step's record: an entry per grant only if it grants anything (`grant` is absent otherwise)
+- Upgrading older saves: a full playbook copy is grouped into steps the way the library playbook groups them; a rule or grant it doesn't place gets a step of its own
+- `usermods`: a list; the hunter's side, an entry per usermod, in order: `{ chosen }`
+   - What replaces a step: `{ ref, grant, chosen | choose }`, references as written in that step (relative to its own playbook); an item: as a pick would be stored
+   - A `with` reference is chosen when the boon is taken
+- Parts that can be replaced: a `getting_started` step, or an item placed on a hunter (move, gear, feature)
+- Until a replacement is chosen, the part is gone
+- The hunter's own choices for what's replaced are kept (removing the boon brings them back)
+- A boon with usermods always opens the dialog (to show what it replaces)
+- Edit page: what replaces what, and its choices, with the boon; the replaced step's section says "Replaced by a boon: ..."
+- View page: the boon's line names what replaces it, with its picks ("The Divine (Thunder hammer)")
+
 # Open questions
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?
@@ -404,3 +442,4 @@ Conventions the code needed that weren't discussed. All used by the app as built
    - Before the other 11 playbooks exist in JSON?
 - Initiate gear depends on the Sect's traditions: conditional rule, or the player picks which gear rule applies?
 - Monstrous breed suggestions: presets that fill in choices?
+- The `choose` `replace` verb (the Divine changing their mission): possibly `remove` and `pick`

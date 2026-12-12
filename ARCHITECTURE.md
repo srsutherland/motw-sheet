@@ -53,7 +53,7 @@ Hunter (choices, stored) ──> HunterState.js (replays choices) ──> comput
         └──── Storage.js (localStorage, import/export, `computed` in saved files) <──┘ (autosave)
 ```
 
-- A hunter stores only choices and plain values; ratings, moves, gear and features are computed by replaying `getting_started`, then each improvement in the order taken, then the choices on gained items
+- A hunter stores only choices and plain values; ratings, moves, gear and features are computed by replaying `getting_started` step by step, then boons, then each improvement in the order taken, then the choices on gained items; boons' usermods swap parts of the playbook as it's replayed
 - The hunter keeps its own copy of its playbook; references resolve against that copy first. Saved as a reference to the playbook file by default (loaded as a copy of it), or as the copy ("full" format)
 
 ## 3. Core Components
@@ -86,7 +86,7 @@ Deployment: GitHub Pages (see 6)
    - `hunterState(h)`: moves, features, gear, ratings, picks, cross-offs, advanced basic moves
    - Choice editing: `choiceSet`, `toggleChoice`, `setTextChoice`
    - Improvements: budget, disabled, availability, costs
-   - Boons: `boonOf`, `takenBoons`
+   - Boons: `boonOf`, `takenBoons`; usermods: `candidatesOf`, `usermodsFor`, `replacementsOf`
 - `HunterContext.js`
    - `provideHunter`, `useHunter`, `useHunterState`
 - `Storage.js`
@@ -117,7 +117,7 @@ Deployment: GitHub Pages (see 6)
 - `EditHunter.vue` + `edit/`: edit page; sections are `Edit*` (gear, moves, features, look, ratings, history, improvements, boons), plus the editing parts the view page also uses
    - `ChooseRule.vue`: renders any `choose` rule (options, limits, free text, nested choices)
    - `AdvancementButton.vue` opens `ImprovementPicker.vue` (the Advancement dialog)
-   - `EditBoons.vue` opens `BoonPicker.vue` (the "Add a boon" dialog)
+   - `EditBoons.vue` opens `BoonPicker.vue` (the "Add a boon" dialog); both show a boon's usermods with `UsermodChoices.vue`
 - `ActionList.vue`: home page (saved hunters, import); `NewHunter.vue` + `new/`: new hunter page
 - `debug/`: `StylesPage.vue`, a styles preview; each `StylesPanel.vue` provides one stub hunter, in one color scheme
 - `shared/`: `MarkdownText.vue` (with basic move popups on wikilinks), `MoveDetails.vue`, `HoverPopup.vue`, `BasicMoveText.vue`
@@ -221,7 +221,8 @@ Date of Last Update: 2026-10-16
 - **`id` / `ref`**: `id` defines something (playbook); `ref` points at it (hunter). A reference with nothing attached is just its string
 - **`@` reference**: a path of ids (`@combat_magic.bases.blast`); relative to its container or playbook root unless the first segment is a file id; `@this`: the object it's written in
 - **`@textbox`**: a free-text option
-- **`getting_started`**: character creation, in the same shape as an improvement (`grant` + `choose`)
+- **`getting_started`**: character creation, in steps, each in the same shape as an improvement (`grant` + `choose`)
+- **Usermod**: a boon's change to the hunter's playbook (`replace` one part with another)
 - **Record**: the hunter's side of a playbook object: a reference, or `{ ref, chosen }` / `{ from, chosen }`
 - **Full / slim**: hunter files with the whole playbook copy / references only (slim not built)
 - **`computed`**: what the sheet shows, saved for readers of the file; ignored on load

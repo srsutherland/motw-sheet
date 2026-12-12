@@ -89,7 +89,7 @@ This page has responsive columns with the following sections:
    - Improvement choices should be made in a popup window (or dropdown if simple)
 10. Boons (working name: things granted from outside the sheet: the Keeper, another hunter, homebrew)
    - Manage those taken (edit choices, remove with confirmation)
-   - "Add a boon" dialog: from other hunters (another playbook's boons, e.g. hired by the Professional's Agency), homebrew (gear from another playbook), custom JSON
+   - "Add a boon" dialog: from other hunters (another playbook's boons, e.g. hired by the Professional's Agency), homebrew (gear from another playbook, another playbook's starting gear), custom JSON
 
 ## ?styles
 
