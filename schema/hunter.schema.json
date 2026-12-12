@@ -55,7 +55,13 @@
     "boons": {
       "description": "Boons (granted from outside the sheet), in the order added.",
       "type": "array",
-      "items": { "anyOf": [{ "$ref": "#/$defs/refWithChoices" }, { "$ref": "#/$defs/boonCopy" }] }
+      "items": {
+        "anyOf": [
+          { "$ref": "common.schema.json#/$defs/reference" },
+          { "$ref": "#/$defs/boonRef" },
+          { "$ref": "#/$defs/boonCopy" }
+        ]
+      }
     },
     "extra_gear": {
       "description": "Gear added during play.",
@@ -173,16 +179,57 @@
         }
       ]
     },
+    "boonRef": {
+      "description": "A boon from a playbook, with the hunter's choices for it (`pending` while being picked)",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/choices" }],
+      "properties": {
+        "ref": { "$ref": "common.schema.json#/$defs/reference" },
+        "usermods": { "$ref": "#/$defs/usermodChoices" },
+        "pending": { "const": true }
+      },
+      "required": ["ref"],
+      "unevaluatedProperties": false
+    },
     "boonCopy": {
       "description": "A boon stored in full (homebrew, custom JSON): its definition, then the hunter's choices for it",
       "type": "object",
       "allOf": [{ "$ref": "#/$defs/choices" }],
       "properties": {
         "boon": { "$ref": "common.schema.json#/$defs/boon" },
+        "usermods": { "$ref": "#/$defs/usermodChoices" },
         "pending": { "const": true }
       },
       "required": ["boon"],
       "unevaluatedProperties": false
+    },
+    "usermodChoices": {
+      "description": "The hunter's side of a boon's usermods: an entry per usermod, in order, with what replaces its target in `chosen`, written as a pick would be (`from`) or as named (`one_of`)",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "chosen": { "type": "array", "items": { "$ref": "#/$defs/replacementChoice" } }
+        },
+        "required": ["chosen"],
+        "additionalProperties": false
+      }
+    },
+    "replacementChoice": {
+      "description": "What replaces a part: its reference, or { ref, grant, chosen | choose } when it has grants or choices of its own (a getting_started step: its references as written in it)",
+      "anyOf": [
+        { "$ref": "common.schema.json#/$defs/reference" },
+        {
+          "type": "object",
+          "allOf": [{ "$ref": "#/$defs/choices" }],
+          "properties": {
+            "ref": { "$ref": "common.schema.json#/$defs/reference" },
+            "grant": { "type": "array", "items": { "$ref": "#/$defs/refWithChoices" } }
+          },
+          "required": ["ref"],
+          "unevaluatedProperties": false
+        }
+      ]
     },
     "computed": {
       "description": "Derived sheet values, not authoritative. Moves and features are copies of the playbook objects, plus `selected` (picked from their options, written like `chosen`) and `crossed`.",

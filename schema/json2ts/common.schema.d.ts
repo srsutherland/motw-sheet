@@ -157,7 +157,36 @@ export interface Boon {
   choose?: Choose;
   /** Effects when gained */
   effects?: Effect[];
+  /** Changes to the hunter's playbook */
+  usermods?: Usermod[];
 }
+
+/**
+ * A change to the hunter's playbook.
+ * `replace`: the part it names goes, and what `with` gives takes its place (its grants and rules
+ * with it).
+ */
+export interface Usermod {
+  /**
+   * What's replaced: a getting_started step (`@getting_started.gear`) or an item (a move, gear...)
+   */
+  replace: RefPath;
+  /** What replaces it, of the same kind: a reference, or a rule offering several */
+  with: RefPath | ReplaceWith;
+}
+
+/**
+ * What can replace a part: `from` offers what's inside the parts it names, as in a pick;
+ * `one_of` offers the parts it names, themselves (`@*.getting_started.gear`).
+ */
+export type ReplaceWith = {
+  from?: RefFrom;
+  one_of?: RefFrom;
+  /** Number of choices */
+  count: number;
+} & {
+  [k: string]: unknown;
+};
 
 /**
  * A fixed effect: a rating change (respecting `max`), luck (one-off, when taken), or marking this

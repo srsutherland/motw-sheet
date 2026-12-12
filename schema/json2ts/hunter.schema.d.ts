@@ -53,7 +53,7 @@ export interface Hunter {
   /** In the order taken. */
   improvements: RefWithChoices[];
   /** Boons (granted from outside the sheet), in the order added. */
-  boons?: (RefWithChoices | BoonCopy)[];
+  boons?: (Reference | BoonRef | BoonCopy)[];
   /** Gear added during play. */
   extra_gear: {
     name: string;
@@ -145,12 +145,41 @@ export type RefWithChoices =
     });
 
 /**
+ * A boon from a playbook, with the hunter's choices for it (`pending` while being picked)
+ */
+export type BoonRef = Choices & {
+  ref: Reference;
+  usermods?: UsermodChoices;
+  pending?: true;
+};
+
+/**
  * A boon stored in full (homebrew, custom JSON): its definition, then the hunter's choices for it
  */
 export type BoonCopy = Choices & {
   boon: Boon;
+  usermods?: UsermodChoices;
   pending?: true;
 };
+
+/**
+ * The hunter's side of a boon's usermods: an entry per usermod, in order, with what replaces its
+ * target in `chosen`, written as a pick would be (`from`) or as named (`one_of`)
+ */
+export type UsermodChoices = {
+  chosen: ReplacementChoice[];
+}[];
+
+/**
+ * What replaces a part: its reference, or { ref, grant, chosen | choose } when it has grants or
+ * choices of its own (a getting_started step: its references as written in it)
+ */
+export type ReplacementChoice =
+  | Reference
+  | (Choices & {
+      ref: Reference;
+      grant?: RefWithChoices[];
+    });
 
 /**
  * Derived sheet values, not authoritative.

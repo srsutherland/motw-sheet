@@ -158,9 +158,35 @@
         "description": { "description": "The display text", "$ref": "#/$defs/markdown" },
         "grant": { "$ref": "#/$defs/grant" },
         "choose": { "$ref": "#/$defs/choose" },
-        "effects": { "description": "Effects when gained", "type": "array", "items": { "$ref": "#/$defs/effect" } }
+        "effects": { "description": "Effects when gained", "type": "array", "items": { "$ref": "#/$defs/effect" } },
+        "usermods": { "description": "Changes to the hunter's playbook", "type": "array", "items": { "$ref": "#/$defs/usermod" } }
       },
       "required": ["name", "description"],
+      "additionalProperties": false
+    },
+    "usermod": {
+      "description": "A change to the hunter's playbook. `replace`: the part it names goes, and what `with` gives takes its place (its grants and rules with it).",
+      "type": "object",
+      "properties": {
+        "replace": { "description": "What's replaced: a getting_started step (`@getting_started.gear`) or an item (a move, gear...)", "$ref": "#/$defs/ref_path" },
+        "with": {
+          "description": "What replaces it, of the same kind: a reference, or a rule offering several",
+          "anyOf": [{ "$ref": "#/$defs/ref_path" }, { "$ref": "#/$defs/replaceWith" }]
+        }
+      },
+      "required": ["replace", "with"],
+      "additionalProperties": false
+    },
+    "replaceWith": {
+      "description": "What can replace a part: `from` offers what's inside the parts it names, as in a pick; `one_of` offers the parts it names, themselves (`@*.getting_started.gear`).",
+      "type": "object",
+      "properties": {
+        "from": { "$ref": "#/$defs/ref_from" },
+        "one_of": { "$ref": "#/$defs/ref_from" },
+        "count": { "description": "Number of choices", "type": "integer", "minimum": 1 }
+      },
+      "required": ["count"],
+      "oneOf": [{ "required": ["from"] }, { "required": ["one_of"] }],
       "additionalProperties": false
     },
     "effect": {

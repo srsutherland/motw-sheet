@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/homebrew.schema.json",
   "schema_version": "0.1.2026.11.25",
-  "updated": "2026-12-08",
+  "updated": "2026-12-11",
   "id": "homebrew",
   "type": "homebrew",
   "name": "Homebrew",
@@ -11,6 +11,14 @@
       "name": "Gear from another playbook",
       "description": "Add an item from another playbook's starting gear.",
       "choose": { "from": "@*.starting_gear", "verb": "pick", "count": 1 }
+    },
+    {
+      "id": "starting_gear_from_another_playbook",
+      "name": "Another playbook's starting gear",
+      "description": "Your starting gear is another playbook's instead: its choices, and anything it grants.",
+      "usermods": [
+        { "replace": "@getting_started.gear", "with": { "one_of": "@*.getting_started.gear", "count": 1 } }
+      ]
     }
   ]
 }

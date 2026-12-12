@@ -21,6 +21,10 @@ const pb = json('playbooks/the-expert.json');
 check('rejects an unknown key', validate('playbook.schema.json', { ...pb, colour: 'red' }).length > 0, true);
 check('rejects an unknown verb', validate('common.schema.json#/$defs/chooseRule', { verb: 'take', count: 1 }).length > 0, true);
 check('rejects a rule without a count', validate('common.schema.json#/$defs/chooseRule', { verb: 'pick' }).length > 0, true);
+const withErrors = (rule) => validate('common.schema.json#/$defs/usermod', { replace: '@moves.x', with: rule }).length;
+check('a replacement rule: `from` or `one_of`, not both',
+    [{ from: '@moves', count: 1 }, { one_of: '@moves', count: 1 }, { from: '@moves', one_of: '@moves', count: 1 }, { count: 1 }].map(withErrors).map(Boolean),
+    [false, false, true, true]);
 check('rejects a bad reference', validate('common.schema.json#/$defs/reference', '@Bad Ref').length > 0, true);
 const isPath = (ref) => validate('common.schema.json#/$defs/ref_path', ref).length === 0;
 check('@this and @textbox are not paths', ['@this', '@textbox', '@this.x'].map(isPath),
