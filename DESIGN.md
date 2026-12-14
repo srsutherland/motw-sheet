@@ -83,6 +83,7 @@ This page has responsive columns with the following sections:
 9. Improvements
    - Level, with "Set level" (for existing hunters)
    - Manage those taken (edit choices, remove with confirmation)
+   - Each choice: a button (pill) showing what's chosen (its name, if it has one); opens its options in a popup
    - Advancement dialog (also on view page)
    - Improvements provide either a pre-determined increase or provide a reference to some list you can choose from
    - The user selects an improvement, and if it offers a choice, the choice is tied to the improvement itself.
