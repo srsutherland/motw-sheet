@@ -62,8 +62,12 @@ check('view: the improvement shows old → new', (await page.locator('.view-impr
 // Edit page: replace it with one of your own instead
 await page.getByTitle('Edit').click();
 const improvement = page.locator('#improvements .improvement', { hasText: 'Change your mission' });
-await improvement.locator('input.textbox').fill('Find the lost choir');
-await improvement.locator('input.textbox').blur();
+check('edit: the choice as a button', await improvement.locator('.pill').innerText(), `${ADVERSARY} → ${PREVENT}`);
+await improvement.locator('.pill').click();
+await dialog.locator('input.textbox').fill('Find the lost choir');
+await dialog.locator('input.textbox').blur();
+await dialog.getByRole('button', { name: 'Done' }).click();
+check('edit: the button shows it', await improvement.locator('.pill').innerText(), `${ADVERSARY} → Find the lost choir`);
 await page.getByRole('button', { name: 'Save' }).click();
 check('view: your own mission', await feature('Mission').locator('li').allInnerTexts(), ['Find the lost choir']);
 

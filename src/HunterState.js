@@ -272,9 +272,10 @@ const gettingStartedRules = (h) => {
     });
 };
 
-// What was chosen for a holder's rules, resolved: [{ node, path, written } | { text }]
+// What was chosen for a holder's rule i, resolved: [{ node, path, written } | { text }]
 // A replacement resolves to { text: "old → new" }.
-const chosenFor = (playbook, holder, record) => rulesOf(holder).flatMap((rule, i) => {
+const chosenForRule = (playbook, holder, record, i) => {
+    const rule = rulesOf(holder)[i];
     const options = new Map(optionsOf(rule.from, playbook, holder)
         .map((entry) => [entry.written, entry]));
     const resolved = (choice) => (isText(choice)
@@ -286,7 +287,11 @@ const chosenFor = (playbook, holder, record) => rulesOf(holder).flatMap((rule, i
             ? { text: `${label(resolved(replacedOf(choice)))} → ${label(resolved(choice.with))}` }
             : resolved(choice)))
         .filter(Boolean);
-});
+};
+
+// What was chosen for all of a holder's rules
+const chosenFor = (playbook, holder, record) => rulesOf(holder)
+    .flatMap((rule, i) => chosenForRule(playbook, holder, record, i));
 
 // A resolved choice as text
 const labelOf = (entry) => entry.text ?? entry.node?.name ?? entry.node?.description ?? '?';
@@ -645,7 +650,7 @@ export {
     choiceSet, grantRecord, pickRecord, toggleChoice, toggleReplaced, setReplacement, setTextChoice,
     boonOf, takenBoons, kindOf, candidatesOf, makeReplacementRecord, makeUsermodRecords,
     usermodsFor, replacementsOf, replacementLabels, labelOf,
-    gettingStartedRules, chosenFor,
+    gettingStartedRules, chosenFor, chosenForRule,
     advancesBasicMoves,
     hunterState, picksUnder, crossedUnder, attachedTo, basicMovesByRating,
     takenImprovements, costOf, improvementBudget, newlyDisabledAt, unspentImprovements, isDisabled,

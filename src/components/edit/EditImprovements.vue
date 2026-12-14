@@ -42,27 +42,30 @@
                     ✕
                 </button>
             </p>
-            <ChooseRule
-                v-for="(rule, i) in rulesOf(improvement)"
-                :key="i"
-                :rule="rule"
-                :self="improvement"
-                :set="choiceSet(taken, improvement, i)"
-            />
+            <div v-if="rulesOf(improvement).length" class="choices">
+                <ChoicePill
+                    v-for="(rule, i) in rulesOf(improvement)"
+                    :key="i"
+                    :holder="improvement"
+                    :record="taken"
+                    :index="i"
+                    :heading="improvement.description"
+                />
+            </div>
         </div>
     </fieldset>
 </section>
 </template>
 
 <script setup>
-// Improvements taken, with their choices; Advancement takes new ones
+// Improvements taken, each choice a button that opens it; Advancement takes new ones
 import { computed, ref } from 'vue';
 import { rulesOf } from '@/Hunter';
 import { useHunter } from '@/HunterContext';
-import { choiceSet, improvementOf, isDisabled, newlyDisabledAt, refOf } from '@/HunterState';
+import { improvementOf, isDisabled, newlyDisabledAt, refOf } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 import AdvancementButton from './AdvancementButton.vue';
-import ChooseRule from './ChooseRule.vue';
+import ChoicePill from './ChoicePill.vue';
 
 const hunter = useHunter();
 
@@ -114,6 +117,13 @@ const remove = (index, improvement) => {
 <style scoped>
 .disabled-improvement {
     opacity: 0.6;
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 0.5em;
+    margin: -0.5em 0 0.5em 1em;
 }
 
 .set-level input {
