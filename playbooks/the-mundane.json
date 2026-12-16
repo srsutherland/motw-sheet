@@ -1,0 +1,334 @@
+{
+  "$schema": "../schema/playbook.schema.json",
+  "schema_version": "0.1.2026.12.11",
+  "updated": "2026-12-15",
+  "id": "the_mundane",
+  "type": "playbook",
+  "name": "The Mundane",
+  "emoji": "🔦",
+  "quote": "You heard about how monsters only pick on people with crazy powers who can fight back on even terms? Yeah, me neither. But, hell, I ended up in this monster-hunting team so I gotta do what I can, right?",
+  "luck": {
+    "max": 7,
+    "special": "**Mundane special**: When you spend a point of Luck, you'll find something weird—maybe even useful!"
+  },
+  "harm": { "max": 7, "unstable": 4 },
+  "pre_moves": [],
+  "moves": {
+    "id": "moves",
+    "description": "You get all the basic moves, plus pick three Mundane moves:",
+    "options": [
+      {
+        "type": "move",
+        "name": "Always The Victim",
+        "description": "When another hunter uses [[protect someone]] to protect you, they mark experience. Whenever a monster captures you, you mark experience."
+      },
+      {
+        "type": "move",
+        "name": "Oops!",
+        "description": "If **you want to stumble across something important**, tell the Keeper. You will find something important and useful, although not necessarily related to your immediate problems."
+      },
+      {
+        "type": "move",
+        "name": "Let's Get Out Of Here!",
+        "description": "If you can [[protect someone]] by telling them what to do, or by leading them out, roll +Charm instead of +Tough."
+      },
+      {
+        "type": "move",
+        "name": "Panic Button",
+        "description": "When you need to escape, **name the route you'll try** and roll +Sharp. On a 10+ you're out of danger, no problem. On a 7-9 you can go or stay, but if you go it's going to cost you (you leave something behind or something comes with you). On a miss, you are caught halfway out."
+      },
+      {
+        "type": "move",
+        "name": "The Power of Heart",
+        "description": "When fighting a monster, if you [[help someone]], don't roll +Cool. You automatically help as though you'd rolled a 10."
+      },
+      {
+        "type": "move",
+        "name": "Trust Me",
+        "description": "When **you tell a normal person the truth in order to protect them from danger**, roll +Charm. On a 10+ they'll do what you say they should, no questions asked. On a 7-9 they do it, but the Keeper chooses one from the list below. On a miss, they're going to think you're crazy and maybe dangerous too.",
+        "details": [
+          "They ask you a hard question first.",
+          "They stall and dither a while.",
+          "They have a \"better\" idea."
+        ]
+      },
+      {
+        "type": "move",
+        "name": "What Could Go Wrong?",
+        "description": "Whenever you **charge into immediate danger** without hedging your bets, hold 2. You may spend your hold to:",
+        "details": [
+          "Inflict +1 harm.",
+          "Reduce someone's harm suffered by 1.",
+          "Take +2 forward on an [[act under pressure]] roll."
+        ]
+      },
+      {
+        "type": "move",
+        "name": "Don't Worry, I'll Check It Out",
+        "description": "Whenever **you go off by yourself** to check out somewhere (or something) scary, mark experience."
+      }
+    ]
+  },
+  "post_moves": [],
+  "starting_gear": {
+    "id": "starting_gear",
+    "description": "You get two Mundane weapons and a means of transport.",
+    "options": [
+      {
+        "id": "weapons",
+        "name": "Mundane weapons",
+        "options": [
+          { "type": "gear", "name": "Golf club, baseball bat, cricket bat, or hockey stick", "tags": ["2-harm", "hand", "innocuous", "messy"] },
+          { "type": "gear", "name": "Pocket knife or multitool", "tags": ["1-harm", "hand", "useful", "small"] },
+          { "type": "gear", "name": "Small handgun", "tags": ["2-harm", "close", "loud", "reload"] },
+          { "type": "gear", "name": "Hunting rifle", "tags": ["3-harm", "far", "loud", "reload"] },
+          { "type": "gear", "name": "Sledge-hammer or fire axe", "tags": ["3-harm", "hand", "messy"] },
+          { "type": "gear", "name": "Nunchuks", "tags": ["2-harm", "hand", "area"] }
+        ]
+      },
+      {
+        "id": "transport",
+        "name": "Means of transport",
+        "options": [
+          { "type": "gear", "name": "Skateboard", "tags": [] },
+          { "type": "gear", "name": "Bicycle", "tags": [] },
+          { "type": "gear", "name": "Fairly new car in decent condition", "tags": [] },
+          { "type": "gear", "name": "Classic car in terrible condition", "tags": [] },
+          { "type": "gear", "name": "Motorcycle", "tags": [] },
+          { "type": "gear", "name": "Van", "tags": [] }
+        ]
+      }
+    ]
+  },
+  "getting_started": {
+    "id": "getting_started",
+    "description": "To make your Mundane, first pick a name. Then follow the instructions in this playbook to decide your look, ratings, moves, and gear. Finally, introduce yourself and pick history.",
+    "steps": [
+      {
+        "id": "moves",
+        "choose": { "from": "@moves", "verb": "pick", "count": 3 }
+      },
+      {
+        "id": "gear",
+        "choose": [
+          { "from": "@starting_gear.weapons", "verb": "pick", "count": 2 },
+          { "from": "@starting_gear.transport", "verb": "pick", "count": 1 }
+        ]
+      }
+    ]
+  },
+  "look": {
+    "id": "look",
+    "heading": "Look, pick one from each list:",
+    "options": [
+      {
+        "id": "age",
+        "format": "___",
+        "options": ["kid", "teen", "adult", "old", "@textbox"]
+      },
+      {
+        "id": "face",
+        "format": "___ face",
+        "options": ["friendly", "alluring", "laughing", "trustworthy", "average", "serious", "sensual", "@textbox"]
+      },
+      {
+        "id": "clothes",
+        "format": "___ clothes",
+        "options": ["normal", "casual", "goth", "sporty", "work", "street", "nerdy", "@textbox"]
+      }
+    ]
+  },
+  "ratings_base": {
+    "heading": "Ratings, pick one line:",
+    "options": [
+      { "charm": 2, "cool": 1, "sharp": 0, "tough": 1, "weird": -1 },
+      { "charm": 2, "cool": -1, "sharp": 1, "tough": 1, "weird": 0 },
+      { "charm": 2, "cool": 0, "sharp": -1, "tough": 1, "weird": 1 },
+      { "charm": 2, "cool": 0, "sharp": 1, "tough": 1, "weird": -1 },
+      { "charm": 2, "cool": 1, "sharp": 1, "tough": 0, "weird": -1 }
+    ]
+  },
+  "introductions": {
+    "description": [
+      "When you get here, wait for everyone to catch up so you can do your introductions together.",
+      "Go around the group. On your turn, introduce your Mundane by name and look, and tell the group what they know about you."
+    ]
+  },
+  "history": {
+    "description": "Go around the group again. When it's your turn, pick one for each of the other hunters:",
+    "options": [
+      "You are close relations. Tell them exactly how you're related.",
+      "Initially rivals, you both now respect each others' talents.",
+      "Romantically involved, or you just have a crush on them. Ask them which they prefer.",
+      "They're your hero, exactly the kind of monster hunter you aspire to be. Tell them why you worship them.",
+      "Good friends. Tell them if it's from way back, or recently.",
+      "You're a bit suspicious of them (maybe due to their unnatural powers or something like that).",
+      "They introduced you to the existence of monsters. Tell them how you feel about that.",
+      "You saved their life from a monster due to an unlikely chain of events. Tell them what."
+    ]
+  },
+  "improvements": {
+    "id": "improvements",
+    "description": "When you have filled all five experience boxes, you level up. Erase the marks and pick an improvement from the following list:",
+    "options": [
+      {
+        "id": "basic",
+        "name": "Improvements",
+        "options": [
+          {
+            "id": "charm",
+            "type": "improvement",
+            "description": "Get +1 Charm, max +3",
+            "effects": [{ "rating": "charm", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "cool",
+            "type": "improvement",
+            "description": "Get +1 Cool, max +2",
+            "effects": [{ "rating": "cool", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "sharp",
+            "type": "improvement",
+            "description": "Get +1 Sharp, max +2",
+            "effects": [{ "rating": "sharp", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "tough",
+            "type": "improvement",
+            "description": "Get +1 Tough, max +2",
+            "effects": [{ "rating": "tough", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "move_1",
+            "type": "improvement",
+            "description": "Take another Mundane move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "move_2",
+            "type": "improvement",
+            "description": "Take another Mundane move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "erase_luck_1",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "erase_luck_2",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "other_move_1",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "other_move_2",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      },
+      {
+        "id": "advanced",
+        "name": "Advanced Improvements",
+        "description": "After you have leveled up *five* times, you qualify for advanced improvements in addition to these. They're below.",
+        "requires": { "level": 5 },
+        "options": [
+          {
+            "id": "any_rating",
+            "type": "improvement",
+            "description": "Get +1 to any rating, max +3",
+            "choose": { "verb": "pick", "count": 1 },
+            "options": [
+              { "id": "charm", "name": "Charm", "effects": [{ "rating": "charm", "add": 1, "max": 3 }] },
+              { "id": "cool", "name": "Cool", "effects": [{ "rating": "cool", "add": 1, "max": 3 }] },
+              { "id": "sharp", "name": "Sharp", "effects": [{ "rating": "sharp", "add": 1, "max": 3 }] },
+              { "id": "tough", "name": "Tough", "effects": [{ "rating": "tough", "add": 1, "max": 3 }] },
+              { "id": "weird", "name": "Weird", "effects": [{ "rating": "weird", "add": 1, "max": 3 }] }
+            ]
+          },
+          {
+            "id": "change_playbook",
+            "type": "improvement",
+            "description": "Change this hunter to a new type",
+            "special": "change_playbook"
+          },
+          {
+            "id": "second_hunter",
+            "type": "improvement",
+            "description": "Create a second hunter to play as well as this one",
+            "special": "second_hunter"
+          },
+          {
+            "id": "advanced_basic_1",
+            "type": "improvement",
+            "description": "Mark two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "advanced_basic_2",
+            "type": "improvement",
+            "description": "Mark another two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "retire",
+            "type": "improvement",
+            "description": "Retire this hunter to safety",
+            "special": "retire"
+          },
+          {
+            "id": "erase_luck_1",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "erase_luck_2",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          }
+        ]
+      },
+      {
+        "id": "mythic",
+        "name": "Mythic Improvements",
+        "description": "If you have taken at least twelve improvements, at your Keeper's discretion, you can take one of the following improvements by spending more than one improvement.",
+        "requires": { "improvements": 12 },
+        "cost": 2,
+        "options": [
+          {
+            "id": "mythic_erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "mythic_move",
+            "type": "improvement",
+            "description": "Take another Mundane move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "mythic_other_move",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      }
+    ]
+  }
+}
