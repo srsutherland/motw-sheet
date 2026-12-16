@@ -432,6 +432,12 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - Edit page: what replaces what, and its choices, with the boon; the replaced step's section says "Replaced by a boon: ..."
 - View page: the boon's line names what replaces it, with its picks ("The Divine (Thunder hammer)")
 
+## From implementation (2026-12-15, `mundane`)
+
+- Gear with no tags (the Mundane's means of transport): `"tags": []`
+- Text after a move's `details` (Trust Me's "On a miss"): in the description, with "the Keeper chooses one from the list below" (as Dark Past reads)
+- An item that's one of several things ("Golf club, baseball bat, cricket bat, or hockey stick"): one item, named as on the playbook
+
 # Open questions
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?
