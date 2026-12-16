@@ -71,6 +71,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - One component for an option's text ("**Name**: description (tags)"), now rendered separately in `ChooseRule`, `ViewFeature`, `Move` and `EditFeature`
 - Save/export options (`toSaved` has them; nothing sets them yet): the playbook as a reference (default) or a full copy; omit `computed` (the app recomputes it by replaying the sheet) for a smaller file
 - `ViewMoves`: the moves section is still inline in `ViewHunter`; match `EditMoves` and the other `View*` sections
+- Choices as pills (as improvements have them) on the rest of the edit page: boons, getting started, features; a move's own choices in the moves list (the Professional's Mobility)
 
 # Minor
 
@@ -79,7 +80,8 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - Replace `confirm`/`alert` in `ActionList.vue`, `Storage.js`, and leveling down
 - Responsive columns (DESIGN.md)
 - Tests in the deploy pipeline
-- Rating colors: check them in light and dark mode
+- Rating colors: check them in light and dark mode (`?styles`); tune the text's 30% mix
+- Armour isn't computed: Battlefield Awareness's +1 armour (max 2-armour) is text only
 - Monstrous: Monster Breed's layout on the view page needs a design
 - "Record" in the code and docs (`makeRecord`, Schema Notes) is what the schema calls `refWithChoices`; align them
 
