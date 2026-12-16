@@ -74,7 +74,7 @@ await look.locator('input.textbox').nth(1).blur();
 await page.locator('#edit-ratings input[type=radio]').first().check();
 check('current ratings shown', await page.locator('.current-ratings').innerText(), 'Charm-1, Cool+1, Sharp+1, Tough=0, Weird+2');
 const history = section('History');
-await history.getByRole('button', { name: 'Add a hunter' }).click();
+await history.getByRole('button', { name: 'Add history with another hunter' }).click();
 await history.locator('input[placeholder="other hunter\'s name"]').fill('Bob');
 await history.locator('select').selectOption({ index: 3 });
 check('history prefill', await history.locator('textarea').first().inputValue(), 'Mentor from another life. Ask them what they taught you.');

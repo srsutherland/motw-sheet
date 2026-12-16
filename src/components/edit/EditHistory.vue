@@ -20,7 +20,7 @@
             <button class="small" @click="hunter.history.splice(i, 1)" title="Remove">✕</button>
         </div>
         <button class="small" @click="hunter.history.push({ name: '', option: '', notes: '' })">
-            Add a hunter
+            Add history with another hunter
         </button>
     </fieldset>
 </section>
