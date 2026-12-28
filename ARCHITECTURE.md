@@ -112,7 +112,7 @@ Deployment: GitHub Pages (see 6)
 
 #### Components (`src/components/`)
 
-- `App.vue`: router (`?new`, `?view={key}`, `?edit={key}`, `?styles`; GitHub Pages can't serve other paths), autosave, `provideHunter`
+- `App.vue`: router (`?new`, `?view={key}`, `?edit={key}`, `?styles`, `?sources`; GitHub Pages can't serve other paths), autosave, `provideHunter`
 - `ViewHunter.vue` + `view/`: view page; sections are `View*`; `Track.vue` is the generic box track (luck, harm, experience wrap it)
 - `EditHunter.vue` + `edit/`: edit page; sections are `Edit*` (gear, moves, features, look, ratings, history, improvements, boons), plus the editing parts the view page also uses
    - `ChooseRule.vue`: renders any `choose` rule (options, limits, free text, nested choices)
@@ -120,6 +120,7 @@ Deployment: GitHub Pages (see 6)
    - `EditBoons.vue` opens `BoonPicker.vue` (the "Add a boon" dialog); both show a boon's usermods with `UsermodChoices.vue`
 - `ActionList.vue`: home page (saved hunters, import); `NewHunter.vue` + `new/`: new hunter page
 - `debug/`: `StylesPage.vue`, a styles preview; each `StylesPanel.vue` provides one stub hunter, in one color scheme
+   - `SourcesPage.vue` (with `SourcesTree.vue`): the `sources/` files, from `virtual:sources-index` (`vite.config.js`; dev server only)
 - `shared/`: `MarkdownText.vue` (with basic move popups on wikilinks), `MoveDetails.vue`, `HoverPopup.vue`, `BasicMoveText.vue`
 
 #### Patterns
