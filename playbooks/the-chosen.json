@@ -1,0 +1,384 @@
+{
+  "$schema": "../schema/playbook.schema.json",
+  "schema_version": "0.1.2026.12.11",
+  "updated": "2026-12-28",
+  "id": "the_chosen",
+  "type": "playbook",
+  "name": "The Chosen",
+  "emoji": "🌟",
+  "quote": "Your birth was prophesied. You are the Chosen One, and with your abilities you can save the world. If you fail, all will be destroyed. It all rests on you. Only you.",
+  "luck": {
+    "max": 7,
+    "special": "**Chosen special**: When you spend a point of Luck, the Keeper will bring your fate into play."
+  },
+  "harm": { "max": 7, "unstable": 4 },
+  "pre_moves": [
+    {
+      "id": "fate",
+      "type": "feature",
+      "name": "Fate",
+      "description": [
+        "You get to decide what sort of fate is in store for you. Pick how you found out about your fate.",
+        "Then pick two heroic and two doom tags for your fate from the lists below. This is how your fate will unfold. It's okay to pick contradictory tags: that means your fate is pulling you both ways.",
+        "**Whenever you mark off a point of Luck,** the Keeper will throw something from your fate at you."
+      ],
+      "on_view": { "description": "**Whenever you mark off a point of Luck,** the Keeper will throw something from your fate at you." },
+      "options": [
+        {
+          "id": "found_out",
+          "name": "How You Found Out",
+          "options": ["Nightmares and visions", "Some weirdo told you", "An ancient cult found you", "Sought out by your nemesis", "Attacked by monsters", "Trained from birth", "You found the prophecy"]
+        },
+        {
+          "id": "heroic",
+          "name": "Heroic",
+          "options": ["Sacrifice", "You are the Champion", "Visions", "Secret training", "Magical powers", "Mystical inheritance", "A normal life", "True love", "You can save the world", "Hidden allies", "The end of monsters", "Divine help"]
+        },
+        {
+          "id": "doom",
+          "name": "Doom",
+          "options": ["Death", "You can't save everyone", "Impossible love", "Failure", "A nemesis", "No normal life", "Loss of loved ones", "Treachery", "Doubt", "Sympathy with the enemy", "Damnation", "Hosts of monsters", "The end of days", "The source of Evil"]
+        }
+      ]
+    }
+  ],
+  "moves": {
+    "id": "moves",
+    "description": "You get all of the basic moves, plus three Chosen moves.",
+    "options": [
+      {
+        "type": "move",
+        "name": "Destiny's Plaything",
+        "description": "At the beginning of each mystery, roll +Weird to **see what is revealed about your immediate future**. On a 10+, the Keeper will reveal a useful detail about the coming mystery. On a 7-9 you get a vague hint about it. On a miss, something bad is going to happen to you."
+      },
+      {
+        "type": "move",
+        "name": "I'm Here For A Reason",
+        "description": "There's something you are destined to do. Work out the details with the Keeper, based on your fate. You cannot die until it comes to pass. **If you die in play**, then you must spend a Luck point. You will then, somehow, recover or be returned to life. Once your task is done (or you use up all your Luck), all bets are off."
+      },
+      {
+        "type": "move",
+        "name": "The Big Entrance",
+        "description": "When **you make a showy entrance into a dangerous situation**, roll +Cool. On 10+ everyone stops to watch and listen until you finish your opening speech. On a 7-9, you pick one person or monster to stop, watch and listen until you finish talking. On a miss, you're marked as the biggest threat by all enemies who are present."
+      },
+      {
+        "type": "move",
+        "name": "Devastating",
+        "description": "When **you inflict harm**, you may inflict +1 harm."
+      },
+      {
+        "type": "move",
+        "name": "Dutiful",
+        "description": "When your fate rears its ugly head, and **you act in accordance with any of your fate tags** (either heroic or doom) then mark experience. If it's a heroic tag, take +1 forward."
+      },
+      {
+        "type": "move",
+        "name": "Invincible",
+        "description": "You always count as having 2-armour. This doesn't stack with other protection."
+      },
+      {
+        "type": "move",
+        "name": "Resilience",
+        "description": "You heal faster than normal people. Any time your harm gets healed, heal an extra point. Additionally, your wounds count as 1-harm less for the purpose of the Keeper's harm moves."
+      }
+    ]
+  },
+  "post_moves": [
+    {
+      "id": "special_weapon",
+      "type": "feature",
+      "name": "Your Special Weapon",
+      "description": [
+        "You have a special weapon you are destined to wield.",
+        "Design your weapon by choosing a form and three business-end options (which are added to the base tags), and a material. For example, if you want a magic sword you could choose the following: handle + blade + long + magic."
+      ],
+      "on_view": { "description": "You have a special weapon you are destined to wield." },
+      "options": [
+        {
+          "id": "form",
+          "name": "Form",
+          "options": [
+            { "name": "staff", "tags": ["1-harm", "hand/close"] },
+            { "name": "haft", "tags": ["2-harm", "hand", "heavy"] },
+            { "name": "handle", "tags": ["1-harm", "hand", "balanced"] },
+            { "name": "chain", "tags": ["1-harm", "hand", "area"] }
+          ]
+        },
+        {
+          "id": "business_end",
+          "name": "Business-end",
+          "options": [
+            { "name": "artifact", "description": "Add the \"magic\" tag." },
+            { "name": "spikes", "description": "+1 harm, add the \"messy\" tag." },
+            { "name": "blade", "description": "+1 harm." },
+            { "name": "heavy", "description": "+1 harm." },
+            { "name": "long", "description": "Add the \"close\" tag." },
+            { "name": "throwable", "description": "Add the \"close\" tag." },
+            { "name": "chain", "description": "Add the \"area\" tag." }
+          ]
+        },
+        {
+          "id": "material",
+          "name": "Material",
+          "description": "Finally, pick what material the business-end is made from: add \"steel,\" \"cold iron,\" \"silver,\" \"wood,\" \"stone,\" \"bone,\" \"teeth,\" \"obsidian,\" or anything else you want.",
+          "on_view": { "description": "" },
+          "options": ["steel", "cold iron", "silver", "wood", "stone", "bone", "teeth", "obsidian", "@textbox"]
+        }
+      ]
+    }
+  ],
+  "starting_gear": {
+    "id": "starting_gear",
+    "description": "You can have protective gear worth 1-armour, if you want.",
+    "options": [
+      { "type": "gear", "name": "Protective gear", "tags": ["1-armour"] }
+    ]
+  },
+  "getting_started": {
+    "id": "getting_started",
+    "description": "To make your Chosen, first pick a name. Then follow the instructions below to decide your look, ratings, fate, moves, gear, and your special weapon. Finally, introduce yourself and pick history.",
+    "steps": [
+      {
+        "id": "fate",
+        "choose": [
+          { "from": "@fate.found_out", "verb": "pick", "count": 1 },
+          { "from": "@fate.heroic", "verb": "pick", "count": 2 },
+          { "from": "@fate.doom", "verb": "pick", "count": 2 }
+        ]
+      },
+      {
+        "id": "moves",
+        "grant": ["@moves.destinys_plaything", "@moves.im_here_for_a_reason"],
+        "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+      },
+      {
+        "id": "gear",
+        "choose": { "from": "@starting_gear", "verb": "pick", "count": 1, "min": 0 }
+      },
+      {
+        "id": "special_weapon",
+        "choose": [
+          { "from": "@special_weapon.form", "verb": "pick", "count": 1 },
+          { "from": "@special_weapon.business_end", "verb": "pick", "count": 3 },
+          { "from": "@special_weapon.material", "verb": "pick", "count": 1 }
+        ]
+      }
+    ]
+  },
+  "look": {
+    "id": "look",
+    "heading": "Look, pick one from each list:",
+    "options": [
+      {
+        "id": "age",
+        "format": "___",
+        "options": ["kid", "teen", "young", "burnt-out", "@textbox"]
+      },
+      {
+        "id": "face",
+        "format": "___ face",
+        "options": ["fresh", "haggard", "young", "haunted", "hopeful", "controlled", "@textbox"]
+      },
+      {
+        "id": "clothes",
+        "format": "___",
+        "options": ["preppy clothes", "casual wear", "urban wear", "normal clothes", "neat clothes", "street wear", "@textbox"]
+      }
+    ]
+  },
+  "ratings_base": {
+    "heading": "Ratings, pick one line:",
+    "options": [
+      { "charm": 2, "cool": -1, "sharp": 1, "tough": 2, "weird": -1 },
+      { "charm": -1, "cool": 2, "sharp": 1, "tough": 2, "weird": -1 },
+      { "charm": 1, "cool": 2, "sharp": 1, "tough": 1, "weird": -1 },
+      { "charm": -1, "cool": 1, "sharp": 2, "tough": -1, "weird": 2 },
+      { "charm": 1, "cool": 2, "sharp": -1, "tough": -1, "weird": 2 }
+    ]
+  },
+  "introductions": {
+    "description": [
+      "When you get here, wait for everyone to catch up so you can do your introductions together.",
+      "Go around the group. On your turn, introduce your Chosen by name and look, and tell the group what they know about you."
+    ]
+  },
+  "history": {
+    "description": "Go around the group again. On your turn, pick one of these for each other hunter:",
+    "options": [
+      "You are close blood relations. Ask them exactly how close.",
+      "They are destined to be your mentor. Tell them how this was revealed.",
+      "Your best friend in the world, who you trust totally.",
+      "A rival at first, but you came to a working arrangement.",
+      "Romantic entanglement, or fated to be romantically entangled.",
+      "Just friends, from school or work or something. Ask them what.",
+      "They could have been the Chosen One instead of you, but they failed some trial. Tell them how they failed.",
+      "You saved their life, back when they didn't know monsters were real. Tell them what you saved them from."
+    ]
+  },
+  "improvements": {
+    "id": "improvements",
+    "description": "When you have filled all five experience boxes, you level up. Erase the marks and pick an improvement from the following list:",
+    "options": [
+      {
+        "id": "basic",
+        "name": "Improvements",
+        "options": [
+          {
+            "id": "charm",
+            "type": "improvement",
+            "description": "Get +1 Charm, max +3",
+            "effects": [{ "rating": "charm", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "cool",
+            "type": "improvement",
+            "description": "Get +1 Cool, max +3",
+            "effects": [{ "rating": "cool", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "sharp",
+            "type": "improvement",
+            "description": "Get +1 Sharp, max +3",
+            "effects": [{ "rating": "sharp", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "tough",
+            "type": "improvement",
+            "description": "Get +1 Tough, max +3",
+            "effects": [{ "rating": "tough", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "weird",
+            "type": "improvement",
+            "description": "Get +1 Weird, max +3",
+            "effects": [{ "rating": "weird", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "move_1",
+            "type": "improvement",
+            "description": "Take another Chosen move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "move_2",
+            "type": "improvement",
+            "description": "Take another Chosen move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "ally",
+            "type": "improvement",
+            "description": "Gain an ally"
+          },
+          {
+            "id": "other_move_1",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "other_move_2",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      },
+      {
+        "id": "advanced",
+        "name": "Advanced Improvements",
+        "description": "After you have leveled up *five* times, you qualify for advanced improvements in addition to these. They're below.",
+        "requires": { "level": 5 },
+        "options": [
+          {
+            "id": "any_rating",
+            "type": "improvement",
+            "description": "Get +1 to any rating, max +3",
+            "choose": { "verb": "pick", "count": 1 },
+            "options": [
+              { "id": "charm", "name": "Charm", "effects": [{ "rating": "charm", "add": 1, "max": 3 }] },
+              { "id": "cool", "name": "Cool", "effects": [{ "rating": "cool", "add": 1, "max": 3 }] },
+              { "id": "sharp", "name": "Sharp", "effects": [{ "rating": "sharp", "add": 1, "max": 3 }] },
+              { "id": "tough", "name": "Tough", "effects": [{ "rating": "tough", "add": 1, "max": 3 }] },
+              { "id": "weird", "name": "Weird", "effects": [{ "rating": "weird", "add": 1, "max": 3 }] }
+            ]
+          },
+          {
+            "id": "erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "change_playbook",
+            "type": "improvement",
+            "description": "Change this hunter to a new type",
+            "special": "change_playbook"
+          },
+          {
+            "id": "second_hunter",
+            "type": "improvement",
+            "description": "Create a second hunter to play as well as this one",
+            "special": "second_hunter"
+          },
+          {
+            "id": "advanced_basic_1",
+            "type": "improvement",
+            "description": "Mark two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "advanced_basic_2",
+            "type": "improvement",
+            "description": "Mark another two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "retire",
+            "type": "improvement",
+            "description": "Retire this hunter to safety",
+            "special": "retire"
+          },
+          {
+            "id": "change_fate",
+            "type": "improvement",
+            "description": "Delete one of your Doom tags, and (optionally) one of your Heroic tags. You have changed that aspect of your destiny.",
+            "choose": [
+              { "from": "@fate.doom", "verb": "remove", "count": 1 },
+              { "from": "@fate.heroic", "verb": "remove", "count": 1, "min": 0 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mythic",
+        "name": "Mythic Improvements",
+        "description": "If you have taken at least twelve improvements, at your Keeper's discretion, you can take one of the following improvements by spending more than one improvement.",
+        "requires": { "improvements": 12 },
+        "cost": 2,
+        "options": [
+          {
+            "id": "mythic_erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "mythic_move",
+            "type": "improvement",
+            "description": "Take another Chosen move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "mythic_other_move",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      }
+    ]
+  }
+}

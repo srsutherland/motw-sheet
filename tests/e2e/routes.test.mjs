@@ -7,14 +7,14 @@ const page = await watchedPage(browser, errors);
 const search = () => decodeURIComponent(new URL(page.url()).search);
 
 /**
- * Make a hunter of the first playbook (the Divine) and save it.
+ * Make a Divine and save it.
  * @param {string} name - the hunter's name
  * @returns {Promise<string>} its uid, from the URL while it had no name
  */
 const newHunter = async (name) => {
     await page.goto(BASE);
     await page.getByRole('button', { name: 'New Hunter' }).click();
-    await page.locator('.select-button').first().click();
+    await page.locator('#the_divine').click();
     await page.waitForURL(/\?edit=/);
     const uid = new URL(page.url()).searchParams.get('edit');
     await page.locator('.hunter-name input').fill(name);
