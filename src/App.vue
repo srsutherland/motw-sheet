@@ -13,6 +13,7 @@
     <EditHunter v-if="currentView === 'edit'" @change-view="changeView"/>
     <ViewHunter v-if="currentView === 'view'" @change-view="changeView"/>
     <StylesPage v-if="currentView === 'styles'" @change-view="changeView"/>
+    <SourcesPage v-if="currentView === 'sources'" @change-view="changeView"/>
 </main>
 </template>
 
@@ -23,6 +24,7 @@ import NewHunter from './components/NewHunter.vue';
 import EditHunter from './components/EditHunter.vue';
 import ViewHunter from './components/ViewHunter.vue';
 import StylesPage from './components/debug/StylesPage.vue';
+import SourcesPage from './components/debug/SourcesPage.vue';
 import { loadHunter, saveHunter, savedTitles } from './Storage';
 import { matchRoute, routeKeys } from './Routes';
 import { provideHunter } from './HunterContext';
@@ -39,6 +41,7 @@ const filter = ref(null);
 //   ?view={key} -> view
 //   ?edit={key} -> edit
 //   ?styles     -> styles (a preview of the sheet's styles)
+//   ?sources    -> sources (the sources submodule's files, on the dev server)
 // A hunter's key is its title, or its uid (Routes.js).
 const urlFor = (view, key) => {
     switch (view) {
@@ -46,6 +49,7 @@ const urlFor = (view, key) => {
         case 'view': return `?view=${encodeURIComponent(key)}`;
         case 'edit': return `?edit=${encodeURIComponent(key)}`;
         case 'styles': return '?styles';
+        case 'sources': return '?sources';
         default: return '?';
     }
 };
@@ -78,6 +82,8 @@ const loadRoute = () => {
         currentView.value = 'new';
     } else if (params.has('styles')) {
         currentView.value = 'styles';
+    } else if (params.has('sources')) {
+        currentView.value = 'sources';
     } else if (query) {
         const uids = matchRoute(query, savedTitles());
         if (uids.length > 1) {
