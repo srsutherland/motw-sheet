@@ -438,6 +438,12 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - Text after a move's `details` (Trust Me's "On a miss"): in the description, with "the Keeper chooses one from the list below" (as Dark Past reads)
 - An item that's one of several things ("Golf club, baseball bat, cricket bat, or hockey stick"): one item, named as on the playbook
 
+## From implementation (2026-12-28, `chosen`)
+
+- Fate: a pre-moves feature, sub-lists `found_out`, `heroic`, `doom`; the paper's "on the reverse side of this sheet" left out
+- The special weapon: a post-moves feature, sub-lists `form`, `business_end`, `material` (as Combat Magic: picks, not combined into a gear item)
+- "Delete one of your Doom tags, and (optionally) one of your Heroic tags": `remove` from `@fate.doom`, and `remove` with `"min": 0` from `@fate.heroic`
+
 # Open questions
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?

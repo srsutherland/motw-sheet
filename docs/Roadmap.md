@@ -82,7 +82,8 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - Responsive columns (DESIGN.md)
 - Tests in the deploy pipeline
 - Rating colors: check them in light and dark mode (`?styles`); tune the text's 30% mix
-- Armour isn't computed: Battlefield Awareness's +1 armour (max 2-armour) is text only
+- Armour isn't computed: Battlefield Awareness's +1 armour (max 2-armour), Invincible's 2-armour are text only
+- The Chosen's special weapon as gear: the form's tags with the business-end options applied (handle + blade + long + artifact: `2-harm hand balanced close magic`)
 - Monstrous: Monster Breed's layout on the view page needs a design
 - "Record" in the code and docs (`makeRecord`, Schema Notes) is what the schema calls `refWithChoices`; align them
 
