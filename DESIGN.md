@@ -71,6 +71,7 @@ This page has responsive columns with the following sections:
    - Starting Gear
    - Other gear (name and tags, added freely)
 4. Moves (editable; lists current moves, and if moves are available, has a button to pop up a list of available moves to add)
+   - Granted moves first, under "You get this one" / "You get these", checked
 5. (special) Playbook-specific sections
 6. Look (editable; select from options)
 7. Ratings selection (a radio selection of initial arrays)

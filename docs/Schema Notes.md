@@ -404,7 +404,6 @@ Conventions the code needed that weren't discussed. All used by the app as built
 
 - A `replace` choice is stored as what it replaces until its replacement is chosen; until then, it only removes
 - Replacing free text: `{ ref: "@textbox", text, with }` (the edit page doesn't offer it yet)
-- Granted gear can be listed with the gear you pick (Divine armour), shown there as already had
 - Plain-string options are markdown, like other playbook text ("protect them at *any* cost")
 
 ## From implementation (2026-12-07, `boons`)
@@ -443,6 +442,9 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - Fate: a pre-moves feature, sub-lists `found_out`, `heroic`, `doom`; the paper's "on the reverse side of this sheet" left out
 - The special weapon: a post-moves feature, sub-lists `form`, `business_end`, `material` (as Combat Magic: picks, not combined into a gear item)
 - "Delete one of your Doom tags, and (optionally) one of your Heroic tags": `remove` from `@fate.doom`, and `remove` with `"min": 0` from `@fate.heroic`
+- A step's grants are shown above its picks ("You get this one" / "You get these"), checked; its own pick list leaves them out (granted moves, Divine armour)
+- Something had from elsewhere shows checked (and disabled) in a pick list: "(already have)"
+- A write-in is chosen from when it's checked (or its field focused), and counts toward the rule while empty; an empty one is not saved
 
 # Open questions
 

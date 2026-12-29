@@ -105,5 +105,3 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - Saves reference the playbook file by default; once something edits a hunter's playbook copy, those saves would lose the edits
 - A hunter's playbook copy is indexed once; editing the copy (it's meant to be modifiable) won't re-index it. Nothing edits it yet.
 - ESLint `max-len` with `ignoreStrings` skips any line that contains a string, so most long lines aren't reported
-- Look (edit page): a write-your-own entry clears when its radio is selected again
-- Look (edit page): no browser test for selecting write-your-own's radio while its field is empty
