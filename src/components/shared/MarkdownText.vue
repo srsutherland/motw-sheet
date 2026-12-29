@@ -4,7 +4,7 @@
     v-bind="$attrs"
     class="md"
     :class="{ 'in-popup': inPopup }"
-    v-html="renderInline(text, state?.ratings)"
+    v-html="renderInline(text, state?.ratings, blanks)"
     @mouseover="hover"
     @mouseleave="hovered = null"
     @click="pin"
@@ -14,7 +14,7 @@
     v-bind="$attrs"
     class="md"
     :class="{ 'in-popup': inPopup }"
-    v-html="render(text, state?.ratings)"
+    v-html="render(text, state?.ratings, blanks)"
     @mouseover="hover"
     @mouseleave="hovered = null"
     @click="pin"
@@ -33,6 +33,7 @@
 import { computed, inject, ref, watch } from 'vue';
 import { render, renderInline } from '@/Markdown';
 import { useHunterState } from '@/HunterContext';
+import { blanksFor } from '@/HunterState';
 import { basicMoveNamed } from '@/PlaybookData';
 import BasicMoveText from './BasicMoveText.vue';
 
@@ -41,10 +42,15 @@ defineOptions({ inheritAttrs: false }); // attributes go on the text, not the po
 const props = defineProps({
     text: [String, Array], // paragraphs: a string or an array of them
     inline: Boolean,
+    node: Object, // the object the text belongs to: its picks fill the text's blanks ($___)
 });
 
 // the hunter's ratings color basic move names and "+Rating"
 const state = useHunterState();
+
+const blanks = computed(() => (props.node && state.value
+    ? blanksFor(state.value, props.node)
+    : []));
 
 // inside a popup, wikilinks are only colored
 const inPopup = inject('inPopup', false);

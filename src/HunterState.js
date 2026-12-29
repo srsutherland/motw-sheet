@@ -2,6 +2,7 @@ import { toRaw } from 'vue';
 import {
     asList, makeRecord, makeStepRecord, rulesOf, stepsOf,
 } from '@/Hunter';
+import { countBlanks, emptyBlanks } from '@/Markdown';
 import { basicMoves, files } from '@/Playbooks';
 import {
     TEXTBOX, PLACEABLE, isContainer, lookup, optionsOf, pathOf, refPath, resolve,
@@ -289,6 +290,15 @@ const gettingStartedRules = (h) => {
     });
 };
 
+// A resolved choice, or a pick, as text
+const labelOf = (entry) => {
+    // free text is as typed; a plain-string option is playbook text
+    if (entry?.text !== undefined) {
+        return entry.literal ? emptyBlanks(entry.text) : entry.text;
+    }
+    return entry?.node?.name ?? (emptyBlanks(entry?.node?.description) || '?');
+};
+
 // What was chosen for a holder's rule i, resolved: [{ node, path, written } | { text }]
 // A replacement resolves to { text: "old → new" }.
 const chosenForRule = (playbook, holder, record, i) => {
@@ -298,10 +308,9 @@ const chosenForRule = (playbook, holder, record, i) => {
     const resolved = (choice) => (isText(choice)
         ? { text: choice.text }
         : options.get(refOf(choice)));
-    const label = (entry) => entry?.text ?? entry?.node?.name ?? entry?.node?.description ?? '?';
     return (choiceSet(record, holder, i)?.chosen ?? [])
         .map((choice) => (verbOf(rule) === 'replace'
-            ? { text: `${label(resolved(replacedOf(choice)))} → ${label(resolved(choice.with))}` }
+            ? { text: `${labelOf(resolved(replacedOf(choice)))} → ${labelOf(resolved(choice.with))}` }
             : resolved(choice)))
         .filter((entry) => entry && entry.text !== '');
 };
@@ -310,8 +319,6 @@ const chosenForRule = (playbook, holder, record, i) => {
 const chosenFor = (playbook, holder, record) => rulesOf(holder)
     .flatMap((rule, i) => chosenForRule(playbook, holder, record, i));
 
-// A resolved choice as text
-const labelOf = (entry) => entry.text ?? entry.node?.name ?? entry.node?.description ?? '?';
 
 // What replaces a usermod's target, as text: "The Divine (Thunder hammer)"
 const usermodLabels = (mod) => mod.with.map((entry) => {
@@ -331,7 +338,8 @@ const advancesBasicMoves = (holder) => (holder?.effects ?? [])
 // order taken, then the choices that belong to items the hunter has gained.
 const hunterState = (h) => {
     const root = h.playbook;
-    const picks = []; // { path, node, text, container, source, set, advance }
+    // `self`, `rule`: the object whose nth choose rule picked it
+    const picks = []; // { path, node, text, container, source, set, self, rule, advance }
     const crosses = []; // { path, container, source, set }
     // an option attached to one of your picks (an extra on a base): { path, by, node, source, set }
     const attached = [];
@@ -380,6 +388,7 @@ const hunterState = (h) => {
                 return;
             }
             const verb = verbOf(rule);
+            const by = { source, set: toRaw(set), self: toRaw(self), rule: i };
             const container = rule.from.startsWith('@*.')
                 ? rule.from
                 : refPath(rule.from, base, self);
@@ -413,7 +422,7 @@ const hunterState = (h) => {
                 }
                 if (isText(choice) || (entry?.literal && how === 'pick')) {
                     picks.push({
-                        text, literal: !isText(choice), container, source, set: toRaw(set),
+                        text, literal: !isText(choice), container, ...by,
                     });
                     return;
                 }
@@ -424,8 +433,9 @@ const hunterState = (h) => {
                 if (how === 'cross') {
                     crosses.push({ path, container, source, set: toRaw(set) });
                 } else if (how === 'attach') {
-                    const by = pathOf(self, root);
-                    attached.push({ path, by, node: self, source, set: toRaw(set) });
+                    attached.push({
+                        path, by: pathOf(self, root), node: self, source, set: toRaw(set),
+                    });
                 } else if (how === 'remove') {
                     const at = picks.findIndex((p) => p.path === path);
                     if (at >= 0) {
@@ -433,7 +443,7 @@ const hunterState = (h) => {
                     }
                     gained.delete(path);
                 } else {
-                    picks.push({ path, node, container, source, set: toRaw(set), advance });
+                    picks.push({ path, node, container, ...by, advance });
                     // marking a basic move advanced doesn't gain it
                     if (PLACEABLE.has(node.type) && !advance) {
                         gain(node, source, choice);
@@ -561,6 +571,37 @@ const picksUnder = (state, path) => state.picks.filter((p) => {
         && !state.picks.some((other) => other.path === p.container));
 });
 
+/**
+ * What fills the blanks ($___) in an object's text: what was picked for each of its choose
+ * rules, in order.
+ * @param {object} state - from hunterState
+ * @param {object} node - the object
+ * @returns {string[]} a text per rule: empty if nothing was picked; none if they can't be read
+ */
+const blanksFor = (state, node) => {
+    try {
+        return rulesOf(node).map((rule, i) => state.picks
+            .filter((p) => p.self === toRaw(node) && p.rule === i)
+            .map(labelOf)
+            .join(', '));
+    } catch (error) {
+        console.error(error);
+        return [];
+    }
+};
+
+/**
+ * The picks that don't fill a blank in an object's text, to show beside it.
+ * @param {object[]} picks - from hunterState
+ * @param {object} node - the object
+ * @param {string|string[]} text - its text, as shown
+ * @returns {object[]}
+ */
+const picksNotInText = (picks, node, text) => {
+    const blanks = countBlanks(text);
+    return picks.filter((p) => p.self !== toRaw(node) || p.rule >= blanks);
+};
+
 // What's attached to a pick, as { path, node }: the extras on a base
 const attachedTo = (state, path) => state.attached.filter((a) => a.path === path)
     .map((a) => ({ path: a.by, node: a.node }));
@@ -677,7 +718,8 @@ export {
     usermodsFor, usermodLabels, replacementsOf, replacementLabels, labelOf,
     gettingStartedRules, chosenFor, chosenForRule,
     advancesBasicMoves,
-    hunterState, picksUnder, crossedUnder, attachedTo, basicMovesByRating,
+    hunterState, picksUnder, blanksFor, picksNotInText, crossedUnder, attachedTo,
+    basicMovesByRating,
     takenImprovements, costOf, improvementBudget, newlyDisabledAt, unspentImprovements, isDisabled,
     overMax, improvementLists, improvementBlocked,
     applyOneOffEffects,

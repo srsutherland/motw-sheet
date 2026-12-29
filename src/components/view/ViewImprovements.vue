@@ -22,7 +22,7 @@
 import { computed } from 'vue';
 import { useHunter } from '@/HunterContext';
 import {
-    chosenFor, improvementOf, isDisabled, refOf, takenImprovements,
+    chosenFor, improvementOf, isDisabled, labelOf, refOf, takenImprovements,
 } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 
@@ -40,7 +40,7 @@ const taken = computed(() => takenImprovements(hunter.value)
     .map((item) => ({
         ...item,
         chosen: chosenFor(hunter.value.playbook, item.improvement, item.record)
-            .map((c) => c.text ?? c.node.name ?? c.node.description),
+            .map(labelOf),
     })));
 </script>
 

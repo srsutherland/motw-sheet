@@ -270,6 +270,18 @@ Working name: things granted from outside the sheet (the Keeper, another hunter,
 "on_view": { "description": "One emotion rules you. Whenever you have a chance..." }
 ```
 - Wikilinks whose text differs from the term use a pipe: `[[manipulate someone|manipulate]]` (target, then displayed text)
+- `$___` in a description is a blank: the nth shows what was picked for the object's nth `choose` rule (several picks: joined with commas)
+   - `___` when there's nothing to show: not picked yet, no such rule, an error
+   - Picks shown in a blank aren't listed again on the view page
+
+```jsonc
+// Heat
+{ "id": "police_detective",
+  "description": "A police detective, $___, has made it a personal goal to put you away.",
+  "choose": { "verb": "pick", "count": 1 },
+  "options": ["@textbox"] }
+// hunter: { "ref": "@police_detective", "chosen": [{ "ref": "@textbox", "text": "Det. Morales" }] }
+```
 
 ## Hunter JSON
 
@@ -450,7 +462,6 @@ Conventions the code needed that weren't discussed. All used by the app as built
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?
 - A removed choice: gone, or still visible and crossed out?
-- Options with a blank (Heat, Who You Lost): an option plus a `@textbox`? Different from a standalone `@textbox` option
 - "A move from another playbook": `@*.moves`?
    - Loading a playbook may mean loading the playbooks it references
    - Before the other 11 playbooks exist in JSON?

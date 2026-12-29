@@ -126,6 +126,7 @@ The app uses json files in `/playbooks/` as its source of truth.
       - No popups inside a popup (colored only)
    - "+Rating" (e.g. "roll +Tough") colored by the hunter's rating, with its value: "+Tough (1)"
    - `<span class='something'>` for stuff with other special tags
+   - `$___`: a blank, filled with what was picked for it ("A police detective, $___, has..."); shown as `___` until then
 
 ## Hunter class/json
 

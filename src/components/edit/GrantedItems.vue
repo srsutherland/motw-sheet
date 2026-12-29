@@ -11,7 +11,11 @@
                     <input type="checkbox" checked disabled />
                     <strong v-if="item.node.name">{{ item.node.name }}</strong>
                     <span v-if="item.node.name && shown(item.node, 'description')">: </span>
-                    <MarkdownText :text="shown(item.node, 'description')" inline />
+                    <MarkdownText
+                        :text="shown(item.node, 'description')"
+                        :node="item.node"
+                        inline
+                    />
                     <span v-if="item.node.tags?.length" class="tags">
                         ({{ item.node.tags.join(' ') }})
                     </span>

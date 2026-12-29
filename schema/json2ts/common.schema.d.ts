@@ -61,6 +61,8 @@ export type PlainText = string;
 
 /**
  * Display text: a markdown subset plus [[wikilinks]] and <span class='...'>.
+ * In the description of an object with its own choose rules, `$___` is a blank: the nth shows what
+ * was picked for the nth rule.
  */
 export type Markdown = string;
 

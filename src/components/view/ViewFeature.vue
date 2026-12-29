@@ -11,7 +11,11 @@
                 <template v-if="item.node">
                     <strong v-if="item.node.name">{{ item.node.name }}</strong>
                     <span v-if="item.node.name && shown(item.node, 'description')">: </span>
-                    <MarkdownText :text="shown(item.node, 'description')" inline />
+                    <MarkdownText
+                        :text="shown(item.node, 'description')"
+                        :node="item.node"
+                        inline
+                    />
                     <span v-if="item.node.tags?.length && !item.node.description" class="tags">
                         ({{ item.node.tags.join(' ') }})
                     </span>
@@ -38,7 +42,9 @@
 // A playbook feature (Combat Magic, Haven, Curse...) and what the hunter chose from it.
 import { computed } from 'vue';
 import { useHunter, useHunterState, usePageText } from '@/HunterContext';
-import { attachedTo, crossedUnder, picksUnder } from '@/HunterState';
+import {
+    attachedTo, crossedUnder, labelOf, picksNotInText, picksUnder,
+} from '@/HunterState';
 import { optionsOf, pathOf } from '@/PlaybookData';
 import MarkdownText from '../shared/MarkdownText.vue';
 import MoveDetails from '../shared/MoveDetails.vue';
@@ -63,8 +69,7 @@ const chosenGroups = computed(() => {
     const texts = picks.filter((p) => !p.path);
     const groups = [];
     // what was chosen inside a picked option (Pure Drive's emotion, an extra's range)
-    const innerOf = (at) => picksUnder(state.value, at)
-        .map((p) => p.text ?? p.node?.name ?? p.node?.description);
+    const innerOf = (at) => picksUnder(state.value, at);
     const groupFor = (node) => {
         const key = node ? pathOf(node, playbook) : path;
         let group = groups.find((g) => g.key === key);
@@ -81,11 +86,13 @@ const chosenGroups = computed(() => {
         }
         if (entry.node && (crossed.has(entry.path) || picks.some((p) => p.path === entry.path))) {
             const extras = attachedTo(state.value, entry.path)
-                .map((extra) => ({ ...extra, inner: innerOf(extra.path) }));
+                .map((extra) => ({ ...extra, inner: innerOf(extra.path).map(labelOf) }));
             groupFor(entry.group).items.push({
                 ...entry,
                 crossed: crossed.has(entry.path),
-                inner: innerOf(entry.path),
+                // (what fills a blank in its text is shown there)
+                inner: picksNotInText(innerOf(entry.path), entry.node,
+                                      shown(entry.node, 'description')).map(labelOf),
                 attached: extras,
             });
         } else if (entry.literal) {

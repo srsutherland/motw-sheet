@@ -1,6 +1,7 @@
 // The small markdown subset used in playbook text (DESIGN.md: "Display text is markdown"):
 // paragraphs (a string, or an array of paragraph strings), **bold**, *italics*,
-// [[wikilinks]] / [[target|text]], and <span class='name'>.
+// [[wikilinks]] / [[target|text]], <span class='name'>, and $___: a blank, filled with what was
+// picked for one of the object's choose rules (the nth blank, the nth rule).
 // Wikilinks to basic moves and "+Rating" carry their rating and its value, for its color;
 // "+Rating" also shows the value: "+Weird (3)".
 //
@@ -15,6 +16,10 @@ const re_escapedSpan = /&lt;span class=(?:'|&quot;)([a-z-]+)(?:'|&quot;)&gt;(.*?
 const re_wikilink = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 // "+Tough" (a rating rolled), not "+1 Tough"
 const re_rollRating = /\+(Charm|Cool|Sharp|Tough|Weird)\b/gi;
+
+// $___
+const re_blank = /\$___/g;
+const EMPTY_BLANK = '___';
 
 const escape = (text) => text
     .replace(/&/g, '&amp;')
@@ -55,27 +60,56 @@ const rollRatingHtml = (match, name, ratings) => {
 };
 
 /**
+ * How many blanks ($___) a text has.
+ * @param {string|string[]} text - paragraphs
+ * @returns {number}
+ */
+const countBlanks = (text) => (paragraphs(text, ' ') ?? '').match(re_blank)?.length ?? 0;
+
+/**
+ * Text with its blanks left empty, for where it's shown without its picks.
+ * @param {string|string[]} text - paragraphs
+ * @returns {string}
+ */
+const emptyBlanks = (text) => (paragraphs(text, ' ') ?? '').replace(re_blank, EMPTY_BLANK);
+
+/**
  * Text as inline HTML (paragraphs joined by spaces).
  * @param {string|string[]} text - paragraphs
  * @param {object} [ratings] - the hunter's ratings, for the values of rated text
+ * @param {string[]} [blanks] - what fills each blank, in order, shown as written (not markdown);
+ *     without one, a blank stays empty
  * @returns {string} HTML
  */
-const renderInline = (text, ratings) => escape(paragraphs(text, ' ') ?? '')
-    .replace(re_rollRating, (match, name) => rollRatingHtml(match, name, ratings))
-    .replace(re_escapedSpan, '<span class="$1">$2</span>')
-    .replace(re_wikilink, (match, target, shown) => termHtml(target, shown, ratings))
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>');
+const renderInline = (text, ratings, blanks = []) => {
+    let n = 0;
+    return escape(paragraphs(text, ' ') ?? '')
+        .replace(re_rollRating, (match, name) => rollRatingHtml(match, name, ratings))
+        .replace(re_escapedSpan, '<span class="$1">$2</span>')
+        .replace(re_wikilink, (match, target, shown) => termHtml(target, shown, ratings))
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        // last, so what fills them isn't read as markdown
+        .replace(re_blank, () => escape(blanks[n++] || EMPTY_BLANK));
+};
 
 /**
  * Text as HTML paragraphs.
  * @param {string|string[]} text - paragraphs
  * @param {object} [ratings] - the hunter's ratings, for the values of rated text
+ * @param {string[]} [blanks] - what fills each blank (renderInline), counted across paragraphs
  * @returns {string} HTML
  */
-const render = (text, ratings) => (paragraphs(text, '\n\n') ?? '')
-    .split(/\n{2,}/)
-    .map((paragraph) => `<p>${renderInline(paragraph, ratings).replace(/\n/g, '<br>')}</p>`)
-    .join('');
+const render = (text, ratings, blanks = []) => {
+    let filled = 0;
+    return (paragraphs(text, '\n\n') ?? '')
+        .split(/\n{2,}/)
+        .map((paragraph) => {
+            const html = renderInline(paragraph, ratings, blanks.slice(filled));
+            filled += countBlanks(paragraph);
+            return `<p>${html.replace(/\n/g, '<br>')}</p>`;
+        })
+        .join('');
+};
 
-export { renderInline, render };
+export { countBlanks, emptyBlanks, renderInline, render };

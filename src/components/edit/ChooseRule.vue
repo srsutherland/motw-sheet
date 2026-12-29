@@ -39,7 +39,11 @@
                     <span v-if="entry.node">
                         <strong v-if="entry.node.name">{{ entry.node.name }}</strong>
                         <span v-if="entry.node.name && shown(entry.node, 'description')">: </span>
-                        <MarkdownText :text="shown(entry.node, 'description')" inline />
+                        <MarkdownText
+                            :text="shown(entry.node, 'description')"
+                            :node="entry.node"
+                            inline
+                        />
                         <span v-if="entry.node.tags?.length" class="tags">
                             ({{ entry.node.tags.join(' ') }})
                         </span>

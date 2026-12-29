@@ -9,7 +9,7 @@
     <!-- a feature gained from another playbook: its choices are on the improvement -->
     <ul v-if="feature.source !== 'playbook'">
         <li v-for="pick in picksUnder(state, feature.path)" :key="pick.path ?? pick.text">
-            {{ pick.node?.name ?? pick.node?.description ?? pick.text }}
+            {{ labelOf(pick) }}
         </li>
     </ul>
     <MoveDetails :details="shown(feature.node, 'details')" />
@@ -18,7 +18,7 @@
 
 <script setup>
 import { useHunterState, usePageText } from '@/HunterContext';
-import { picksUnder } from '@/HunterState';
+import { labelOf, picksUnder } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 import MoveDetails from '../shared/MoveDetails.vue';
 import GettingStartedChoices from './GettingStartedChoices.vue';

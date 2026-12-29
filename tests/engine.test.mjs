@@ -510,7 +510,7 @@ const upgradedSample = upgradeSave(JSON.parse(fs.readFileSync('tests/fixtures/sa
 check('upgrade: the sample is its 0.1.2026.11.24 save, upgraded', JSON.stringify(upgradedSample) === JSON.stringify(sampleData), true);
 
 // Markdown: wikilinks to basic moves and "+Rating" carry the rating and its value, for color
-const { renderInline } = await load('/src/Markdown.js');
+const { countBlanks, render, renderInline } = await load('/src/Markdown.js');
 const ratings = { charm: -1, cool: 1, sharp: 5, tough: 0, weird: 2 };
 check('markdown: wikilink to a basic move', renderInline('[[kick some ass]]', ratings), '<span class="term rated" data-rating-name="tough" data-rating="0" data-term="kick some ass">kick some ass</span>');
 check('markdown: wikilink with its own text', renderInline('[[investigate a mystery|investigate]]', ratings), '<span class="term rated" data-rating-name="sharp" data-rating="5" data-term="investigate a mystery">investigate</span>');
@@ -518,6 +518,27 @@ check('markdown: +Rating without a hunter: no value', renderInline('+Tough'), '<
 check('markdown: without a hunter, just the rating', renderInline('[[kick some ass]]'), '<span class="term rated" data-rating-name="tough" data-term="kick some ass">kick some ass</span>');
 check('markdown: basic move without a rating', renderInline('[[Big Magic]]', ratings), '<span class="term" data-term="Big Magic">Big Magic</span>');
 check('markdown: +Rating, not +1 Rating', renderInline('**roll +Tough**, +1 Weird', ratings), '<strong>roll <span class="rated" data-rating-name="tough" data-rating="0">+Tough&nbsp;(0)</span></strong>, +1 Weird');
+
+// Blanks: the nth $___ shows what was picked for the nth choose rule
+check('markdown: blanks, in order', renderInline('$___ met $___.', ratings, ['Al', 'Bo']), 'Al met Bo.');
+check('markdown: a blank with nothing for it', [renderInline('$___ met $___.', ratings, ['Al']), renderInline('$___ met $___.', ratings, ['', 'Bo']), renderInline('$___')], ['Al met ___.', '___ met Bo.', '___']);
+check('markdown: what fills a blank is shown as typed', renderInline('*$___*', ratings, ['<b>**$& [[Big Magic]]**</b>']), '<em>&lt;b&gt;**$&amp; [[Big Magic]]**&lt;/b&gt;</em>');
+check('markdown: blanks counted across paragraphs', render(['$___', 'and $___'], ratings, ['Al', 'Bo']), '<p>Al</p><p>and Bo</p>');
+
+// Every blank in the playbooks has a choose rule to fill it
+const blanksLeftOver = [];
+const findBlanks = (node, path) => {
+    if (!node || typeof node !== 'object') {
+        return;
+    }
+    const texts = [node, node.on_edit, node.on_view].map((shown) => shown?.description);
+    if (texts.some((text) => countBlanks(text) > rulesOf(node).length)) {
+        blanksLeftOver.push(path);
+    }
+    Object.entries(node).forEach(([key, value]) => findBlanks(value, `${path}.${key}`));
+};
+playbooks.forEach((playbook) => findBlanks(playbook, playbook.id));
+check('every blank has a rule to fill it', blanksLeftOver, []);
 
 // Ratings line
 const { ratingLineHtml } = await load('/src/Format.js');
