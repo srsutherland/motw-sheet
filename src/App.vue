@@ -5,7 +5,14 @@
 
 <main>
     <!-- a new one for each page and hunter: another page starts without this one's errors -->
-    <ErrorBoundary :key="`${currentView} ${hunter?.uid}`">
+    <ErrorBoundary ref="boundary" :key="`${currentView} ${hunter?.uid}`">
+        <template v-if="unsaved" #message>
+            <p>
+                <strong>The latest changes to {{ unsaved.toString() }} aren't saved</strong>:
+                leaving or reloading this page loses them.
+                <button type="button" @click="exportHunter(unsaved)">Export to file</button>
+            </p>
+        </template>
         <ActionList
             v-if="currentView === 'action'"
             :filter="filter"
@@ -21,7 +28,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, shallowRef, watch } from 'vue';
 import ActionList from './components/ActionList.vue';
 import NewHunter from './components/NewHunter.vue';
 import EditHunter from './components/EditHunter.vue';
@@ -29,7 +36,9 @@ import ViewHunter from './components/ViewHunter.vue';
 import StylesPage from './components/debug/StylesPage.vue';
 import SourcesPage from './components/debug/SourcesPage.vue';
 import ErrorBoundary from './components/shared/ErrorBoundary.vue';
-import { loadHunter, saveHunter, savedTitles } from './Storage';
+import {
+    exportHunter, loadHunter, saveHunter, savedTitles,
+} from './Storage';
 import { matchRoute, routeKeys } from './Routes';
 import { provideHunter } from './HunterContext';
 
@@ -38,6 +47,8 @@ const hunter = ref(null);
 provideHunter(hunter);
 // a URL naming several hunters: the home page lists only those ({ query, uids })
 const filter = ref(null);
+const boundary = ref(null); // the page's ErrorBoundary
+const unsaved = shallowRef(null); // the hunter that couldn't be saved, until one can
 
 // Routes live in the query string (GitHub Pages can't serve arbitrary paths):
 //   ?           -> action (home)
@@ -114,9 +125,24 @@ const loadRoute = () => {
     }
 };
 
+/**
+ * Save a hunter, noting whether it could be.
+ * @param {Hunter} h - the hunter
+ * @returns {void}
+ */
+const save = (h) => {
+    try {
+        saveHunter(h);
+        unsaved.value = null;
+    } catch (error) {
+        unsaved.value = h;
+        throw error;
+    }
+};
+
 const changeView = (view, hunter_arg) => {
     if (hunter_arg) {
-        saveHunter(hunter_arg); // first: if it fails, the page stays, with the error
+        save(hunter_arg); // first: if it fails, the page stays, with the error
         hunter.value = hunter_arg;
     }
     filter.value = null;
@@ -124,8 +150,18 @@ const changeView = (view, hunter_arg) => {
     history.pushState(null, '', urlFor(view, hunter.value && keyOf(hunter.value)));
 };
 
-// Autosave: any change to the current hunter is written to localStorage
-watch(hunter, (h) => h && saveHunter(h), { deep: true });
+// Autosave: any change to the current hunter is written to localStorage. An error here isn't
+// inside the ErrorBoundary, so it's handed to it (after rendering: a new page has a new one).
+watch(hunter, (h) => {
+    try {
+        if (h) {
+            save(h);
+        }
+    } catch (error) {
+        boundary.value?.show(error);
+        throw error;
+    }
+}, { deep: true, flush: 'post' });
 
 // The URL follows the hunter's name as it's edited
 watch(() => hunter.value && [hunter.value.name, hunter.value.playbook_name], () => {

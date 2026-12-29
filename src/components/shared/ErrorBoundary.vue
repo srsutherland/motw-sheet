@@ -1,7 +1,9 @@
 <template>
 <section v-if="errors.length" class="errors" role="alert">
     <h2>Something went wrong</h2>
-    <p>Part of the page may be missing or out of date. Reloading it may help.</p>
+    <slot name="message">
+        <p>Part of the page may be missing or out of date. Reloading it may help.</p>
+    </slot>
     <!-- the first is usually the cause of the rest -->
     <details v-for="(error, i) in errors" :key="error.text" :open="i === 0">
         <summary>{{ error.title }}</summary>
@@ -34,15 +36,24 @@ const describe = (error) => {
     return { title, text: stack.startsWith(title) ? stack : `${title}\n${stack}`.trim() };
 };
 
-// Not stopped here: it's also logged, and shown in Vite's overlay in development (main.js)
-onErrorCaptured((error) => {
+/**
+ * Show an error, unless it's shown already.
+ * @param {*} error - what was thrown
+ * @returns {void}
+ */
+const show = (error) => {
     const described = describe(error);
     if (!errors.value.some(({ text }) => text === described.text)) {
         errors.value.push(described);
     }
-});
+};
+
+// Not stopped here: it's also logged, and shown in Vite's overlay in development (main.js)
+onErrorCaptured((error) => show(error));
 
 const reload = () => location.reload();
+
+defineExpose({ show });
 </script>
 
 <style scoped>
