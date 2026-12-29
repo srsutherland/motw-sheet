@@ -45,8 +45,27 @@ await box(weapon, 'artifact').check();
 await box(weapon, 'blade').check();
 await box(weapon, 'long').check();
 check('business-end: three', await box(weapon, 'spikes').isDisabled(), true);
-await weapon.locator('input.textbox').fill('meteoric iron');
-await weapon.locator('input.textbox').blur();
+
+// The material's write-in
+const writeIn = weapon.locator('li', { has: page.locator('input.textbox') });
+const writeInBox = writeIn.locator('input[type=checkbox]');
+const writeInText = writeIn.locator('input.textbox');
+const focused = () => writeInText.evaluate((el) => el === document.activeElement);
+await writeInBox.check();
+check('write-in: checking moves to the field', [await writeInBox.isChecked(), await focused()], [true, true]);
+check('write-in: counts while empty', await box(weapon, 'steel').isDisabled(), true);
+await writeInText.blur();
+check('write-in: left empty, unchecked', await writeInBox.isChecked(), false);
+await writeInText.focus();
+check('write-in: focusing checks it', await writeInBox.isChecked(), true);
+await writeInText.fill('meteoric iron');
+await writeInBox.uncheck();
+check('write-in: unchecking keeps the text', [await writeInBox.isChecked(), await writeInText.inputValue()], [false, 'meteoric iron']);
+await writeInBox.check();
+check('write-in: checking brings it back', [await writeInBox.isChecked(), await writeInText.inputValue()], [true, 'meteoric iron']);
+await writeInText.click();
+check('write-in: clicking the field keeps it', await writeInBox.isChecked(), true);
+await writeInText.blur();
 
 await page.locator('#edit-ratings input[type=radio]').first().check(); // Charm+2 Cool-1 Sharp+1 Tough+2 Weird-1
 await page.getByRole('button', { name: 'Save' }).click();

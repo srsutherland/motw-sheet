@@ -15,17 +15,16 @@
                 {{ option }}
             </label>
             <label v-if="trait.options.includes(TEXTBOX)">
-                <input
+                <WriteIn
                     type="radio"
                     :name="`look-${trait.id}`"
-                    :checked="isCustomLook(trait)"
-                    @change="pickCustomLook(trait, $event)"
-                />
-                <input
-                    class="textbox"
-                    placeholder="write your own"
-                    :value="lookText(trait)"
-                    @change="setCustomLook(trait, $event.target.value)"
+                    :checked="isCustomLook(trait) || isWriting(trait)"
+                    :text="isCustomLook(trait) ? hunter.look[trait.id] : ''"
+                    :owner="hunter.look"
+                    :id="trait.id"
+                    @check="setCustomLook(trait, $event)"
+                    @text="setCustomLook(trait, $event)"
+                    @uncheck="clearCustomLook(trait)"
                 />
             </label>
         </div>
@@ -37,22 +36,28 @@
 import { reactive } from 'vue';
 import { useHunter } from '@/HunterContext';
 import { TEXTBOX } from '@/PlaybookData';
+import WriteIn from './WriteIn.vue';
 
 const hunter = useHunter();
 
-// Look: what was typed into "write your own", kept while a listed option is picked
-const customLook = reactive({});
 const isCustomLook = (trait) => !!hunter.value.look[trait.id]
     && !trait.options.includes(hunter.value.look[trait.id]);
-const lookText = (trait) => customLook[`${hunter.value.uid}.${trait.id}`]
-    ?? (isCustomLook(trait) ? hunter.value.look[trait.id] : '');
+
+// "Write your own" picked, nothing written yet (a look is stored as its text alone)
+const writing = reactive({});
+const writingKey = (trait) => `${hunter.value.uid}.${trait.id}`;
+const isWriting = (trait) => !!writing[writingKey(trait)] && !hunter.value.look[trait.id];
+
 const setCustomLook = (trait, text) => {
-    customLook[`${hunter.value.uid}.${trait.id}`] = text.trim();
-    hunter.value.look[trait.id] = text.trim();
+    writing[writingKey(trait)] = !text;
+    hunter.value.look[trait.id] = text;
 };
-const pickCustomLook = (trait, event) => {
-    hunter.value.look[trait.id] = lookText(trait);
-    event.target.nextElementSibling.focus();
+
+const clearCustomLook = (trait) => {
+    if (isCustomLook(trait) || isWriting(trait)) {
+        hunter.value.look[trait.id] = '';
+    }
+    writing[writingKey(trait)] = false;
 };
 </script>
 

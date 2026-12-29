@@ -17,21 +17,24 @@
             >
                 <label :class="{ crossed: verb === 'cross' && isChosen(entry) }">
                     <!-- a write-your-own among other options gets a checkbox too -->
+                    <WriteIn
+                        v-if="entry.textbox"
+                        :type="onlyTextboxes ? '' : 'checkbox'"
+                        :checked="isChosen(entry)"
+                        :text="textOf(entry)"
+                        :disabled="isDisabled(entry)"
+                        :owner="set"
+                        :id="entry.key"
+                        @check="checkText(entry, $event)"
+                        @text="textChoices.get(entry.key).text = $event"
+                        @uncheck="removeChoice(set, textChoices.get(entry.key))"
+                    />
                     <input
-                        v-if="!entry.textbox || !onlyTextboxes"
+                        v-else
                         type="checkbox"
                         :checked="isChosen(entry) || takenElsewhere(entry)"
                         :disabled="isDisabled(entry)"
-                        @change="entry.textbox ? toggleText(entry, $event) : toggle(entry)"
-                    />
-                    <input
-                        v-if="entry.textbox"
-                        type="text"
-                        class="textbox"
-                        placeholder="write your own"
-                        :value="textOf(entry)"
-                        :disabled="isDisabled(entry)"
-                        @change="setText(entry, $event.target.value)"
+                        @change="toggle(entry)"
                     />
                     <span v-if="entry.node">
                         <strong v-if="entry.node.name">{{ entry.node.name }}</strong>
@@ -76,18 +79,16 @@
                         </li>
                         <li v-if="rule.custom">
                             <label>
-                                <input
+                                <WriteIn
                                     type="radio"
                                     :name="`${uid}-${entry.key}`"
                                     :checked="isText(replacementOf(entry))"
-                                    @change="focusTextbox"
-                                />
-                                <input
-                                    type="text"
-                                    class="textbox"
-                                    placeholder="write your own"
-                                    :value="replacementText(entry)"
-                                    @change="replaceWithText(entry, $event.target.value)"
+                                    :text="replacementText(entry)"
+                                    :owner="set"
+                                    :id="`with:${entry.key}`"
+                                    @check="replaceWithText(entry, $event)"
+                                    @text="replaceWithText(entry, $event)"
+                                    @uncheck="unreplaceText(entry)"
                                 />
                             </label>
                         </li>
@@ -109,11 +110,12 @@ import { asList, makeRecord, rulesOf } from '@/Hunter';
 import { useHunter, useHunterState, usePageText } from '@/HunterContext';
 import { TEXTBOX, lookup, optionsOf, pathOf, refPath, resolve } from '@/PlaybookData';
 import {
-    advancesBasicMoves, choiceSet, countOf, isText, overMax, pickRecord, refOf, setReplacement,
-    setTextChoice, toggleChoice, toggleReplaced, verbOf,
+    addTextChoice, advancesBasicMoves, choiceSet, countOf, isText, overMax, pickRecord, refOf,
+    removeChoice, setReplacement, toggleChoice, toggleReplaced, verbOf,
 } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 import MoveDetails from '../shared/MoveDetails.vue';
+import WriteIn from './WriteIn.vue';
 
 const props = defineProps({
     rule: { type: Object, required: true },
@@ -209,13 +211,32 @@ const optional = computed(() => props.rule.min === 0);
 const remaining = computed(() => Math.max(0,
                                           (props.rule.min ?? count.value) - chosen.value.length));
 
-// The nth @textbox option holds the nth free-text choice.
-const textboxIndex = (entry) => Number(entry.key.split('#')[1]);
-const textboxChoices = () => chosen.value.filter(isText);
-const textOf = (entry) => textboxChoices()[textboxIndex(entry)]?.text ?? '';
+// Which free-text choice each write-in holds: the one it added, while it lasts; the rest
+// (as loaded) in order. So removing one doesn't move another's text into its write-in.
+const addedBy = new Map(); // entry key -> the choice (raw)
+const textChoices = computed(() => {
+    const texts = chosen.value.filter(isText);
+    const boxes = entries.value.filter((entry) => entry.textbox);
+    const held = new Map();
+    for (const box of boxes) {
+        const own = texts.find((text) => toRaw(text) === addedBy.get(box.key));
+        if (own) {
+            held.set(box.key, own);
+        }
+    }
+    const rest = texts.filter((text) => ![...held.values()].includes(text));
+    for (const box of boxes) {
+        if (!held.has(box.key) && rest.length) {
+            held.set(box.key, rest.shift());
+        }
+    }
+    return held;
+});
+const textOf = (entry) => textChoices.value.get(entry.key)?.text ?? '';
 
+// A write-in is chosen from when it's checked, empty while it's written (it counts).
 const isChosen = (entry) => (entry.textbox
-    ? textOf(entry) !== ''
+    ? textChoices.value.has(entry.key)
     : chosen.value.some((choice) => refOf(choice) === entry.written));
 
 // Picked or gained through another source (another improvement, a grant...).
@@ -289,29 +310,19 @@ const replacementText = (entry) => {
 const replaceWith = (entry, option) => setReplacement(props.set, entry.written,
                                                       makeRecord(option.written, option.node));
 
-// written in: "" clears it
-const replaceWithText = (entry, text) => {
-    const written = text.trim();
-    setReplacement(props.set, entry.written, written && { ref: TEXTBOX, text: written });
-};
+// written in (empty while it's written)
+const replaceWithText = (entry, text) => setReplacement(props.set, entry.written,
+                                                        { ref: TEXTBOX, text });
 
-const focusTextbox = (event) => event.target.closest('label').querySelector('input.textbox')
-    .focus();
-
-const onlyTextboxes = computed(() => entries.value.every((entry) => entry.textbox));
-
-// A write-your-own is chosen once it has text: checking its box moves to the text field,
-// unchecking clears it.
-const toggleText = (entry, event) => {
-    if (event.target.checked) {
-        event.target.checked = false;
-        event.target.closest('label').querySelector('input.textbox').focus();
-    } else {
-        setText(entry, '');
+const unreplaceText = (entry) => {
+    if (isText(replacementOf(entry))) {
+        setReplacement(props.set, entry.written, null);
     }
 };
 
-const setText = (entry, text) => setTextChoice(props.set, textboxIndex(entry), text);
+const onlyTextboxes = computed(() => entries.value.every((entry) => entry.textbox));
+
+const checkText = (entry, text) => addedBy.set(entry.key, addTextChoice(props.set, text));
 </script>
 
 <style scoped>

@@ -37,6 +37,25 @@ const computedFor = (hunter) => {
 };
 
 /**
+ * A hunter's choices without the write-ins still being written (empty): removed from lists,
+ * and a replacement being written in goes back to unreplaced.
+ * @param {*} node
+ * @returns {*}
+ */
+const withoutEmptyWriteIns = (node) => {
+    const empty = (value) => value?.ref === TEXTBOX && value.text === '';
+    if (Array.isArray(node)) {
+        return node.filter((value) => !empty(value))
+            .map((value) => (empty(value?.with) ? value.ref : withoutEmptyWriteIns(value)));
+    }
+    if (node && typeof node === 'object') {
+        return Object.fromEntries(Object.entries(node)
+            .map(([key, value]) => [key, withoutEmptyWriteIns(value)]));
+    }
+    return node;
+};
+
+/**
  * The hunter as saved: its own data, `updated`, the computed view, then the playbook last
  * (as a copy, it's most of the file).
  * @param {Hunter} hunter
@@ -48,7 +67,7 @@ const computedFor = (hunter) => {
  */
 const toSaved = (hunter, { playbookRef = true, computed = true } = {}) => {
     // eslint-disable-next-line no-unused-vars
-    const { playbook, updated, ...own } = JSON.parse(JSON.stringify(hunter));
+    const { playbook, updated, ...own } = withoutEmptyWriteIns(JSON.parse(JSON.stringify(hunter)));
     const saved = {};
     for (const [key, value] of Object.entries(own)) {
         saved[key] = value;

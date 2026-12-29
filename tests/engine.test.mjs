@@ -70,7 +70,7 @@ pick(S.grantRecord(gs.moves, '@moves.tools_and_techniques'), tt, 0, `${sp}.moves
 const movesSet = S.choiceSet(gs.moves, stepIn(pb, 'moves'), 0);
 pick(S.pickRecord(movesSet, '@practitioner'), practitioner, 0, 'basic_moves.use_magic.heal');
 pick(S.pickRecord(movesSet, '@practitioner'), practitioner, 0, 'basic_moves.use_magic.banish');
-S.setTextChoice(S.choiceSet(S.pickRecord(movesSet, '@arcane_reputation'), ar, 0), 0, 'The White Council');
+S.addTextChoice(S.choiceSet(S.pickRecord(movesSet, '@arcane_reputation'), ar, 0), 'The White Council');
 
 check('stored: relative to the container', gs.combat_magic, { chosen: ['@bases.blast', '@effects.fire', '@effects.earth'] });
 check('stored: a grant with choices', gs.moves.grant[0], { ref: '@moves.tools_and_techniques', chosen: ['@gestures'] });
@@ -158,6 +158,13 @@ check('saved: features', saved.computed.features.map((f) => [f.name, f.selected]
 const round = Hunter.fromJSON(JSON.parse(JSON.stringify(saved)));
 check('JSON round trip state', JSON.stringify(S.hunterState(round).ratings), JSON.stringify(st.ratings));
 check('computed ignored on load', round.computed, undefined);
+// a write-in still being written: empty, left off the sheet, not saved
+const arSet = S.choiceSet(S.pickRecord(movesSet, '@arcane_reputation'), ar, 0);
+const writing = S.addTextChoice(arSet, '');
+check('empty write-in: not a pick', S.picksUnder(S.hunterState(h), `${sp}.moves.arcane_reputation`).map((p) => p.text), ['The White Council']);
+check('empty write-in: not saved', toSaved(h).getting_started.moves.chosen[1].chosen, [{ ref: '@textbox', text: 'The White Council' }]);
+S.removeChoice(arSet, writing);
+check('removeChoice', arSet.chosen.length, 1);
 check('old save rejected', Hunter.fromJSON({ schema_version: '0.1.2026.10.09.1', uid: 'x', playbook: {} }), null);
 check('saved: playbook as a reference', saved.playbook, '@the_spellslinger');
 check('loaded: reference -> copy of the file', [round.playbook !== spellslinger, JSON.stringify(round.playbook) === JSON.stringify(h.playbook)], [true, true]);
@@ -234,7 +241,7 @@ const pickW = (record, holder, i, written) => {
 };
 check('monstrous: plain string options', D.optionsOf('@monster_breed.origin', mpb).map((o) => [o.literal ?? false, o.written]), [[true, 'Always this way'], [true, 'Originally human, transformed somehow'], [false, '@textbox']]);
 pickW(mgs.breed, breed, 0, 'Originally human, transformed somehow');
-S.setTextChoice(S.choiceSet(mgs.breed, breed, 1), 0, 'Evil until 1890');
+S.addTextChoice(S.choiceSet(mgs.breed, breed, 1), 'Evil until 1890');
 pickW(mgs.curse, curse, 0, '@pure_drive');
 const pureDrive = D.lookup(`${mo}.curse.pure_drive`, mpb);
 pickW(S.pickRecord(mgs.curse, '@pure_drive'), pureDrive, 0, 'hunger');

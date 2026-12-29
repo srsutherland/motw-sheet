@@ -255,16 +255,18 @@ const setReplacement = (set, written, replacement) => {
     set.chosen.splice(at, 1, replacement ? { ref: written, with: replacement } : written);
 };
 
-// Set the nth free-text choice in a set ("" removes it).
-const setTextChoice = (set, n, text) => {
-    const existing = set.chosen.filter(isText)[n];
-    text = text.trim();
-    if (existing && text) {
-        existing.text = text;
-    } else if (existing) {
-        set.chosen.splice(set.chosen.indexOf(existing), 1);
-    } else if (text) {
-        set.chosen.push({ ref: TEXTBOX, text });
+// Add a free-text choice to a set (empty while it's being written), returning it.
+const addTextChoice = (set, text) => {
+    const choice = { ref: TEXTBOX, text };
+    set.chosen.push(choice);
+    return choice;
+};
+
+// Remove a stored choice from a set.
+const removeChoice = (set, choice) => {
+    const at = set.chosen.indexOf(choice);
+    if (at >= 0) {
+        set.chosen.splice(at, 1);
     }
 };
 
@@ -301,7 +303,7 @@ const chosenForRule = (playbook, holder, record, i) => {
         .map((choice) => (verbOf(rule) === 'replace'
             ? { text: `${label(resolved(replacedOf(choice)))} → ${label(resolved(choice.with))}` }
             : resolved(choice)))
-        .filter(Boolean);
+        .filter((entry) => entry && entry.text !== '');
 };
 
 // What was chosen for all of a holder's rules
@@ -384,6 +386,10 @@ const hunterState = (h) => {
             // One stored choice, by verb. A replacement ({ ref, with }) removes the old choice
             // and picks the new one; without `with` yet, it only removes.
             const apply = (choice, how) => {
+                // a write-in still being written
+                if (isText(choice) && !choice.text) {
+                    return;
+                }
                 if (how === 'replace') {
                     apply(replacedOf(choice), 'remove');
                     if (choice?.with) {
@@ -663,7 +669,7 @@ export {
     RATINGS, improvementListsOf,
     verbOf, countOf, findImprovement, improvementOf, improvementRef, refOf, isText,
     choiceSet, grantRecord, grantsOf, pickRecord, toggleChoice, toggleReplaced, setReplacement,
-    setTextChoice,
+    addTextChoice, removeChoice,
     boonOf, takenBoons, kindOf, candidatesOf, makeReplacementRecord, makeUsermodRecords,
     usermodsFor, replacementsOf, replacementLabels, labelOf,
     gettingStartedRules, chosenFor, chosenForRule,
