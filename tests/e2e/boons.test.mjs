@@ -104,6 +104,17 @@ const samBoons = await page.evaluate(() => Object.keys(localStorage)
     .find((h) => h.name === 'Sam').boons);
 check('usermod: stored in the boon\'s record', samBoons[0].usermods, [{ chosen: [{ ref: '@the_divine.getting_started.gear', grant: ['@starting_gear.divine_armour'], chosen: ['@thunder_hammer'] }] }]);
 
+// Edit page: each of a boon's choices is a button that opens it in a popup
+await page.getByTitle('Edit').click();
+const boonPill = section('Boons').locator('.pill');
+check('edit: the usermod as a button', await boonPill.allInnerTexts(), ['The Divine (Thunder hammer)']);
+await boonPill.click();
+check('edit: its popup', [await dialog.getByRole('radio', { name: 'The Divine' }).isChecked(), await box(dialog, 'Thunder hammer').isChecked()], [true, true]);
+await box(dialog, 'Thunder hammer').uncheck();
+await box(dialog, 'Flaming sword').check();
+await dialog.getByRole('button', { name: 'Done' }).click();
+check('edit: the button shows the change', await boonPill.allInnerTexts(), ['The Divine (Flaming sword)']);
+
 check('console errors', errors, []);
 await browser.close();
 finish();

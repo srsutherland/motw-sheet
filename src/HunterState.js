@@ -313,13 +313,16 @@ const chosenFor = (playbook, holder, record) => rulesOf(holder)
 // A resolved choice as text
 const labelOf = (entry) => entry.text ?? entry.node?.name ?? entry.node?.description ?? '?';
 
-// What replaces a boon's targets, as text: "The Divine (Thunder hammer)"
+// What replaces a usermod's target, as text: "The Divine (Thunder hammer)"
+const usermodLabels = (mod) => mod.with.map((entry) => {
+    const name = entry.node.name ?? entry.group ?? entry.written;
+    const picks = chosenFor(entry.base, entry.node, entry.record).map(labelOf);
+    return picks.length ? `${name} (${picks.join(', ')})` : name;
+});
+
+// What replaces a boon's targets, as text
 const replacementLabels = (root, boon, taken) => usermodsFor(root, boon, taken)
-    .flatMap((mod) => mod.with.map((entry) => {
-        const name = entry.node.name ?? entry.group ?? entry.written;
-        const picks = chosenFor(entry.base, entry.node, entry.record).map(labelOf);
-        return picks.length ? `${name} (${picks.join(', ')})` : name;
-    }));
+    .flatMap(usermodLabels);
 
 const advancesBasicMoves = (holder) => (holder?.effects ?? [])
     .some((e) => e.advance_basic_move);
@@ -671,7 +674,7 @@ export {
     choiceSet, grantRecord, grantsOf, pickRecord, toggleChoice, toggleReplaced, setReplacement,
     addTextChoice, removeChoice,
     boonOf, takenBoons, kindOf, candidatesOf, makeReplacementRecord, makeUsermodRecords,
-    usermodsFor, replacementsOf, replacementLabels, labelOf,
+    usermodsFor, usermodLabels, replacementsOf, replacementLabels, labelOf,
     gettingStartedRules, chosenFor, chosenForRule,
     advancesBasicMoves,
     hunterState, picksUnder, crossedUnder, attachedTo, basicMovesByRating,

@@ -11,14 +11,25 @@
                 <MarkdownText :text="boon.description" inline />
                 <button class="small" title="Remove" @click="remove(index, boon)">✕</button>
             </p>
-            <ChooseRule
-                v-for="(rule, i) in rulesOf(boon)"
-                :key="i"
-                :rule="rule"
-                :self="boon"
-                :set="choiceSet(taken, boon, i)"
-            />
-            <UsermodChoices :boon="boon" :taken="taken" />
+            <div class="choices">
+                <ChoicePill
+                    v-for="(rule, i) in rulesOf(boon)"
+                    :key="i"
+                    :holder="boon"
+                    :record="taken"
+                    :index="i"
+                    :heading="boon.name"
+                />
+                <PillPopup
+                    v-for="mod in usermodsFor(hunter.playbook, boon, taken)"
+                    :key="`usermod${mod.index}`"
+                    :labels="usermodLabels(mod)"
+                    :unmet="!mod.with.length"
+                    :heading="boon.name"
+                >
+                    <UsermodChoices :boon="boon" :taken="taken" :only="mod.index" />
+                </PillPopup>
+            </div>
         </div>
         <button class="small" @click="picking = true">Add a boon</button>
     </fieldset>
@@ -27,14 +38,15 @@
 </template>
 
 <script setup>
-// Boons taken, with their choices; "Add a boon" takes new ones
+// Boons taken, each choice a pill that opens it in a popup; "Add a boon" takes new ones
 import { computed, ref } from 'vue';
 import { rulesOf } from '@/Hunter';
 import { useHunter } from '@/HunterContext';
-import { boonOf, choiceSet } from '@/HunterState';
+import { boonOf, usermodLabels, usermodsFor } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 import BoonPicker from './BoonPicker.vue';
-import ChooseRule from './ChooseRule.vue';
+import ChoicePill from './ChoicePill.vue';
+import PillPopup from './PillPopup.vue';
 import UsermodChoices from './UsermodChoices.vue';
 
 const hunter = useHunter();
@@ -61,6 +73,13 @@ const remove = (index, boon) => {
 <style scoped>
 .boon {
     margin-bottom: 1em;
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 0.5em;
+    margin: -0.5em 0 0.5em 1em;
 }
 
 .note {

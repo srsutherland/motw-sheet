@@ -59,12 +59,14 @@ import GrantedItems from './GrantedItems.vue';
 const props = defineProps({
     boon: { type: Object, required: true }, // its definition
     taken: { type: [Object, String], required: true }, // the hunter's record of it
+    only: Number, // one usermod only: its index (default: all)
 });
 
 const hunter = useHunter();
 const uid = useId(); // radio group names
 
-const mods = computed(() => usermodsFor(hunter.value.playbook, props.boon, props.taken));
+const mods = computed(() => usermodsFor(hunter.value.playbook, props.boon, props.taken)
+    .filter((mod) => props.only === undefined || mod.index === props.only));
 
 // A `with` rule, or null for a `with` reference
 const rule = (mod) => (typeof mod.usermod.with === 'string' ? null : mod.usermod.with);
