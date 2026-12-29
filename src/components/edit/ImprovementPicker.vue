@@ -61,7 +61,7 @@
 // Advancement: spend an unspent improvement (each level up earns one).
 // The improvement being picked is added to the hunter right away (marked pending),
 // so its choices are stored like any other and previewed live on the sheet.
-import { computed, onMounted, ref } from 'vue';
+import { computed, inject, onMounted, ref } from 'vue';
 import { makeChoices, rulesOf } from '@/Hunter';
 import { providePage, useHunter, useHunterState } from '@/HunterContext';
 import {
@@ -77,6 +77,7 @@ const emit = defineEmits(['done']);
 const hunter = useHunter();
 const state = useHunterState();
 providePage('edit');
+const bendRules = inject('bendRules', ref(false));
 const dialog = ref(null);
 
 onMounted(() => dialog.value.showModal());
@@ -88,8 +89,9 @@ const levelsBefore = computed(() => {
     return h.level - unspentImprovements(h);
 });
 
-// mythic improvements stay hidden until they unlock
+// mythic improvements stay hidden until they unlock; bending the rules unlocks them all
 const lists = computed(() => improvementLists(hunter.value, levelsBefore.value)
+    .map((list) => ({ ...list, unlocked: list.unlocked || bendRules.value }))
     .filter(({ key, unlocked }) => unlocked || key !== 'mythic'));
 // Improvements available to spend
 const points = computed(() => unspentImprovements(hunter.value));

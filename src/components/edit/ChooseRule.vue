@@ -277,13 +277,17 @@ const atMax = (entry) => !isChosen(entry)
     && (entry.node?.effects ?? []).some((effect) => overMax(effect, state.value));
 
 const isDisabled = (entry) => {
-    if (isChosen(entry) || bendRules.value) {
+    if (isChosen(entry)) {
         return false;
     }
-    if (!props.set) {
+    // had already: bending the rules doesn't make it yours twice
+    if (!props.set || takenElsewhere(entry)) {
         return true;
     }
-    if (takenElsewhere(entry) || atMax(entry) || chosen.value.length >= count.value) {
+    if (bendRules.value) {
+        return false;
+    }
+    if (atMax(entry) || chosen.value.length >= count.value) {
         return true;
     }
     const groupPath = entry.group ? pathOf(entry.group, base.value) : null;

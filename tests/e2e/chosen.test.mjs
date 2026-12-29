@@ -82,6 +82,19 @@ await page.getByTitle('Edit').click();
 await page.locator('#improvements').getByRole('button', { name: 'Set level' }).click();
 await page.locator('#improvements input[type=number]').fill('7');
 await page.locator('#improvements').getByRole('button', { name: 'Set', exact: true }).click();
+const changeFate = dialog.getByRole('button', { name: /^Delete one of your Doom tags/ });
+await page.locator('#improvements').getByRole('button', { name: /^Advancement/ }).click();
+check('advanced: locked', await changeFate.count(), 0);
+await dialog.getByRole('button', { name: 'Cancel' }).click();
+// bending the rules: every list unlocked; moves you have still can't be picked again
+await page.getByLabel('Bend the rules').check();
+await page.locator('#improvements').getByRole('button', { name: /^Advancement/ }).click();
+check('advanced: unlocked by bending the rules', await changeFate.isDisabled(), false);
+await dialog.getByRole('button', { name: 'Take another Chosen move' }).first().click();
+check('bending the rules: moves you have', [await box(dialog, 'Resilience').isChecked(), await box(dialog, 'Resilience').isDisabled()], [true, true]);
+await dialog.getByRole('button', { name: 'Back' }).click();
+await dialog.getByRole('button', { name: 'Cancel' }).click();
+await page.getByLabel('Bend the rules').uncheck();
 // advanced improvements: after five level ups (six basic ones taken, one to spend)
 for (let i = 0; i < 6; i++) {
     await page.locator('#improvements').getByRole('button', { name: /^Advancement/ }).click();
