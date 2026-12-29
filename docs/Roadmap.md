@@ -66,13 +66,14 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - History: the other hunter picks from *their* playbook how they know you (DESIGN.md); needs their playbook's history list
 - `computed.moves`: a `source` on each move (which level / improvement it came from); `h.moves` is display-only for now
 - "Bend the rules": temporary/debug for now; decide what it becomes
+   - Now: lifts counts, limits, rating maxes and improvement list requirements; something you already have still can't be picked again
 - Better view and filter for "take a move from another playbook" choice picker
 - Need some way to add options to existing lists (for homebrew and bending the rules)
 - One component for an option's text ("**Name**: description (tags)"), now rendered separately in `ChooseRule`, `ViewFeature`, `Move` and `EditFeature`
 - Save/export options (`toSaved` has them; nothing sets them yet): the playbook as a reference (default) or a full copy; omit `computed` (the app recomputes it by replaying the sheet) for a smaller file
 - `ViewMoves`: the moves section is still inline in `ViewHunter`; match `EditMoves` and the other `View*` sections
 - Notes: a notes section (shared with the sheet) and a private notes section (not shared)
-- Choices as pills (as improvements have them) on the rest of the edit page: boons, getting started, features; a move's own choices in the moves list (the Professional's Mobility)
+- Choices as pills (as improvements and boons have them) on the rest of the edit page: getting started, features; a move's own choices in the moves list (the Professional's Mobility)
 
 # Minor
 
