@@ -48,6 +48,13 @@ check('old import refused', dialogs[0]?.includes('older version'), true);
 await b.evaluate(() => localStorage.setItem('motw-sheet.hunter.old-2', JSON.stringify({ uid: 'old-2', name: 'Ancient', playbook_name: 'The Spell-Slinger' })));
 await b.reload();
 check('old save listed', (await b.locator('#hunters li').allInnerTexts()).some((t) => t.includes('Ancient the Spell-Slinger (old format)')), true);
+// A save that can't be loaded is listed with why; the rest still are
+await b.evaluate((version) => localStorage.setItem('motw-sheet.hunter.bad-1', JSON.stringify({ schema_version: version, uid: 'bad-1', name: 'Broken', playbook_name: 'The Unknown', playbook: '@the_unknown' })), data.schema_version);
+await b.reload();
+const rows = await b.locator('#hunters li').allInnerTexts();
+check('broken save listed', [rows.some((t) => t.includes('Broken the Unknown (can\'t load: Unknown playbook @the_unknown)')), rows.some((t) => t.includes('Exported'))], [true, true]);
+await b.goto(`${BASE}?view=bad-1`);
+check('broken save not opened', [new URL(b.url()).search, await b.locator('#hunters').isVisible()], ['', true]);
 
 // Downloads from the home list are the saved text, as is, old formats too
 const downloadFrom = async (text, uid) => {
@@ -61,7 +68,7 @@ check('download: old format', await downloadFrom('Ancient', 'old-2'), ['Ancient 
 await b.goto(`${BASE}?view=old-2`);
 check('old save not opened', new URL(b.url()).search, '');
 
-// (opening the old save by URL logs "No saved hunter" on purpose)
-check('page errors', errors.filter((e) => !e.startsWith('No saved hunter')), []);
+// (opening the old save by URL logs "No saved hunter", and the broken one its error, on purpose)
+check('page errors', errors.filter((e) => !e.startsWith('No saved hunter') && !e.includes('Unknown playbook')), []);
 await browser.close();
 finish();

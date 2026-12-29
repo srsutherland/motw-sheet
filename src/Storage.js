@@ -73,8 +73,22 @@ const loadHunter = (uid) => {
     return json ? Hunter.fromJSON(JSON.parse(json)) : null;
 };
 
-// Every saved hunter: { uid, hunter }, or { uid, outdated: true, label } for an older format.
-// Migrating old saves isn't MVP (docs/Roadmap.md); they can only be deleted.
+/**
+ * A saved hunter's data as stored, or null if it isn't JSON.
+ * @param {string} key - its localStorage key
+ * @returns {object | null}
+ */
+const readSaved = (key) => {
+    try {
+        return JSON.parse(localStorage.getItem(key));
+    } catch {
+        return null;
+    }
+};
+
+// Every saved hunter: { uid, hunter }, or { uid, label, problem } for one that can't be loaded:
+// an older format, or anything wrong with it (an unknown playbook...). Migrating old saves isn't
+// MVP (docs/Roadmap.md); they can only be deleted.
 const listHunters = () => {
     const entries = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -83,13 +97,14 @@ const listHunters = () => {
             continue;
         }
         const uid = key.slice(PREFIX.length);
-        const hunter = loadHunter(uid);
-        if (hunter) {
-            entries.push({ uid, hunter });
-        } else {
-            const data = JSON.parse(localStorage.getItem(key));
-            const label = hunterTitle(data?.name, data?.playbook_name);
-            entries.push({ uid, outdated: true, label });
+        const data = readSaved(key);
+        const label = hunterTitle(data?.name, data?.playbook_name);
+        try {
+            const hunter = loadHunter(uid);
+            entries.push(hunter ? { uid, hunter } : { uid, label, problem: 'old format' });
+        } catch (error) {
+            console.error(error);
+            entries.push({ uid, label, problem: `can't load: ${error.message}` });
         }
     }
     return entries;
@@ -104,7 +119,7 @@ const savedTitles = () => {
     for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (key.startsWith(PREFIX)) {
-            const data = JSON.parse(localStorage.getItem(key));
+            const data = readSaved(key);
             const uid = key.slice(PREFIX.length);
             titles.push({ uid, name: data?.name, playbook_name: data?.playbook_name });
         }

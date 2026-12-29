@@ -14,8 +14,11 @@
     </p>
     <ul>
         <li v-for="entry in shown" :key="entry.uid">
-            <span v-if="entry.outdated" title="Saved by an older version of the app">
-                {{ entry.label }} (old format)
+            <span
+                v-if="entry.problem"
+                :title="entry.problem === 'old format' ? OLD_FORMAT : ''"
+            >
+                {{ entry.label || entry.uid }} ({{ entry.problem }})
             </span>
             <a
                 v-else
@@ -40,6 +43,8 @@ const props = defineProps({
     filter: Object, // { query, uids }: only the hunters a URL matched
 });
 const emit = defineEmits(['change-view']);
+
+const OLD_FORMAT = 'Saved by an older version of the app';
 
 const hunters = ref(listHunters());
 const keys = ref(routeKeys(savedTitles())); // uid -> the key in its URL

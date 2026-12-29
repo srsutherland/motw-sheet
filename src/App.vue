@@ -91,7 +91,12 @@ const loadRoute = () => {
             currentView.value = 'action';
             return;
         }
-        hunter.value = uids.length ? loadHunter(uids[0]) : null;
+        try {
+            hunter.value = uids.length ? loadHunter(uids[0]) : null;
+        } catch (error) {
+            console.error(error); // listed with the problem on the home page
+            hunter.value = null;
+        }
         if (hunter.value) {
             currentView.value = params.has('edit') ? 'edit' : 'view';
             replaceUrl(urlFor(currentView.value, keyOf(hunter.value)));

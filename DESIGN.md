@@ -14,6 +14,7 @@ From the main page, the user can create a new character sheet or view an existin
 
 - Import a hunter from a file
 - Download a hunter as saved (old formats too)
+- A save that can't be loaded (an old format, an unknown playbook...) is listed with why, not as a link
 - Delete a hunter (with confirmation)
 
 ## ?new
