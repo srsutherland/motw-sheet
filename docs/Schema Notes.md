@@ -462,10 +462,10 @@ Conventions the code needed that weren't discussed. All used by the app as built
 
 - Background, Heat, Underworld: pre-moves features, in the getting started order (on paper, Heat and Underworld come after the gear)
 - "Pick at least two" (Heat): `count` is the number of options, `"min": 2`; "one or two" (Deal with the Devil): `"count": 2, "min": 1`
-- Underworld's "Pick one: vampire, werewolf..." is a blank: "The target of a job was a dangerous creature: $___."
+- Underworld's "Pick one: vampire, werewolf..." is a blank: "The target of a job was a dangerous creature: $___."; the edit page adds the list (`"on_edit": { "description": ["@...", "Pick one: vampire, werewolf, troll, reptiloid."] }`)
 - Deal with the Devil's skill: an option with its own pick of two ratings, +1 each; no `max` (the playbook gives none)
 - Made: a write-in for the gang's name
-- Artifact: options of the move, with tags (not gear items)
+- Artifact: options of the move, with tags (not gear items); its description lists their names
 
 # Open questions
 

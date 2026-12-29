@@ -36,9 +36,10 @@ check('heat: two picked, more allowed', [await statusOf(heat), await heatItem(1)
 
 // Underworld: a blank filled from a list
 const underworld = section('Underworld');
+check('edit: the options listed before picking', await underworld.locator('.md', { hasText: 'You worked' }).innerText(), 'You worked with someone who was more than they seemed: ___. Pick one: sorcerer, demon, faerie, psychic.');
 await box(underworld, 'You worked with someone').check();
 await box(underworld, 'demon').check();
-check('edit: a blank filled from a list', await underworld.locator('.md', { hasText: 'You worked' }).innerText(), 'You worked with someone who was more than they seemed: demon.');
+check('edit: a blank filled from a list', await underworld.locator('.md', { hasText: 'You worked' }).innerText(), 'You worked with someone who was more than they seemed: demon. Pick one: sorcerer, demon, faerie, psychic.');
 
 // Moves: one or two things from the Devil, "skill" with two ratings
 const moves = section('Moves');

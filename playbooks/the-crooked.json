@@ -99,24 +99,28 @@
         {
           "id": "job_target",
           "description": "The target of a job was a dangerous creature: $___.",
+          "on_edit": { "description": ["@...", "Pick one: vampire, werewolf, troll, reptiloid."] },
           "choose": { "verb": "pick", "count": 1 },
           "options": ["vampire", "werewolf", "troll", "reptiloid"]
         },
         {
           "id": "coworker",
           "description": "You worked with someone who was more than they seemed: $___.",
+          "on_edit": { "description": ["@...", "Pick one: sorcerer, demon, faerie, psychic."] },
           "choose": { "verb": "pick", "count": 1 },
           "options": ["sorcerer", "demon", "faerie", "psychic"]
         },
         {
           "id": "employer",
           "description": "You were hired by something weird: $___.",
+          "on_edit": { "description": ["@...", "Pick one: immortal, god, outsider, witch."] },
           "choose": { "verb": "pick", "count": 1 },
           "options": ["immortal", "god", "outsider", "witch"]
         },
         {
           "id": "went_south",
           "description": "Things went south on a job—including, but not limited to, running into $___.",
+          "on_edit": { "description": ["@...", "Pick one: a horde of goblins, a hunger of ghouls, a dream-eater, a salamander."] },
           "choose": { "verb": "pick", "count": 1 },
           "options": ["a horde of goblins", "a hunger of ghouls", "a dream-eater", "a salamander"]
         }
@@ -130,7 +134,7 @@
       {
         "type": "move",
         "name": "Artifact",
-        "description": "You 'found' a magical artifact with handy powers, and kept it. Pick one:",
+        "description": "You 'found' a magical artifact with handy powers, and kept it. Pick one: Protective amulet, Lucky charm, Grimoire, Skeleton key, Imp stone.",
         "on_view": { "description": "You 'found' a magical artifact with handy powers, and kept it." },
         "choose": { "verb": "pick", "count": 1 },
         "options": [
@@ -149,7 +153,7 @@
       {
         "type": "move",
         "name": "Deal with the Devil",
-        "description": "You sold your soul to the Devil. Pick one or two things you got out of the deal. Payment is due either when you die, in six months (if you picked two things) or otherwise in a year.",
+        "description": "You sold your soul to the Devil. Pick one or two things you got out of the deal: wealth, fame, youth, sensual gratification, skill (add +1 to two ratings). Payment is due either when you die, in six months (if you picked two things) or otherwise in a year.",
         "on_view": { "description": "You sold your soul to the Devil. Payment is due either when you die, in six months (if you picked two things) or otherwise in a year." },
         "choose": { "verb": "pick", "count": 2, "min": 1 },
         "options": [
