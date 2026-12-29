@@ -123,6 +123,12 @@ watch(() => props.text, () => {
     cursor: help;
 }
 
+/* a filled blank */
+.md :deep(.blank) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 /* wikilinks in a popup are only colored */
 .md.in-popup :deep(.term) {
     text-decoration: none;

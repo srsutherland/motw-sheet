@@ -74,6 +74,15 @@ const countBlanks = (text) => (paragraphs(text, ' ') ?? '').match(re_blank)?.len
 const emptyBlanks = (text) => (paragraphs(text, ' ') ?? '').replace(re_blank, EMPTY_BLANK);
 
 /**
+ * A blank as HTML: what fills it, or left empty.
+ * @param {string} [filling] - shown as written (not markdown)
+ * @returns {string} HTML
+ */
+const blankHtml = (filling) => (filling
+    ? `<strong class="blank">${escape(filling)}</strong>`
+    : EMPTY_BLANK);
+
+/**
  * Text as inline HTML (paragraphs joined by spaces).
  * @param {string|string[]} text - paragraphs
  * @param {object} [ratings] - the hunter's ratings, for the values of rated text
@@ -90,7 +99,7 @@ const renderInline = (text, ratings, blanks = []) => {
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.+?)\*/g, '<em>$1</em>')
         // last, so what fills them isn't read as markdown
-        .replace(re_blank, () => escape(blanks[n++] || EMPTY_BLANK));
+        .replace(re_blank, () => blankHtml(blanks[n++]));
 };
 
 /**

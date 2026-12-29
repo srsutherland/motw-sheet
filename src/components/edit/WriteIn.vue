@@ -16,8 +16,7 @@
     :value="shownText"
     :disabled="disabled"
     @focus="onFocus"
-    @input="draft = $event.target.value"
-    @change="onChange"
+    @input="onInput"
     @blur="onBlur"
 />
 </template>
@@ -33,7 +32,8 @@ const drafts = reactive(new WeakMap());
 <script setup>
 // A "write your own" option: a checkbox or radio (or neither) and its text field. Focusing the
 // field checks it; leaving it empty unchecks it; unchecking keeps the text in the field.
-// The parent stores the choice: `check` (with the text, possibly empty), `text`, `uncheck`.
+// The parent stores the choice: `check` (with the text, possibly empty), `text` (as it's typed),
+// `uncheck`. The text is stored trimmed; the field keeps its spaces until it's left.
 import { computed, nextTick, ref, toRaw, watch } from 'vue';
 
 const props = defineProps({
@@ -66,12 +66,12 @@ const draft = computed({
 
 // the stored text, kept as the draft for when it's unchecked (another radio picked)
 watch(() => [props.checked, props.text], ([checked, text]) => {
-    if (checked) {
+    if (checked && draft.value?.trim() !== text) {
         draft.value = text;
     }
 }, { immediate: true });
 
-const shownText = computed(() => (props.checked ? props.text : draft.value ?? props.text));
+const shownText = computed(() => draft.value ?? props.text);
 
 const current = () => field.value.value.trim();
 
@@ -100,13 +100,14 @@ const onFocus = () => {
     }
 };
 
-const onChange = () => {
-    if (props.checked) {
-        emit('text', current());
-    }
+// Unchecked while typing: the text so far is one of the other options ("hard" of "hardened")
+const onInput = () => {
+    draft.value = field.value.value;
+    emit(props.checked ? 'text' : 'check', current());
 };
 
 const onBlur = () => {
+    draft.value = current();
     if (props.checked && !current()) {
         emit('uncheck');
     }

@@ -520,10 +520,11 @@ check('markdown: basic move without a rating', renderInline('[[Big Magic]]', rat
 check('markdown: +Rating, not +1 Rating', renderInline('**roll +Tough**, +1 Weird', ratings), '<strong>roll <span class="rated" data-rating-name="tough" data-rating="0">+Tough&nbsp;(0)</span></strong>, +1 Weird');
 
 // Blanks: the nth $___ shows what was picked for the nth choose rule
-check('markdown: blanks, in order', renderInline('$___ met $___.', ratings, ['Al', 'Bo']), 'Al met Bo.');
-check('markdown: a blank with nothing for it', [renderInline('$___ met $___.', ratings, ['Al']), renderInline('$___ met $___.', ratings, ['', 'Bo']), renderInline('$___')], ['Al met ___.', '___ met Bo.', '___']);
-check('markdown: what fills a blank is shown as typed', renderInline('*$___*', ratings, ['<b>**$& [[Big Magic]]**</b>']), '<em>&lt;b&gt;**$&amp; [[Big Magic]]**&lt;/b&gt;</em>');
-check('markdown: blanks counted across paragraphs', render(['$___', 'and $___'], ratings, ['Al', 'Bo']), '<p>Al</p><p>and Bo</p>');
+const filled = (text) => `<strong class="blank">${text}</strong>`;
+check('markdown: blanks, in order', renderInline('$___ met $___.', ratings, ['Al', 'Bo']), `${filled('Al')} met ${filled('Bo')}.`);
+check('markdown: a blank with nothing for it', [renderInline('$___ met $___.', ratings, ['Al']), renderInline('$___ met $___.', ratings, ['', 'Bo']), renderInline('$___')], [`${filled('Al')} met ___.`, `___ met ${filled('Bo')}.`, '___']);
+check('markdown: what fills a blank is shown as typed', renderInline('*$___*', ratings, ['<b>**$& [[Big Magic]]**</b>']), `<em>${filled('&lt;b&gt;**$&amp; [[Big Magic]]**&lt;/b&gt;')}</em>`);
+check('markdown: blanks counted across paragraphs', render(['$___', 'and $___'], ratings, ['Al', 'Bo']), `<p>${filled('Al')}</p><p>and ${filled('Bo')}</p>`);
 
 // Every blank in the playbooks has a choose rule to fill it
 const blanksLeftOver = [];

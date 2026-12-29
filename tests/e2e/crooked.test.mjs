@@ -24,8 +24,12 @@ const heatItem = (i) => heat.locator('.options').first().locator(':scope > li').
 check('heat: at least two', await statusOf(heat), 'Pick at least 2 (2 left)');
 check('edit: an empty blank', await heatItem(0).locator('.md').first().innerText(), 'A police detective, ___, has made it a personal goal to put you away.');
 await heatItem(0).locator('input[type=checkbox]').check();
-await heatItem(0).locator('input.textbox').fill('Det. *Morales*');
-await heatItem(0).locator('input.textbox').blur();
+const detective = heatItem(0).locator('input.textbox');
+await detective.pressSequentially('Det. ');
+check('edit: the blank follows the typing, the field keeps its spaces', [await heatItem(0).locator('.blank').innerText(), await detective.inputValue()], ['Det.', 'Det. ']);
+await detective.pressSequentially('*Morales* ');
+await detective.blur();
+check('edit: left, the field is trimmed', await detective.inputValue(), 'Det. *Morales*');
 check('edit: the blank filled, as typed', await heatItem(0).locator('.md').first().innerText(), 'A police detective, Det. *Morales*, has made it a personal goal to put you away.');
 await heatItem(4).locator('input[type=checkbox]').check();
 check('heat: two picked, more allowed', [await statusOf(heat), await heatItem(1).locator('input[type=checkbox]').isDisabled()], ['Pick at least 2', false]);
@@ -48,6 +52,12 @@ await box(deal, 'skill').check();
 await box(deal, 'Cool').check();
 await box(deal, 'Tough').check();
 check('skill: two ratings', await box(deal, 'Weird').isDisabled(), true);
+
+// A look written in that starts with one of the options ("hard")
+const eyes = section('Look').locator('.look-list').first();
+await eyes.locator('input.textbox').pressSequentially('hardened');
+await eyes.locator('input.textbox').blur();
+check('look: typing past an option', [await eyes.locator('input.textbox').inputValue(), await eyes.getByRole('radio').last().isChecked()], ['hardened', true]);
 
 const gear = section('Starting Gear');
 for (const name of ['9mm', 'Big knife', 'Shotgun']) {
