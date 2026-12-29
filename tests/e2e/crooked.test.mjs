@@ -34,12 +34,11 @@ check('edit: the blank filled, as typed', await heatItem(0).locator('.md').first
 await heatItem(4).locator('input[type=checkbox]').check();
 check('heat: two picked, more allowed', [await statusOf(heat), await heatItem(1).locator('input[type=checkbox]').isDisabled()], ['Pick at least 2', false]);
 
-// Underworld: a blank filled from a list
+// Underworld: an option with its own list
 const underworld = section('Underworld');
-check('edit: the options listed before picking', await underworld.locator('.md', { hasText: 'You worked' }).innerText(), 'You worked with someone who was more than they seemed: ___. Pick one: sorcerer, demon, faerie, psychic.');
+check('edit: the options listed before picking', await underworld.locator('.md', { hasText: 'You worked' }).innerText(), 'You worked with someone who was more than they seemed. Pick one: sorcerer, demon, faerie, psychic.');
 await box(underworld, 'You worked with someone').check();
 await box(underworld, 'demon').check();
-check('edit: a blank filled from a list', await underworld.locator('.md', { hasText: 'You worked' }).innerText(), 'You worked with someone who was more than they seemed: demon. Pick one: sorcerer, demon, faerie, psychic.');
 
 // Moves: one or two things from the Devil, "skill" with two ratings
 const moves = section('Moves');
@@ -73,7 +72,7 @@ await page.waitForURL(/\?view=/);
 const feature = (name) => page.locator('.view-feature', { has: page.locator(`h2:text-is("${name}")`) });
 const texts = async (scope) => (await scope.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
 check('view: heat, its blanks', await texts(feature('Heat').locator('li')), ['A police detective, Det. *Morales*, has made it a personal goal to put you away.', '___ is an old partner you betrayed in the middle of a job.']);
-check('view: underworld', await texts(feature('Underworld').locator('li')), ['You worked with someone who was more than they seemed: demon.']);
+check('view: underworld', await texts(feature('Underworld').locator('li')), ['You worked with someone who was more than they seemed. (demon)']);
 const move = (name) => page.locator('.view-move', { has: page.locator('.move-name', { hasText: name }) });
 check('view: artifact, its tags', await texts(move('Artifact').locator('.choices li')), ['Protective amulet (1-armour magic recharge)']);
 check('view: deal, the skill\'s ratings with it', await texts(move('Deal with the Devil').locator('.choices li')), ['wealth', 'skill: add +1 to two ratings (Cool, Tough)']);
