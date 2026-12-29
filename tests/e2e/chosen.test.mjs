@@ -27,7 +27,8 @@ await box(fate, 'No normal life').check();
 
 // Moves: two granted, one picked
 const moves = section('Moves');
-check('granted moves', (await moves.locator('.granted').allInnerTexts()).map((t) => t.split(':')[0]), ['Destiny\'s Plaything', 'I\'m Here For A Reason']);
+check('granted moves', [await moves.locator('.granted .status').innerText(), (await moves.locator('.granted li').allInnerTexts()).map((t) => t.split(':')[0])], ['You get these:', ['Destiny\'s Plaything', 'I\'m Here For A Reason']]);
+check('granted: checked, not in the pick list', [await box(moves, 'Destiny').count(), await box(moves, 'Destiny').isChecked(), await box(moves, 'Destiny').isDisabled()], [1, true, true]);
 await box(moves, 'Resilience').check();
 check('moves: one to pick', await box(moves, 'Devastating').isDisabled(), true);
 

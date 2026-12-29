@@ -24,7 +24,7 @@ await box(section('Moves'), 'Smite').check();
 
 // Gear: the armour is granted; one weapon picked
 const gear = section('Starting Gear');
-check('armour granted', [await box(gear, 'Divine armour').isDisabled(), (await gear.innerText()).includes('(already have)')], [true, true]);
+check('armour granted', [await gear.locator('.granted .status').innerText(), await box(gear, 'Divine armour').count(), await box(gear, 'Divine armour').isChecked(), await box(gear, 'Divine armour').isDisabled()], ['You get this one:', 1, true, true]);
 await box(gear, 'Flaming sword').check();
 check('one weapon', await box(gear, 'Razor whip').isDisabled(), true);
 

@@ -208,6 +208,21 @@ const choiceSet = (record, holder, i) => {
 // The hunter-side record of something granted by `holder` (e.g. Tools and Techniques).
 const grantRecord = (record, ref) => (record?.grant ?? []).find((g) => refOf(g) === ref);
 
+/**
+ * What a holder (a getting_started step) grants that's placed on the sheet, each with the
+ * hunter's record of it (for its own choices).
+ * @param {object} holder
+ * @param {object} record - the hunter's side of the holder
+ * @param {object} root - the playbook its references are relative to
+ * @returns {{ node: object, path: string, record: object }[]}
+ */
+const grantsOf = (holder, record, root) => asList(holder.grant)
+    .map((ref) => {
+        const node = resolve(ref, root, holder);
+        return { node, path: pathOf(node, root), record: grantRecord(record, ref) };
+    })
+    .filter(({ node }) => PLACEABLE.has(node?.type));
+
 // The record a picked option is stored as, inside a choice set (for its own choices).
 const pickRecord = (set, written) => set?.chosen.find((c) => typeof c === 'object'
     && c.ref === written) ?? null;
@@ -647,7 +662,8 @@ const basicMovesByRating = (rating) => basicMoves.options.filter((move) => move.
 export {
     RATINGS, improvementListsOf,
     verbOf, countOf, findImprovement, improvementOf, improvementRef, refOf, isText,
-    choiceSet, grantRecord, pickRecord, toggleChoice, toggleReplaced, setReplacement, setTextChoice,
+    choiceSet, grantRecord, grantsOf, pickRecord, toggleChoice, toggleReplaced, setReplacement,
+    setTextChoice,
     boonOf, takenBoons, kindOf, candidatesOf, makeReplacementRecord, makeUsermodRecords,
     usermodsFor, replacementsOf, replacementLabels, labelOf,
     gettingStartedRules, chosenFor, chosenForRule,

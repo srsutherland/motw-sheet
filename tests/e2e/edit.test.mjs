@@ -36,10 +36,10 @@ check('warning cleared', await cm.locator('.status').innerText(), 'Pick 3');
 // Tools and Techniques: granted, cross off 1
 const moves = section('Moves');
 const tt = moves.locator('.granted');
-check('T&T granted', (await tt.locator('p').first().innerText()).startsWith('Tools and Techniques'), true);
+check('T&T granted', (await tt.locator('li').first().innerText()).startsWith('Tools and Techniques'), true);
 await box(tt, 'Gestures').check();
 check('cross limit', await box(tt, 'Foci').isDisabled(), true);
-check('T&T offered as "already have"', await box(moves, 'Tools and Techniques').isDisabled(), true);
+check('T&T not offered again', await box(moves, 'Tools and Techniques').count(), 1);
 
 // Moves: pick 3, with nested choices
 await box(moves, 'Practitioner').check();

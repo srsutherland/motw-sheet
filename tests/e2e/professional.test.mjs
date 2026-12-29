@@ -29,7 +29,7 @@ await box(agency, 'Budget cuts').check();
 
 // Moves: Deal with the Agency is granted; Mobility picks from two sub-lists
 const moves = section('Moves');
-check('granted move shown', (await moves.locator('.granted').innerText()).startsWith('Deal with the Agency:'), true);
+check('granted move shown', [await moves.locator('.granted .status').innerText(), (await moves.locator('.granted li').innerText()).startsWith('Deal with the Agency:')], ['You get this one:', true]);
 await box(moves, 'Mobility').check();
 const mobility = moves.locator('li', { has: box(page, 'Mobility') }).locator('.nested');
 check('mobility: sub-list names', await mobility.locator('.group-name').allInnerTexts(), ['Good things:', 'Bad things:']);

@@ -90,7 +90,7 @@ await section('Boons').getByRole('button', { name: 'Add a boon' }).click();
 await dialog.getByRole('button', { name: /^Another playbook's starting gear/ }).click();
 check('usermod: what it replaces', (await dialog.locator('.usermod .status').innerText()).startsWith('Replace getting started: gear with one of these'), true);
 await dialog.getByRole('radio', { name: 'The Divine' }).check();
-check('usermod: the Divine\'s armour, already had', (await dialog.locator('li', { has: page.getByRole('checkbox', { name: /^Divine armour/ }) }).innerText()).includes('already have'), true);
+check('usermod: the Divine\'s armour, granted', [await dialog.locator('.granted .status').innerText(), await box(dialog, 'Divine armour').count(), await box(dialog, 'Divine armour').isChecked()], ['You get this one:', 1, true]);
 await box(dialog, 'Thunder hammer').check();
 await dialog.getByRole('button', { name: 'Take it' }).click();
 check('usermod: your gear step, replaced', await section('Starting Gear').locator('.note').innerText(), 'Replaced by a boon: Another playbook\'s starting gear');

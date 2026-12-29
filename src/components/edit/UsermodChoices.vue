@@ -23,9 +23,14 @@
             </label>
         </li>
     </ul>
-    <!-- what replaces it: its own choices, by its own playbook's rules -->
+    <!-- what replaces it: what it grants and its own choices, by its own playbook's rules -->
     <div v-for="replacement in withChoices(mod)" :key="replacement.key" class="nested">
         <p v-if="mod.with.length > 1" class="group-name">{{ nameOf(replacement) }}:</p>
+        <GrantedItems
+            v-if="grantsIn(replacement).length"
+            :items="grantsIn(replacement)"
+            :root="replacement.base"
+        />
         <ChooseRule
             v-for="(nested, i) in rulesOf(replacement.node)"
             :key="i"
@@ -45,10 +50,11 @@ import { computed, useId } from 'vue';
 import { rulesOf } from '@/Hunter';
 import { useHunter } from '@/HunterContext';
 import {
-    candidatesOf, choiceSet, makeReplacementRecord, refOf, usermodsFor,
+    candidatesOf, choiceSet, grantsOf, makeReplacementRecord, refOf, usermodsFor,
 } from '@/HunterState';
 import { resolve } from '@/PlaybookData';
 import ChooseRule from './ChooseRule.vue';
+import GrantedItems from './GrantedItems.vue';
 
 const props = defineProps({
     boon: { type: Object, required: true }, // its definition
@@ -77,9 +83,12 @@ const remaining = (mod) => (rule(mod) ? Math.max(0, rule(mod).count - mod.with.l
 
 const isChosen = (mod, entry) => mod.with.some((chosen) => chosen.written === entry.written);
 
-// Replacements with choices of their own
-const withChoices = (mod) => mod.with.filter((replacement) => rulesOf(replacement.node).length
-    && typeof replacement.record === 'object');
+const grantsIn = (replacement) => grantsOf(replacement.node, replacement.record,
+                                           replacement.base);
+
+// Replacements with grants or choices of their own
+const withChoices = (mod) => mod.with.filter((replacement) => grantsIn(replacement).length
+    || (rulesOf(replacement.node).length && typeof replacement.record === 'object'));
 
 /**
  * Choose or unchoose what replaces a usermod's target (one only, for a count of 1).

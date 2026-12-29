@@ -1,30 +1,35 @@
 <template>
-<div v-for="{ rule, step, set, container, key, replacedBy } in rules" :key="key">
-    <p v-if="replacedBy" class="note">Replaced by a boon: {{ replacedBy.name }}</p>
-    <template v-else>
-        <!-- a rule picking from one of the container's sub-lists (Monster Breed's Origin) -->
-        <template v-if="container !== from">
-            <p class="sub-list-name">{{ nameOf(container) }}:</p>
-            <MarkdownText :text="shown(lookup(container, hunter.playbook), 'description')" />
+<div v-for="section in sections" :key="section.step.id">
+    <GrantedItems v-if="section.granted.length" :items="section.granted" />
+    <div v-for="{ rule, step, set, container, key, replacedBy } in section.rules" :key="key">
+        <p v-if="replacedBy" class="note">Replaced by a boon: {{ replacedBy.name }}</p>
+        <template v-else>
+            <!-- a rule picking from one of the container's sub-lists (Monster Breed's Origin) -->
+            <template v-if="container !== from">
+                <p class="sub-list-name">{{ nameOf(container) }}:</p>
+                <MarkdownText :text="shown(lookup(container, hunter.playbook), 'description')" />
+            </template>
+            <ChooseRule
+                :rule="rule"
+                :self="step"
+                :set="set"
+            />
         </template>
-        <ChooseRule
-            :rule="rule"
-            :self="step"
-            :set="set"
-        />
-    </template>
+    </div>
 </div>
 </template>
 
 <script setup>
-// The getting_started choices that pick from one container (a feature, the moves list,
-// the starting gear) or its sub-lists, so each can be shown in its own section of the
-// edit page.
+// The getting_started grants and choices in one container (a feature, the moves list, the
+// starting gear) or its sub-lists, so each can be shown in its own section of the edit page:
+// step by step, what the step grants, then what it picks.
 import { computed } from 'vue';
+import { stepsOf } from '@/Hunter';
 import { useHunter, usePageText } from '@/HunterContext';
-import { gettingStartedRules } from '@/HunterState';
-import { lookup } from '@/PlaybookData';
+import { gettingStartedRules, grantsOf, replacementsOf } from '@/HunterState';
+import { lookup, pathOf } from '@/PlaybookData';
 import ChooseRule from './ChooseRule.vue';
+import GrantedItems from './GrantedItems.vue';
 import MarkdownText from '../shared/MarkdownText.vue';
 
 const props = defineProps({
@@ -34,9 +39,22 @@ const props = defineProps({
 const hunter = useHunter();
 const shown = usePageText();
 
-const rules = computed(() => gettingStartedRules(hunter.value)
-    .filter(({ container }) => container === props.from
-        || container.startsWith(`${props.from}.`)));
+const inside = (path) => path === props.from || !!path?.startsWith(`${props.from}.`);
+
+const sections = computed(() => {
+    const h = hunter.value;
+    const replaced = replacementsOf(h);
+    const rules = gettingStartedRules(h).filter(({ container }) => inside(container));
+    return stepsOf(h.playbook).map((step) => {
+        // a step a boon replaces shows that instead (its first rule)
+        const granted = replaced.has(pathOf(step, h.playbook))
+            ? []
+            : grantsOf(step, h.getting_started?.[step.id], h.playbook)
+                .filter(({ path }) => inside(path))
+                .map((item) => ({ ...item, replacedBy: replaced.get(item.path)?.boon }));
+        return { step, granted, rules: rules.filter((r) => r.step === step) };
+    }).filter((section) => section.granted.length || section.rules.length);
+});
 
 const nameOf = (path) => lookup(path, hunter.value.playbook)?.name ?? path;
 </script>
@@ -50,4 +68,5 @@ const nameOf = (path) => lookup(path, hunter.value.playbook)?.name ?? path;
 .note {
     font-style: italic;
 }
+
 </style>

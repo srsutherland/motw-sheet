@@ -20,7 +20,7 @@
                     <input
                         v-if="!entry.textbox || !onlyTextboxes"
                         type="checkbox"
-                        :checked="isChosen(entry)"
+                        :checked="isChosen(entry) || takenElsewhere(entry)"
                         :disabled="isDisabled(entry)"
                         @change="entry.textbox ? toggleText(entry, $event) : toggle(entry)"
                     />
@@ -105,9 +105,9 @@
 // choices for it, and its limits. Fewer than the full count is always allowed;
 // going over a limit needs "bend the rules" (provided by the edit page).
 import { computed, inject, ref, toRaw, useId } from 'vue';
-import { makeRecord, rulesOf } from '@/Hunter';
+import { asList, makeRecord, rulesOf } from '@/Hunter';
 import { useHunter, useHunterState, usePageText } from '@/HunterContext';
-import { TEXTBOX, lookup, optionsOf, pathOf, refPath } from '@/PlaybookData';
+import { TEXTBOX, lookup, optionsOf, pathOf, refPath, resolve } from '@/PlaybookData';
 import {
     advancesBasicMoves, choiceSet, countOf, isText, overMax, pickRecord, refOf, setReplacement,
     setTextChoice, toggleChoice, toggleReplaced, verbOf,
@@ -153,6 +153,10 @@ const uid = useId(); // radio group names
 
 const options = computed(() => optionsOf(props.rule.from, base.value, props.self));
 
+// What the rule's own holder grants: not offered (a step shows its grants above its rules)
+const grantedHere = computed(() => new Set(asList(props.self?.grant)
+    .map((ref) => pathOf(resolve(ref, base.value, props.self), base.value))));
+
 // Picks and options by path, or by text for plain-string options
 const keyOf = (item) => item.path ?? (item.literal ? `text:${item.text}` : null);
 
@@ -179,7 +183,7 @@ const entries = computed(() => {
     if (advancing.value) {
         return options.value.filter((entry) => entry.node?.advanced);
     }
-    return options.value;
+    return options.value.filter((entry) => !grantedHere.value.has(entry.path));
 });
 
 const groups = computed(() => {
