@@ -74,6 +74,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - `ViewMoves`: the moves section is still inline in `ViewHunter`; match `EditMoves` and the other `View*` sections
 - Notes: a notes section (shared with the sheet) and a private notes section (not shared)
 - Choices as pills (as improvements and boons have them) on the rest of the edit page: getting started, features; a move's own choices in the moves list (the Professional's Mobility)
+- Edit page: when an option's own options are hidden (it isn't picked), a hint at the end of its description: small grey "Pick 1", dotted underline, with a popup listing them. Only where it makes sense
 
 # Minor
 
