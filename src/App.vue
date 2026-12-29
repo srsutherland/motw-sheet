@@ -4,16 +4,19 @@
 </header>
 
 <main>
-    <ActionList
-        v-if="currentView === 'action'"
-        :filter="filter"
-        @change-view="changeView"
-    />
-    <NewHunter v-if="currentView === 'new'" @change-view="changeView"/>
-    <EditHunter v-if="currentView === 'edit'" @change-view="changeView"/>
-    <ViewHunter v-if="currentView === 'view'" @change-view="changeView"/>
-    <StylesPage v-if="currentView === 'styles'" @change-view="changeView"/>
-    <SourcesPage v-if="currentView === 'sources'" @change-view="changeView"/>
+    <!-- a new one for each page and hunter: another page starts without this one's errors -->
+    <ErrorBoundary :key="`${currentView} ${hunter?.uid}`">
+        <ActionList
+            v-if="currentView === 'action'"
+            :filter="filter"
+            @change-view="changeView"
+        />
+        <NewHunter v-if="currentView === 'new'" @change-view="changeView"/>
+        <EditHunter v-if="currentView === 'edit'" @change-view="changeView"/>
+        <ViewHunter v-if="currentView === 'view'" @change-view="changeView"/>
+        <StylesPage v-if="currentView === 'styles'" @change-view="changeView"/>
+        <SourcesPage v-if="currentView === 'sources'" @change-view="changeView"/>
+    </ErrorBoundary>
 </main>
 </template>
 
@@ -25,6 +28,7 @@ import EditHunter from './components/EditHunter.vue';
 import ViewHunter from './components/ViewHunter.vue';
 import StylesPage from './components/debug/StylesPage.vue';
 import SourcesPage from './components/debug/SourcesPage.vue';
+import ErrorBoundary from './components/shared/ErrorBoundary.vue';
 import { loadHunter, saveHunter, savedTitles } from './Storage';
 import { matchRoute, routeKeys } from './Routes';
 import { provideHunter } from './HunterContext';
@@ -112,8 +116,8 @@ const loadRoute = () => {
 
 const changeView = (view, hunter_arg) => {
     if (hunter_arg) {
+        saveHunter(hunter_arg); // first: if it fails, the page stays, with the error
         hunter.value = hunter_arg;
-        saveHunter(hunter_arg);
     }
     filter.value = null;
     currentView.value = view;
