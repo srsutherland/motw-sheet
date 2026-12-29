@@ -85,6 +85,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - Rating colors: check them in light and dark mode (`?styles`); tune the text's 30% mix
 - Armour isn't computed: Battlefield Awareness's +1 armour (max 2-armour), Invincible's 2-armour are text only
 - The Chosen's special weapon as gear: the form's tags with the business-end options applied (handle + blade + long + artifact: `2-harm hand balanced close magic`)
+   - Also the Crooked's Artifact (Protective amulet: `1-armour magic recharge`)
 - Monstrous: Monster Breed's layout on the view page needs a design
 - "Record" in the code and docs (`makeRecord`, Schema Notes) is what the schema calls `refWithChoices`; align them
 

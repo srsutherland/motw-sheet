@@ -458,6 +458,15 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - Something had from elsewhere shows checked (and disabled) in a pick list: "(already have)"
 - A write-in is chosen from when it's checked (or its field focused), and counts toward the rule while empty; an empty one is not saved
 
+## From implementation (2026-12-29, `crooked`)
+
+- Background, Heat, Underworld: pre-moves features, in the getting started order (on paper, Heat and Underworld come after the gear)
+- "Pick at least two" (Heat): `count` is the number of options, `"min": 2`; "one or two" (Deal with the Devil): `"count": 2, "min": 1`
+- Underworld's "Pick one: vampire, werewolf..." is a blank: "The target of a job was a dangerous creature: $___."
+- Deal with the Devil's skill: an option with its own pick of two ratings, +1 each; no `max` (the playbook gives none)
+- Made: a write-in for the gang's name
+- Artifact: options of the move, with tags (not gear items)
+
 # Open questions
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?
