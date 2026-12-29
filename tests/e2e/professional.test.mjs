@@ -39,6 +39,9 @@ await box(good, 'fast').check();
 await box(good, 'roomy').check();
 check('mobility: two good things', await box(good, 'tough').isDisabled(), true);
 await box(bad, 'loud').check();
+await box(moves, 'Mobility').uncheck();
+await box(moves, 'Mobility').check();
+check('mobility: picked again, its choices kept', [await box(good, 'fast').isChecked(), await box(good, 'roomy').isChecked(), await box(bad, 'loud').isChecked()], [true, true, true]);
 await box(moves, 'Unfazeable').check();
 await box(moves, 'Medic').check();
 

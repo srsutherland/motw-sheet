@@ -101,6 +101,11 @@
 </div>
 </template>
 
+<script>
+// Options unpicked, by choice set: for as long as the page is open (a popup closing included)
+const unpicked = new WeakMap(); // set -> Map(written -> record)
+</script>
+
 <script setup>
 // One `choose` rule (docs/Schema Notes.md: "Choosing"): its options, the hunter's
 // choices for it, and its limits. Fewer than the full count is always allowed;
@@ -295,9 +300,24 @@ const isDisabled = (entry) => {
         && limit.inGroup >= limit.max);
 };
 
-const toggle = (entry) => (verb.value === 'replace'
-    ? toggleReplaced(props.set, entry.written)
-    : toggleChoice(props.set, entry));
+// An option unpicked keeps its own choices (Mobility's good and bad things), to pick again
+const toggle = (entry) => {
+    if (verb.value === 'replace') {
+        toggleReplaced(props.set, entry.written);
+        return;
+    }
+    const set = toRaw(props.set);
+    if (!unpicked.has(set)) {
+        unpicked.set(set, new Map());
+    }
+    const kept = unpicked.get(set);
+    const removed = toggleChoice(props.set, entry, kept.get(entry.written));
+    if (removed) {
+        kept.set(entry.written, toRaw(removed));
+    } else {
+        kept.delete(entry.written);
+    }
+};
 
 // What can replace a pick: the container's options you don't have (written in, if `custom`)
 const replacementsFor = (entry) => options.value.filter((option) => !option.textbox

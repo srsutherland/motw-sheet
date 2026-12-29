@@ -227,15 +227,15 @@ const grantsOf = (holder, record, root) => asList(holder.grant)
 const pickRecord = (set, written) => set?.chosen.find((c) => typeof c === 'object'
     && c.ref === written) ?? null;
 
-// Pick or unpick an option (an entry from optionsOf). Options with their own choices are
-// stored as { ref, chosen }.
-const toggleChoice = (set, entry) => {
+// Pick or unpick an option (an entry from optionsOf), returning the record unpicked (if it was).
+// Options with their own choices are stored as { ref, chosen }; `record`: one to pick again.
+const toggleChoice = (set, entry, record) => {
     const at = set.chosen.findIndex((choice) => refOf(choice) === entry.written);
     if (at >= 0) {
-        set.chosen.splice(at, 1);
-    } else {
-        set.chosen.push(makeRecord(entry.written, entry.node));
+        return set.chosen.splice(at, 1)[0];
     }
+    set.chosen.push(record ?? makeRecord(entry.written, entry.node));
+    return null;
 };
 
 // `replace`: choose (or unchoose) a pick to replace; stored as written until its replacement is
