@@ -1,4 +1,5 @@
 import chosen from '@pb/the-chosen.json';
+import crooked from '@pb/the-crooked.json';
 import divine from '@pb/the-divine.json';
 import expert from '@pb/the-expert.json';
 import monstrous from '@pb/the-monstrous.json';
@@ -11,6 +12,7 @@ import homebrew from '@pb/homebrew.json';
 // Alphabetical within a book
 const playbooks = [
     chosen,
+    crooked,
     divine,
     expert,
     monstrous,

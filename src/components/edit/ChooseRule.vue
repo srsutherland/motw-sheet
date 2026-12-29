@@ -3,7 +3,7 @@
     <!-- a rule picking from one of its object's sub-lists (Mobility's good things) -->
     <p v-if="subList" class="group-name">{{ subList.name }}:</p>
     <p class="status" :class="{ unmet: remaining > 0 || unmetLimits.length }">
-        {{ verbLabel }} {{ optional ? 'up to ' : '' }}{{ count }}
+        {{ verbLabel }} {{ countLabel }}
         <span v-if="remaining > 0"> ({{ remaining }} left)</span>
         <span v-for="limit in unmetLimits" :key="limit"> · {{ limit }}</span>
     </p>
@@ -215,8 +215,21 @@ const groups = computed(() => {
 });
 
 const chosen = computed(() => props.set?.chosen ?? []);
-// `"min": 0`: optional ("If you want, you can take one handy weapon")
-const optional = computed(() => props.rule.min === 0);
+// "3", "up to 1" (`"min": 0`, optional), "1 or 2", "at least 2" (as many as there are)
+const countLabel = computed(() => {
+    const max = count.value;
+    const min = props.rule.min ?? max;
+    if (min >= max) {
+        return `${max}`;
+    }
+    if (min === 0) {
+        return `up to ${max}`;
+    }
+    if (max >= entries.value.length) {
+        return `at least ${min}`;
+    }
+    return `${min} ${max - min === 1 ? 'or' : 'to'} ${max}`;
+});
 const remaining = computed(() => Math.max(0,
                                           (props.rule.min ?? count.value) - chosen.value.length));
 

@@ -540,6 +540,28 @@ const findBlanks = (node, path) => {
 playbooks.forEach((playbook) => findBlanks(playbook, playbook.id));
 check('every blank has a rule to fill it', blanksLeftOver, []);
 
+// The Crooked: blanks filled from picks, ratings from a move's option
+const crooked = new Hunter(playbooks.find((p) => p.id === 'the_crooked'), 'Danny');
+const ck = 'the_crooked';
+const nodeAt = (path) => D.lookup(`${ck}.${path}`, crooked.playbook);
+const cgs = crooked.getting_started;
+cgs.heat.chosen.push(
+    { ref: '@police_detective', chosen: [{ ref: '@textbox', text: 'Det. Morales' }] },
+    { ref: '@rival', chosen: [] },
+);
+cgs.underworld.chosen.push({ ref: '@coworker', chosen: ['demon'] });
+cgs.moves.chosen.push({ ref: '@deal_with_the_devil', chosen: ['fame', { ref: '@skill', chosen: ['@cool', '@weird'] }] });
+crooked.ratings_base = crooked.playbook.ratings_base.options[0];
+const cst = S.hunterState(crooked);
+const blankOf = (path) => S.blanksFor(cst, nodeAt(path));
+check('blanks: written in, unfilled, unpicked, picked from a list', [blankOf('heat.police_detective'), blankOf('heat.rival'), blankOf('heat.criminal'), blankOf('underworld.coworker')], [['Det. Morales'], [''], [''], ['demon']]);
+check('blanks: a reactive hunter', S.blanksFor(S.hunterState(reactive(crooked)), reactive(crooked).playbook.pre_moves[1].options[0]), ['Det. Morales']);
+check('blanks: several picks for a rule', blankOf('moves.deal_with_the_devil.skill'), ['Cool, Weird']);
+check('blanks: nothing to fill them from', [S.blanksFor(cst, nodeAt('heat')), S.blanksFor(cst, null)], [[], []]);
+check('blanks: a label without its picks', S.labelOf({ node: nodeAt('heat.old_partner') }), '___ is an old partner you betrayed in the middle of a job.');
+check('crooked: skill, +1 to two ratings', cst.ratings, { charm: 1, cool: 2, sharp: 2, tough: 0, weird: 0 });
+check('crooked: saved hunter fits the schema', validate('hunter.schema.json', toSaved(crooked)), []);
+
 // Ratings line
 const { ratingLineHtml } = await load('/src/Format.js');
 check('ratings line', ratingLineHtml({ charm: -1, cool: 0 }), 'Charm<span class="rated" data-rating-name="charm" data-rating="-1">-1</span>, Cool<span class="rated" data-rating-name="cool" data-rating="0">=0</span>');
