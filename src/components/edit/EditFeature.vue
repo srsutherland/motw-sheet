@@ -2,7 +2,8 @@
 <fieldset class="feature">
     <legend>{{ feature.node.name }}</legend>
     <MarkdownText :text="shown(feature.node, 'description')" />
-    <p v-if="shown(feature.node, 'heading')">
+    <!-- ("Pick three of the options below...": for its own playbook) -->
+    <p v-if="feature.source === 'playbook' && shown(feature.node, 'heading')">
         <MarkdownText :text="shown(feature.node, 'heading')" inline />
     </p>
     <GettingStartedChoices :from="feature.path" />

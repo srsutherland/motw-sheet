@@ -683,7 +683,16 @@ const improvementBlocked = (h, improvement, state, points) => {
     if ((improvement.effects ?? []).some((effect) => overMax(effect, state))) {
         return 'rating already at max';
     }
+    // "Gain another option for your haven": only with a haven (had, or granted along with it)
+    const granted = asList(improvement.grant)
+        .map((ref) => refPath(ref, h.playbook, improvement));
     for (const rule of rulesOf(improvement)) {
+        const from = resolve(rule.from, h.playbook, improvement);
+        const path = pathOf(from, h.playbook);
+        if (from?.type === 'feature' && !granted.includes(path)
+            && !state.features.some((feature) => feature.path === path)) {
+            return `no ${from.name} yet`;
+        }
         const options = optionsOf(rule.from, h.playbook, improvement)
             .filter((entry) => entry.textbox || !(entry.node?.effects ?? [])
                 .some((effect) => overMax(effect, state)));
