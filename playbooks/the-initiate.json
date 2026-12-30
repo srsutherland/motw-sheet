@@ -1,0 +1,391 @@
+{
+  "$schema": "../schema/playbook.schema.json",
+  "schema_version": "0.1.2026.12.11",
+  "updated": "2026-12-30",
+  "id": "the_initiate",
+  "type": "playbook",
+  "name": "The Initiate",
+  "emoji": "🕯️",
+  "quote": "Since the dawn of history, we have been the bulwark against Darkness. We know the Evils of the world, and we stand against them so that the mass of humanity need not fear. We are the Flame that cleanses the Shadows.",
+  "luck": {
+    "max": 7,
+    "special": "**Initiate special**: When you spend a point of Luck, something goes wrong for your Sect: an ill-advised project or a disastrous operation."
+  },
+  "harm": { "max": 7, "unstable": 4 },
+  "pre_moves": [],
+  "moves": {
+    "id": "moves",
+    "description": "You get all of the basic moves, plus four Initiate moves.",
+    "options": [
+      {
+        "type": "move",
+        "name": "Good Standing",
+        "description": "When you **are in good standing with your Sect**, **at the beginning of each mystery**, roll +Charm. On a 10+ they provide some useful info or help in the field. On a 7-9 you get a mission associated with the mystery, and if you do it you'll get some info or help too. On a miss, they ask you to do something bad. If you fail a mission or refuse an order, you'll be in trouble with the Sect until you atone."
+      },
+      {
+        "type": "move",
+        "name": "Ancient Fighting Arts",
+        "description": "When using an old-fashioned hand weapon, you inflict +1 harm and get +1 whenever you roll [[protect someone]]."
+      },
+      {
+        "type": "move",
+        "name": "Mystic",
+        "description": "Every time you successfully [[use magic]], take +1 forward."
+      },
+      {
+        "type": "move",
+        "name": "Fortunes",
+        "description": "The Sect has ancient prophecies or divination techniques to predict the future. Once per mystery, you may use them. If **you look at what the future holds**, roll +Weird. On a 10+ hold 3, and on a 7-9 hold 1. On a miss, you get bad information and the Keeper decides how that affects you. Spend your hold to:",
+        "details": [
+          "have a useful object ready.",
+          "be somewhere you are needed, just in time.",
+          "take +1 forward, or give +1 forward to another hunter.",
+          "retroactively warn someone about an attack, so that it doesn't happen."
+        ]
+      },
+      {
+        "type": "move",
+        "name": "Sacred Oath",
+        "description": "You may bind yourself to a single goal, forsaking something during your quest (e.g. speech, all sustenance but bread and water, alcohol, lying, sex, etc). Get the Keeper's agreement on this—it should match the goal in importance and difficulty. While you keep your oath and work towards your goal, mark experience at the end of every session and get +1 on any rolls that directly help achieve the goal. If you break the oath, take -1 ongoing until you have atoned."
+      },
+      {
+        "type": "move",
+        "name": "Mentor",
+        "description": "You have a mentor in the Sect: name them. When you **contact your mentor for info**, roll +Sharp. On a 10+, you get an answer to your question, no problem. On a 7-9 you choose: they're either busy and can't help, or they answer the question but you owe a favour. On a miss, your question causes trouble.",
+        "choose": { "verb": "pick", "count": 1 },
+        "options": ["@textbox"]
+      },
+      {
+        "type": "move",
+        "name": "Apprentice",
+        "description": "You have an apprentice: name them. Your job is to teach them the Sect's ways. They count as an **ally**: **subordinate** (motivation: to follow your instructions to the letter).",
+        "choose": { "verb": "pick", "count": 1 },
+        "options": ["@textbox"]
+      },
+      {
+        "type": "move",
+        "name": "Helping Hand",
+        "description": "When you successfully [[help out]] another hunter, they get +2 instead of the usual +1."
+      },
+      {
+        "type": "move",
+        "name": "That Old Black Magic",
+        "description": "When you [[use magic]], you can ask a question from the [[investigate a mystery]] move as your effect."
+      }
+    ]
+  },
+  "post_moves": [
+    {
+      "id": "sect",
+      "type": "feature",
+      "name": "Sect",
+      "description": "You are part of an ancient, secret order that slays monsters.",
+      "options": [
+        { "id": "origin", "name": "Origin", "description": "Where are they from?", "options": ["@textbox"] },
+        { "id": "age", "name": "Age", "description": "How old are they?", "options": ["@textbox"] },
+        { "id": "religion", "name": "Religion", "description": "Are they religious?", "options": ["@textbox"] },
+        { "id": "secrecy", "name": "Secrecy", "description": "Why do they stay secret?", "options": ["@textbox"] },
+        { "id": "recruitment", "name": "Recruitment", "description": "How do they recruit?", "options": ["@textbox"] },
+        {
+          "id": "good_traditions",
+          "name": "Good Traditions",
+          "description": "You also need to pick the Sect's traditions (used by the Keeper to determine the Sect's methods and actions).",
+          "options": ["Knowledgable", "Ancient lore", "Magical lore", "Fighting arts", "Modernised", "Chapters everywhere", "Secular power", "Flexible tactics", "Open hierarchy", "Integrated in society", "Rich", "Nifty gadgets", "Magical items"]
+        },
+        {
+          "id": "bad_traditions",
+          "name": "Bad Traditions",
+          "options": ["Dubious motives", "Tradition-bound", "Short-sighted", "Paranoid and secretive", "Closed hierarchy", "Factionalised", "Strict laws", "Mystical oaths", "Total obedience", "Tyrannical leaders", "Obsolete gear", "Poor"]
+        }
+      ]
+    }
+  ],
+  "starting_gear": {
+    "id": "starting_gear",
+    "description": "If your Sect has **fighting arts** or **obsolete gear** then pick three old-fashioned weapons. If the Sect has **modernised** or **nifty gadgets**, you may pick two modern weapons. Otherwise, pick two old-fashioned weapons and one modern weapon.",
+    "options": [
+      {
+        "type": "gear",
+        "name": "Old-fashioned armour",
+        "description": "You also get old-fashioned armour.",
+        "tags": ["1-armour", "heavy"]
+      },
+      {
+        "id": "old_fashioned",
+        "name": "Old-fashioned weapons",
+        "options": [
+          { "type": "gear", "name": "Sword", "tags": ["2-harm", "hand", "messy"] },
+          { "type": "gear", "name": "Axe", "tags": ["2-harm", "hand", "messy"] },
+          { "type": "gear", "name": "Big sword", "tags": ["3-harm", "hand", "messy", "heavy"] },
+          { "type": "gear", "name": "Big axe", "tags": ["3-harm", "hand", "messy", "slow", "heavy"] },
+          { "type": "gear", "name": "Silver knife", "tags": ["1-harm", "hand", "silver"] },
+          { "type": "gear", "name": "Fighting sticks", "tags": ["1-harm", "hand", "quick"] },
+          { "type": "gear", "name": "Spear", "tags": ["2-harm", "hand/close"] },
+          { "type": "gear", "name": "Mace", "tags": ["2-harm", "hand", "messy"] },
+          { "type": "gear", "name": "Crossbow", "tags": ["2-harm", "close", "slow"] }
+        ]
+      },
+      {
+        "id": "modern",
+        "name": "Modern weapons",
+        "options": [
+          { "type": "gear", "name": ".38 revolver", "tags": ["2-harm", "close", "reload", "loud"] },
+          { "type": "gear", "name": "9mm", "tags": ["2-harm", "close", "loud"] },
+          { "type": "gear", "name": "Sniper rifle", "tags": ["3-harm", "far"] },
+          { "type": "gear", "name": "Magnum", "tags": ["3-harm", "close", "reload", "loud"] },
+          { "type": "gear", "name": "Shotgun", "tags": ["3-harm", "close", "messy"] }
+        ]
+      }
+    ]
+  },
+  "getting_started": {
+    "id": "getting_started",
+    "description": "To make your Initiate, first pick a name. Then follow the instructions in this playbook to decide your look, ratings, moves, Sect, and gear. Finally, introduce yourself and pick history.",
+    "steps": [
+      {
+        "id": "moves",
+        "grant": ["@moves.good_standing"],
+        "choose": { "from": "@moves", "verb": "pick", "count": 3 }
+      },
+      {
+        "id": "sect",
+        "choose": [
+          { "from": "@sect.origin", "verb": "pick", "count": 1, "min": 0 },
+          { "from": "@sect.age", "verb": "pick", "count": 1, "min": 0 },
+          { "from": "@sect.religion", "verb": "pick", "count": 1, "min": 0 },
+          { "from": "@sect.secrecy", "verb": "pick", "count": 1, "min": 0 },
+          { "from": "@sect.recruitment", "verb": "pick", "count": 1, "min": 0 },
+          { "from": "@sect.good_traditions", "verb": "pick", "count": 2 },
+          { "from": "@sect.bad_traditions", "verb": "pick", "count": 1 }
+        ]
+      },
+      {
+        "id": "gear",
+        "grant": ["@starting_gear.old_fashioned_armour"],
+        "choose": [
+          { "from": "@starting_gear.old_fashioned", "verb": "pick", "count": 2 },
+          {
+            "from": "@starting_gear.old_fashioned",
+            "verb": "pick",
+            "count": 1,
+            "requires": { "has_any": ["@sect.good_traditions.fighting_arts", "@sect.bad_traditions.obsolete_gear"] }
+          },
+          { "from": "@starting_gear.modern", "verb": "pick", "count": 1 },
+          {
+            "from": "@starting_gear.modern",
+            "verb": "pick",
+            "count": 1,
+            "min": 0,
+            "requires": { "has_any": ["@sect.good_traditions.modernised", "@sect.good_traditions.nifty_gadgets"] }
+          }
+        ]
+      }
+    ]
+  },
+  "look": {
+    "id": "look",
+    "heading": "Look, pick one from each list:",
+    "options": [
+      {
+        "id": "body",
+        "format": "___ body",
+        "options": ["hardened", "tattooed", "agile", "strong", "thin", "angular", "hunched", "@textbox"]
+      },
+      {
+        "id": "clothes",
+        "format": "___ clothes",
+        "options": ["archaic", "unfashionable", "ceremonial", "mismatched", "formal", "@textbox"]
+      }
+    ]
+  },
+  "ratings_base": {
+    "heading": "Ratings, pick one line:",
+    "options": [
+      { "charm": -1, "cool": 1, "sharp": 0, "tough": 1, "weird": 2 },
+      { "charm": 0, "cool": 1, "sharp": 1, "tough": -1, "weird": 2 },
+      { "charm": -1, "cool": 0, "sharp": -1, "tough": 2, "weird": 2 },
+      { "charm": 1, "cool": -1, "sharp": 1, "tough": 0, "weird": 2 },
+      { "charm": 0, "cool": 0, "sharp": 0, "tough": 1, "weird": 2 }
+    ]
+  },
+  "introductions": {
+    "description": [
+      "When you get here, wait for everyone to catch up so you can do your introductions together.",
+      "Go around the group. On your turn, introduce your Initiate by name and look, and tell the group what they know about you."
+    ]
+  },
+  "history": {
+    "description": "Go around the group again. On your turn, pick one for each of the other hunters:",
+    "options": [
+      "They are a lay member of your Sect.",
+      "You fought together when the tide of monsters seemed unstoppable. Ask them how it went.",
+      "Friends, but they first met you under your cover identity, and learned about the Sect later. Ask how they feel about that.",
+      "They are your close relative, or partner/spouse. Decide between you exactly what the relationship is.",
+      "Fellow ancient weapons/martial arts club members.",
+      "They're described in the prophecies, but the role they will play isn't stated.",
+      "An ex-member of the Sect, but still friends. Ask them why they left or got thrown out.",
+      "You met researching mystical weirdness, and you've been occult comrades ever since."
+    ]
+  },
+  "improvements": {
+    "id": "improvements",
+    "description": "When you have filled all five experience boxes, you level up. Erase the marks and pick an improvement from the following list:",
+    "options": [
+      {
+        "id": "basic",
+        "name": "Improvements",
+        "options": [
+          {
+            "id": "weird",
+            "type": "improvement",
+            "description": "Get +1 Weird, max +3",
+            "effects": [{ "rating": "weird", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "cool",
+            "type": "improvement",
+            "description": "Get +1 Cool, max +2",
+            "effects": [{ "rating": "cool", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "sharp",
+            "type": "improvement",
+            "description": "Get +1 Sharp, max +2",
+            "effects": [{ "rating": "sharp", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "tough",
+            "type": "improvement",
+            "description": "Get +1 Tough, max +2",
+            "effects": [{ "rating": "tough", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "move_1",
+            "type": "improvement",
+            "description": "Take another Initiate move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "move_2",
+            "type": "improvement",
+            "description": "Take another Initiate move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "command_chapter",
+            "type": "improvement",
+            "description": "Get command of your chapter of the Sect"
+          },
+          {
+            "id": "command_team",
+            "type": "improvement",
+            "description": "Get a Sect team under your command"
+          },
+          {
+            "id": "other_move_1",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "other_move_2",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      },
+      {
+        "id": "advanced",
+        "name": "Advanced Improvements",
+        "description": "After you have leveled up *five* times, you qualify for advanced improvements in addition to these. They're below.",
+        "requires": { "level": 5 },
+        "options": [
+          {
+            "id": "any_rating",
+            "type": "improvement",
+            "description": "Get +1 to any rating, max +3",
+            "choose": { "verb": "pick", "count": 1 },
+            "options": [
+              { "id": "charm", "name": "Charm", "effects": [{ "rating": "charm", "add": 1, "max": 3 }] },
+              { "id": "cool", "name": "Cool", "effects": [{ "rating": "cool", "add": 1, "max": 3 }] },
+              { "id": "sharp", "name": "Sharp", "effects": [{ "rating": "sharp", "add": 1, "max": 3 }] },
+              { "id": "tough", "name": "Tough", "effects": [{ "rating": "tough", "add": 1, "max": 3 }] },
+              { "id": "weird", "name": "Weird", "effects": [{ "rating": "weird", "add": 1, "max": 3 }] }
+            ]
+          },
+          {
+            "id": "change_playbook",
+            "type": "improvement",
+            "description": "Change this hunter to a new type",
+            "special": "change_playbook"
+          },
+          {
+            "id": "second_hunter",
+            "type": "improvement",
+            "description": "Create a second hunter to play as well as this one",
+            "special": "second_hunter"
+          },
+          {
+            "id": "advanced_basic_1",
+            "type": "improvement",
+            "description": "Mark two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "advanced_basic_2",
+            "type": "improvement",
+            "description": "Mark another two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "retire",
+            "type": "improvement",
+            "description": "Retire this hunter to safety",
+            "special": "retire"
+          },
+          {
+            "id": "lead_sect",
+            "type": "improvement",
+            "description": "Become the leader, or effective leader, of the whole Sect"
+          },
+          {
+            "id": "erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          }
+        ]
+      },
+      {
+        "id": "mythic",
+        "name": "Mythic Improvements",
+        "description": "If you have taken at least twelve improvements, at your Keeper's discretion, you can take one of the following improvements by spending more than one improvement.",
+        "requires": { "improvements": 12 },
+        "cost": 2,
+        "options": [
+          {
+            "id": "mythic_erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "mythic_move",
+            "type": "improvement",
+            "description": "Take another Initiate move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "mythic_other_move",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      }
+    ]
+  }
+}

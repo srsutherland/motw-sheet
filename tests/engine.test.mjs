@@ -579,6 +579,57 @@ flake.improvements.push({ ref: S.improvementRef(flake.playbook, fimp('haven_opti
 check('flake: haven picks', S.picksUnder(S.hunterState(flake), 'the_expert.haven').map((p) => p.node.name), ['Armory', 'Workshop', 'Oubliette']);
 check('flake: saved hunter fits the schema', validate('hunter.schema.json', toSaved(flake)), []);
 
+// The Initiate: weapons by the Sect's traditions (rules with `requires`)
+const initiate = new Hunter(playbooks.find((p) => p.id === 'the_initiate'), 'Brother Cadfael');
+const igs = initiate.getting_started;
+const [oldOnes, oldExtra, modernOnes, modernExtra] = igs.gear.choose;
+oldOnes.chosen.push('@sword', '@axe');
+oldExtra.chosen.push('@mace');
+modernOnes.chosen.push('@9mm');
+modernExtra.chosen.push('@magnum');
+const good = igs.sect.choose.find((set) => set.from === '@sect.good_traditions');
+const bad = igs.sect.choose.find((set) => set.from === '@sect.bad_traditions');
+const gearNames = () => S.hunterState(initiate).gear.map((item) => item.node.name);
+const armed = (goodOnes, badOnes) => {
+    good.chosen = goodOnes;
+    bad.chosen = badOnes;
+    return gearNames().slice(1);
+};
+check('initiate: its granted armour', gearNames()[0], 'Old-fashioned armour');
+check('initiate: granted move', S.hunterState(initiate).moves.map((m) => m.node.name), ['Good Standing']);
+check('initiate: two old-fashioned, one modern', armed(['Rich', 'Ancient lore'], ['Poor']), ['Sword', 'Axe', '9mm']);
+check('initiate: fighting arts, a third old-fashioned', armed(['Fighting arts', 'Rich'], ['Poor']), ['Sword', 'Axe', 'Mace', '9mm']);
+check('initiate: obsolete gear, the same', armed(['Rich'], ['Obsolete gear']), ['Sword', 'Axe', 'Mace', '9mm']);
+check('initiate: modernised, a second modern', armed(['Modernised'], ['Poor']), ['Sword', 'Axe', '9mm', 'Magnum']);
+check('initiate: nifty gadgets, the same', armed(['Nifty gadgets'], []), ['Sword', 'Axe', '9mm', 'Magnum']);
+check('initiate: both kinds', armed(['Fighting arts', 'Modernised'], []), ['Sword', 'Axe', 'Mace', '9mm', 'Magnum']);
+check('initiate: saved hunter fits the schema', validate('hunter.schema.json', toSaved(initiate)), []);
+const gearRules = () => S.shownRules(S.gettingStartedRules(initiate).filter((r) => r.step.id === 'gear'), S.hunterState(initiate))
+    .map(({ rule, extra }) => [rule.from, extra.map(({ met }) => met)]);
+check('initiate: a rule per weapon list', gearRules(), [['@starting_gear.old_fashioned', [true]], ['@starting_gear.modern', [true]]]);
+armed([], []);
+check('initiate: extras not met', gearRules().map(([, met]) => met), [[false], [false]]);
+const twoSets = [{ rule: { count: 2 }, set: { chosen: ['@axe'] } }, { rule: { count: 1 }, set: { chosen: ['@mace'] } }];
+S.fillFirst(twoSets);
+check('fillFirst: the rule\'s own set first', twoSets.map(({ set }) => set.chosen), [['@axe', '@mace'], []]);
+initiate.boons = [{ boon: { name: 'If', description: '', choose: { from: '@moves', verb: 'pick', count: 1, requires: { has_any: ['@the_expert.haven', '@moves.good_standing'] } } }, chosen: ['@mystic'] }];
+check('requires: something gained', S.hunterState(initiate).moves.map((m) => m.node.name), ['Good Standing', 'Mystic']);
+initiate.boons[0].boon.choose.requires = { has_any: ['@the_expert.haven'] };
+check('requires: something not had', S.hunterState(initiate).moves.map((m) => m.node.name), ['Good Standing']);
+initiate.boons[0].boon.choose.requires = { level: 1 };
+check('requires: a level', [0, 1].map((level) => { initiate.level = level; return S.hunterState(initiate).moves.length; }), [1, 2]);
+
+const conditionsOf = (p) => p.getting_started.steps.flatMap((step) => rulesOf(step)
+    .flatMap((rule) => rule.requires?.has_any ?? [])
+    .map((ref) => [ref, D.leadsSomewhere(ref, p, step)]));
+const conditions = playbooks.flatMap(conditionsOf);
+check('requires: every reference leads somewhere', [conditions.length, conditions.filter(([, found]) => !found)], [4, []]);
+const { readCustomBoon } = await load('/src/Validate.js');
+const conditional = (ref) => readCustomBoon(JSON.stringify({
+    name: 'If', description: '', choose: { from: '@moves', verb: 'pick', count: 1, requires: { has_any: [ref] } },
+}), initiate.playbook).then(({ errors }) => errors);
+check('custom boon: a condition that leads nowhere', [await conditional('@sect.good_traditions.rich'), await conditional('@sect.good_traditions.poor')], [[], ['requires: nothing at @sect.good_traditions.poor']]);
+
 // Ratings line
 const { ratingLineHtml } = await load('/src/Format.js');
 check('ratings line', ratingLineHtml({ charm: -1, cool: 0 }), 'Charm<span class="rated" data-rating-name="charm" data-rating="-1">-1</span>, Cool<span class="rated" data-rating-name="cool" data-rating="0">=0</span>');
