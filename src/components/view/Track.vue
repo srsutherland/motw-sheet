@@ -2,16 +2,18 @@
 <div class="track">
     <em v-if="start">{{ start }}</em>
     <TrackButton minus @click="change(-1)" />
-    <span v-for="i in max" :key="i">
-        <!-- (a vertical line: the free icons have none) -->
-        <FontAwesomeIcon
-            v-if="i === dividerAt"
-            class="divider"
-            :icon="faMinus"
-            :rotation="90"
-            width-auto
-        />
-        <TrackBox :filled="model >= i" />
+    <span class="boxes">
+        <template v-for="i in max" :key="i">
+            <!-- (a vertical line: the free icons have none) -->
+            <FontAwesomeIcon
+                v-if="i === dividerAt"
+                class="divider"
+                :icon="faMinus"
+                :rotation="90"
+                width-auto
+            />
+            <TrackBox :filled="model >= i" />
+        </template>
     </span>
     <TrackButton plus @click="change(1)" />
     <!-- right after the + button, e.g. Level Up -->
@@ -50,6 +52,19 @@ const change = (amount) => {
 </script>
 
 <style scoped>
+/* centered on the boxes (as inline text, the buttons sit too low) */
+.track {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.05em;
+}
+
+.boxes {
+    display: inline-flex;
+    align-items: center;
+}
+
 /* (its box is as wide as the line is long) */
 .divider {
     margin: 0 -0.25em;

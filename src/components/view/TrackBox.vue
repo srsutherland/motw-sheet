@@ -18,7 +18,8 @@ const props = defineProps({
 </script>
 
 <style scoped>
+/* (whole pixels, so that the gaps are drawn equal) */
 .track-box {
-    margin: 0 0.05em;
+    margin: 0 1px;
 }
 </style>
