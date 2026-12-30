@@ -1,5 +1,5 @@
 <template>
-<div class="choose-rule">
+<div v-if="!state.unmet.has(toRaw(set))" class="choose-rule">
     <!-- a rule picking from one of its object's sub-lists (Mobility's good things) -->
     <p v-if="subList" class="group-name">{{ subList.name }}:</p>
     <p class="status" :class="{ unmet: remaining > 0 || unmetLimits.length }">
@@ -27,7 +27,7 @@
                         :id="entry.key"
                         @check="checkText(entry, $event)"
                         @text="textChoices.get(entry.key).text = $event"
-                        @uncheck="removeChoice(set, textChoices.get(entry.key))"
+                        @uncheck="removeText(entry)"
                     />
                     <input
                         v-else
@@ -62,7 +62,7 @@
                         :key="i"
                         :rule="nested"
                         :self="entry.node"
-                        :set="choiceSet(pickRecord(set, entry.written), entry.node, i)"
+                        :set="choiceSet(recordOf(entry), entry.node, i)"
                     />
                 </div>
                 <!-- replace: what it's replaced with -->
@@ -119,8 +119,8 @@ import { asList, makeRecord, rulesOf } from '@/Hunter';
 import { useHunter, useHunterState, usePageText } from '@/HunterContext';
 import { TEXTBOX, lookup, optionsOf, pathOf, refPath, resolve } from '@/PlaybookData';
 import {
-    addTextChoice, advancesBasicMoves, choiceSet, countOf, isText, overMax, pickRecord, refOf,
-    removeChoice, setReplacement, toggleChoice, toggleReplaced, verbOf,
+    addTextChoice, advancesBasicMoves, choiceSet, countOf, fillFirst, isText, overMax, pickRecord,
+    refOf, removeChoice, setReplacement, toggleChoice, toggleReplaced, verbOf,
 } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 import MoveDetails from '../shared/MoveDetails.vue';
@@ -130,6 +130,7 @@ const props = defineProps({
     rule: { type: Object, required: true },
     self: Object, // the object the rule is written in, for @this
     set: Object, // the hunter's { from, chosen } for this rule (HunterState.js: choiceSet)
+    extra: { type: Array, default: () => [] }, // rules adding to its count (shownRules)
     root: Object, // the playbook its references are relative to (default: the hunter's)
 });
 
@@ -139,7 +140,11 @@ const shown = usePageText();
 const bendRules = inject('bendRules', ref(false));
 
 const verb = computed(() => verbOf(props.rule));
-const count = computed(() => countOf(props.rule));
+// The rule, then those adding to it now, each with its own choice set
+const parts = computed(() => [props, ...props.extra.filter(({ met }) => met)]);
+const sum = (numbers) => numbers.reduce((total, n) => total + n, 0);
+const count = computed(() => sum(parts.value.map(({ rule }) => countOf(rule))));
+const minimum = computed(() => sum(parts.value.map(({ rule }) => rule.min ?? countOf(rule))));
 const VERB_LABELS = {
     pick: 'Pick', cross: 'Cross off', remove: 'Remove', attach: 'Attach to', replace: 'Replace',
 };
@@ -147,7 +152,7 @@ const verbLabel = computed(() => VERB_LABELS[verb.value]);
 
 // "Mark two basic moves as advanced": picks moves you already have
 const advancing = computed(() => advancesBasicMoves(props.self));
-const isThisSet = (set) => set === toRaw(props.set);
+const isThisSet = (set) => parts.value.some((part) => set === toRaw(part.set));
 
 const base = computed(() => props.root ?? hunter.value.playbook);
 
@@ -214,11 +219,11 @@ const groups = computed(() => {
     return list;
 });
 
-const chosen = computed(() => props.set?.chosen ?? []);
+const chosen = computed(() => parts.value.flatMap(({ set }) => set?.chosen ?? []));
 // "3", "up to 1" (`"min": 0`, optional), "1 or 2", "at least 2" (as many as there are)
 const countLabel = computed(() => {
     const max = count.value;
-    const min = props.rule.min ?? max;
+    const min = minimum.value;
     if (min >= max) {
         return `${max}`;
     }
@@ -230,8 +235,14 @@ const countLabel = computed(() => {
     }
     return `${min} ${max - min === 1 ? 'or' : 'to'} ${max}`;
 });
-const remaining = computed(() => Math.max(0,
-                                          (props.rule.min ?? count.value) - chosen.value.length));
+const remaining = computed(() => Math.max(0, minimum.value - chosen.value.length));
+
+// The choice set a new choice goes in: the first with room (bending the rules: the rule's own)
+const openSet = () => (parts.value
+    .find(({ rule, set }) => set && set.chosen.length < countOf(rule)) ?? props).set;
+
+const recordOf = (entry) => parts.value.map(({ set }) => pickRecord(set, entry.written))
+    .find(Boolean) ?? null;
 
 // Which free-text choice each write-in holds: the one it added, while it lasts; the rest
 // (as loaded) in order. So removing one doesn't move another's text into its write-in.
@@ -328,10 +339,18 @@ const toggle = (entry) => {
         unpicked.set(set, new Map());
     }
     const kept = unpicked.get(set);
-    const removed = toggleChoice(props.set, entry, kept.get(entry.written));
+    const holding = parts.value.find((part) => part.set.chosen
+        .some((choice) => refOf(choice) === entry.written));
+    const target = holding?.set ?? openSet();
+    const removed = toggleChoice(target, entry, kept.get(entry.written));
     if (removed) {
         kept.set(entry.written, toRaw(removed));
+        fillFirst(parts.value);
     } else {
+        // (left in one that doesn't apply now)
+        for (const { set: other } of props.extra.filter(({ met }) => !met)) {
+            removeChoice(other, other.chosen.find((choice) => refOf(choice) === entry.written));
+        }
         kept.delete(entry.written);
     }
 };
@@ -363,7 +382,13 @@ const unreplaceText = (entry) => {
 
 const onlyTextboxes = computed(() => entries.value.every((entry) => entry.textbox));
 
-const checkText = (entry, text) => addedBy.set(entry.key, addTextChoice(props.set, text));
+const checkText = (entry, text) => addedBy.set(entry.key, addTextChoice(openSet(), text));
+
+const removeText = (entry) => {
+    const text = textChoices.value.get(entry.key);
+    parts.value.forEach(({ set }) => removeChoice(set, text));
+    fillFirst(parts.value);
+};
 </script>
 
 <style scoped>

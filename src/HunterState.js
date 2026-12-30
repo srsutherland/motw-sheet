@@ -5,7 +5,7 @@ import {
 import { countBlanks, emptyBlanks } from '@/Markdown';
 import { basicMoves, files } from '@/Playbooks';
 import {
-    TEXTBOX, PLACEABLE, isContainer, lookup, optionsOf, pathOf, refPath, resolve,
+    TEXTBOX, PLACEABLE, isContainer, lookup, optionsOf, pathOf, refPath, resolve, slug,
 } from '@/PlaybookData';
 
 // Everything about a hunter that's computed from its choices rather than stored
@@ -271,6 +271,20 @@ const removeChoice = (set, choice) => {
     }
 };
 
+/**
+ * Fill a rule's own choice set from those adding to its count, so that its choices are the
+ * ones left when the others stop applying.
+ * @param {{ rule: object, set: object }[]} parts - the rule, then those adding to it
+ * @returns {void}
+ */
+const fillFirst = ([own, ...others]) => {
+    for (const { set } of others) {
+        while (set.chosen.length && own.set.chosen.length < countOf(own.rule)) {
+            own.set.chosen.push(set.chosen.shift());
+        }
+    }
+};
+
 // The getting_started rules, step by step, each with its step, the hunter's choice set and the
 // absolute path of the container it picks from. A step a boon replaces is one entry, with
 // `replacedBy` (the boon), where its first rule would be.
@@ -331,6 +345,63 @@ const usermodLabels = (mod) => mod.with.map((entry) => {
 const replacementLabels = (root, boon, taken) => usermodsFor(root, boon, taken)
     .flatMap(usermodLabels);
 
+/**
+ * Whether a hunter has what a path names: a pick (a plain-string option by its auto id),
+ * something gained, or a feature of their own playbook.
+ * @param {string} path - absolute path
+ * @param {object[]} picks - from hunterState
+ * @param {Map<string, object>} gained - what's gained, by path
+ * @param {object} root - the hunter's playbook
+ * @returns {boolean}
+ */
+const hasPath = (path, picks, gained, root) => {
+    const at = path.lastIndexOf('.');
+    const [parent, id] = [path.slice(0, at), path.slice(at + 1)];
+    return gained.has(path)
+        || picks.some((p) => p.path === path
+            || (p.literal && p.container === parent && slug(p.text) === id))
+        || ['pre_moves', 'post_moves'].some((area) => (root[area] ?? [])
+            .some((node) => pathOf(node, root) === path));
+};
+
+/**
+ * Whether a `requires` is met.
+ * @param {object} [requires] - { level, improvements, has_any }; none: always met
+ * @param {object} hunter
+ * @param {number} hunter.level - level ups completed
+ * @param {number} hunter.improvements - improvements taken
+ * @param {(ref: string) => boolean} hunter.has - whether the hunter has what a reference names
+ * @returns {boolean}
+ */
+const meets = (requires, { level, improvements, has }) => !requires || (
+    (requires.level === undefined || level >= requires.level)
+    && (requires.improvements === undefined || improvements >= requires.improvements)
+    && (requires.has_any === undefined || requires.has_any.some(has)));
+
+/**
+ * Rules as shown: those whose `requires` isn't met left out, and those adding to an earlier
+ * one's count (same `from` and verb) put with it, as its `extra`.
+ * @param {{ rule: object, set: object }[]} entries - one holder's rules, with the hunter's
+ *     choice set for each
+ * @param {object} state - from hunterState
+ * @returns {object[]} the entries left, each with `extra`: { rule, set, met }[]
+ */
+const shownRules = (entries, state) => {
+    const shown = [];
+    for (const entry of entries) {
+        const { rule, set } = entry;
+        const met = !state.unmet.has(toRaw(set));
+        const first = rule.requires && shown.find((other) => other.rule.from === rule.from
+            && verbOf(other.rule) === verbOf(rule));
+        if (first) {
+            first.extra.push({ rule, set, met });
+        } else if (met) {
+            shown.push({ ...entry, extra: [] });
+        }
+    }
+    return shown;
+};
+
 const advancesBasicMoves = (holder) => (holder?.effects ?? [])
     .some((e) => e.advance_basic_move);
 
@@ -345,6 +416,7 @@ const hunterState = (h) => {
     const attached = [];
     const gained = new Map(); // path -> { node, source, record }
     const effects = []; // { effect, source }
+    const unmet = new Set(); // choice sets of rules whose `requires` isn't met
 
     const replaced = replacementsOf(h);
     const place = (node, source, record) => {
@@ -385,6 +457,16 @@ const hunterState = (h) => {
         rulesOf(holder).forEach((rule, i) => {
             const set = choiceSet(record, holder, i);
             if (!set) {
+                return;
+            }
+            // (by what's been gone through so far)
+            const met = meets(rule.requires, {
+                level: h.level,
+                improvements: takenImprovements(h).length,
+                has: (ref) => hasPath(refPath(ref, base, self), picks, gained, root),
+            });
+            if (!met) {
+                unmet.add(toRaw(set));
                 return;
             }
             const verb = verbOf(rule);
@@ -542,6 +624,7 @@ const hunterState = (h) => {
         picks,
         crosses,
         attached,
+        unmet,
         effects,
         ratings,
         advanced,
@@ -657,12 +740,14 @@ const overMax = (effect, state) => effect.rating !== undefined && effect.max !==
 
 // The improvement lists, each with whether it's unlocked yet.
 // `levelsBefore`: level ups completed before the one this improvement is for.
-const improvementLists = (h, levelsBefore) => improvementListsOf(h.playbook)
+const improvementLists = (h, levelsBefore, state) => improvementListsOf(h.playbook)
     .map((list) => {
-        const requires = list.requires ?? {};
-        const unlocked = (requires.level === undefined || levelsBefore >= requires.level)
-            && (requires.improvements === undefined
-                || takenImprovements(h).length >= requires.improvements);
+        const gained = new Map(state.gained.map((item) => [item.path, item]));
+        const unlocked = meets(list.requires, {
+            level: levelsBefore,
+            improvements: takenImprovements(h).length,
+            has: (ref) => hasPath(refPath(ref, h.playbook, list), state.picks, gained, h.playbook),
+        });
         return { key: list.id, list, unlocked };
     });
 
@@ -722,10 +807,10 @@ export {
     RATINGS, improvementListsOf,
     verbOf, countOf, findImprovement, improvementOf, improvementRef, refOf, isText,
     choiceSet, grantRecord, grantsOf, pickRecord, toggleChoice, toggleReplaced, setReplacement,
-    addTextChoice, removeChoice,
+    addTextChoice, removeChoice, fillFirst,
     boonOf, takenBoons, kindOf, candidatesOf, makeReplacementRecord, makeUsermodRecords,
     usermodsFor, usermodLabels, replacementsOf, replacementLabels, labelOf,
-    gettingStartedRules, chosenFor, chosenForRule,
+    gettingStartedRules, chosenFor, chosenForRule, shownRules,
     advancesBasicMoves,
     hunterState, picksUnder, blanksFor, picksNotInText, crossedUnder, attachedTo,
     basicMovesByRating,

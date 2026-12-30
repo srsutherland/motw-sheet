@@ -32,12 +32,13 @@
             :root="replacement.base"
         />
         <ChooseRule
-            v-for="(nested, i) in rulesOf(replacement.node)"
-            :key="i"
-            :rule="nested"
+            v-for="nested in rulesIn(replacement)"
+            :key="nested.index"
+            :rule="nested.rule"
             :self="replacement.node"
             :root="replacement.base"
-            :set="choiceSet(replacement.record, replacement.node, i)"
+            :set="nested.set"
+            :extra="nested.extra"
         />
     </div>
 </div>
@@ -48,9 +49,9 @@
 // what replaces it, and that replacement's own choices. Stored in the boon's record.
 import { computed, useId } from 'vue';
 import { rulesOf } from '@/Hunter';
-import { useHunter } from '@/HunterContext';
+import { useHunter, useHunterState } from '@/HunterContext';
 import {
-    candidatesOf, choiceSet, grantsOf, makeReplacementRecord, refOf, usermodsFor,
+    candidatesOf, choiceSet, grantsOf, makeReplacementRecord, refOf, shownRules, usermodsFor,
 } from '@/HunterState';
 import { resolve } from '@/PlaybookData';
 import ChooseRule from './ChooseRule.vue';
@@ -63,6 +64,7 @@ const props = defineProps({
 });
 
 const hunter = useHunter();
+const state = useHunterState();
 const uid = useId(); // radio group names
 
 const mods = computed(() => usermodsFor(hunter.value.playbook, props.boon, props.taken)
@@ -87,6 +89,12 @@ const isChosen = (mod, entry) => mod.with.some((chosen) => chosen.written === en
 
 const grantsIn = (replacement) => grantsOf(replacement.node, replacement.record,
                                            replacement.base);
+
+const rulesIn = ({ node, record }) => {
+    const entries = rulesOf(node)
+        .map((each, index) => ({ rule: each, index, set: choiceSet(record, node, index) }));
+    return shownRules(entries, state.value);
+};
 
 // Replacements with grants or choices of their own
 const withChoices = (mod) => mod.with.filter((replacement) => grantsIn(replacement).length

@@ -2,7 +2,7 @@
 // references lead somewhere. The validator and the schemas load on first use.
 import { asList, rulesOf } from '@/Hunter';
 import { candidatesOf, kindOf } from '@/HunterState';
-import { optionsOf, resolve } from '@/PlaybookData';
+import { leadsSomewhere, optionsOf, resolve } from '@/PlaybookData';
 
 let boonValidator = null;
 
@@ -51,6 +51,11 @@ const readCustomBoon = async (text, playbook) => {
     for (const rule of rulesOf(boon)) {
         if (!optionsOf(rule.from, playbook, boon).length) {
             errors.push(`choose: nothing to choose from at ${rule.from}`);
+        }
+        for (const ref of rule.requires?.has_any ?? []) {
+            if (!leadsSomewhere(ref, playbook, boon)) {
+                errors.push(`requires: nothing at ${ref}`);
+            }
         }
     }
     for (const usermod of boon.usermods ?? []) {

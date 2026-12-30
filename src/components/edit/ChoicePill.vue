@@ -1,5 +1,5 @@
 <template>
-<PillPopup :labels="labels" :unmet="unmet" :heading="heading">
+<PillPopup v-if="applies" :labels="labels" :unmet="unmet" :heading="heading">
     <ChooseRule
         :rule="rule"
         :self="holder"
@@ -11,9 +11,9 @@
 
 <script setup>
 // One choose rule as a button showing what was chosen; it opens the rule's options in a popup.
-import { computed } from 'vue';
+import { computed, toRaw } from 'vue';
 import { rulesOf } from '@/Hunter';
-import { useHunter } from '@/HunterContext';
+import { useHunter, useHunterState } from '@/HunterContext';
 import {
     choiceSet, chosenFor, chosenForRule, countOf, labelOf, pickRecord, verbOf,
 } from '@/HunterState';
@@ -29,10 +29,13 @@ const props = defineProps({
 });
 
 const hunter = useHunter();
+const state = useHunterState();
 
 const base = computed(() => props.root ?? hunter.value.playbook);
 const rule = computed(() => rulesOf(props.holder)[props.index]);
 const set = computed(() => choiceSet(props.record, props.holder, props.index));
+// (its `requires`)
+const applies = computed(() => !state.value.unmet.has(toRaw(set.value)));
 
 // What was chosen, with an option's own choices in parentheses ("Practitioner (Wards)")
 const labels = computed(() => chosenForRule(base.value, props.holder, props.record, props.index)

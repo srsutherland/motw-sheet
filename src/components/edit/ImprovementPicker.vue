@@ -90,7 +90,7 @@ const levelsBefore = computed(() => {
 });
 
 // mythic improvements stay hidden until they unlock; bending the rules unlocks them all
-const lists = computed(() => improvementLists(hunter.value, levelsBefore.value)
+const lists = computed(() => improvementLists(hunter.value, levelsBefore.value, state.value)
     .map((list) => ({ ...list, unlocked: list.unlocked || bendRules.value }))
     .filter(({ key, unlocked }) => unlocked || key !== 'mythic'));
 // Improvements available to spend

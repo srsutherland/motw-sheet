@@ -20,6 +20,7 @@ import type {
   Ratings,
   RefTextbox,
   Reference,
+  Requires,
   SchemaVersion,
   Tags
 } from "./common.schema";
@@ -245,12 +246,7 @@ export interface ImprovementList {
   /** The display text from the playbook */
   description?: Paragraphs;
   /** Unlock conditions */
-  requires?: {
-    /** Level ups completed before the one being spent */
-    level?: number;
-    /** Improvements taken */
-    improvements?: number;
-  };
+  requires?: Requires;
   /** Cost of each, in unspent improvements */
   cost?: number;
   /** List of options to choose from */

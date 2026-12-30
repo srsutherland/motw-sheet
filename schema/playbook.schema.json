@@ -261,15 +261,7 @@
         "id": { "description": "Reference id", "enum": ["basic", "advanced", "mythic"] },
         "name": { "description": "Display name", "type": "string" },
         "description": { "description": "The display text from the playbook", "$ref": "common.schema.json#/$defs/paragraphs" },
-        "requires": {
-          "description": "Unlock conditions",
-          "type": "object",
-          "properties": {
-            "level": { "description": "Level ups completed before the one being spent", "type": "integer", "minimum": 0 },
-            "improvements": { "description": "Improvements taken", "type": "integer", "minimum": 0 }
-          },
-          "additionalProperties": false
-        },
+        "requires": { "description": "Unlock conditions", "$ref": "common.schema.json#/$defs/requires" },
         "cost": {
           "description": "Cost of each, in unspent improvements",
           "type": "integer",

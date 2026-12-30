@@ -1,7 +1,7 @@
 <template>
 <div v-for="section in sections" :key="section.step.id">
     <GrantedItems v-if="section.granted.length" :items="section.granted" />
-    <div v-for="{ rule, step, set, container, key, replacedBy } in section.rules" :key="key">
+    <div v-for="{ rule, step, set, extra, container, key, replacedBy } in section.rules" :key="key">
         <p v-if="replacedBy" class="note">Replaced by a boon: {{ replacedBy.name }}</p>
         <template v-else>
             <!-- a rule picking from one of the container's sub-lists (Monster Breed's Origin) -->
@@ -13,6 +13,7 @@
                 :rule="rule"
                 :self="step"
                 :set="set"
+                :extra="extra"
             />
         </template>
     </div>
@@ -25,8 +26,10 @@
 // step by step, what the step grants, then what it picks.
 import { computed } from 'vue';
 import { stepsOf } from '@/Hunter';
-import { useHunter, usePageText } from '@/HunterContext';
-import { gettingStartedRules, grantsOf, replacementsOf } from '@/HunterState';
+import { useHunter, useHunterState, usePageText } from '@/HunterContext';
+import {
+    gettingStartedRules, grantsOf, replacementsOf, shownRules,
+} from '@/HunterState';
 import { lookup, pathOf } from '@/PlaybookData';
 import ChooseRule from './ChooseRule.vue';
 import GrantedItems from './GrantedItems.vue';
@@ -37,6 +40,7 @@ const props = defineProps({
 });
 
 const hunter = useHunter();
+const state = useHunterState();
 const shown = usePageText();
 
 const inside = (path) => path === props.from || !!path?.startsWith(`${props.from}.`);
@@ -52,7 +56,8 @@ const sections = computed(() => {
             : grantsOf(step, h.getting_started?.[step.id], h.playbook)
                 .filter(({ path }) => inside(path))
                 .map((item) => ({ ...item, replacedBy: replaced.get(item.path)?.boon }));
-        return { step, granted, rules: rules.filter((r) => r.step === step) };
+        const own = rules.filter((r) => r.step === step);
+        return { step, granted, rules: shownRules(own, state.value) };
     }).filter((section) => section.granted.length || section.rules.length);
 });
 

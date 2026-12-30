@@ -103,6 +103,25 @@ const resolve = (ref, root, self) => {
     return lookup(refPath(ref, root, self), root);
 };
 
+/**
+ * Whether a reference leads somewhere: to an object, or to a plain-string option by its auto id
+ * ("Fighting arts": `@sect.good_traditions.fighting_arts`).
+ * @param {string} ref - the reference
+ * @param {object} root - the playbook it's relative to
+ * @param {object} self - the object it's written in
+ * @returns {boolean}
+ */
+const leadsSomewhere = (ref, root, self) => {
+    if (resolve(ref, root, self)) {
+        return true;
+    }
+    const path = refPath(ref, root, self);
+    const at = path.lastIndexOf('.');
+    return (lookup(path.slice(0, at), root)?.options ?? [])
+        .some((option) => typeof option === 'string' && !option.startsWith('@')
+            && slug(option) === path.slice(at + 1));
+};
+
 const isContainer = (node) => node && typeof node === 'object' && Array.isArray(node.options)
     && !PLACEABLE.has(node.type);
 
@@ -179,5 +198,6 @@ const onPage = (node, key, page) => {
 
 export {
     TEXTBOX, PLACEABLE, SPLICE, onPage,
-    slug, idOf, indexOf, lookup, basicMoveNamed, pathOf, refPath, resolve, isContainer, optionsOf,
+    slug, idOf, indexOf, lookup, basicMoveNamed, pathOf, refPath, resolve, leadsSomewhere,
+    isContainer, optionsOf,
 };

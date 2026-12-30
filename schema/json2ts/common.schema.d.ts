@@ -130,6 +130,30 @@ export interface ChooseRule {
       max?: number;
     };
   };
+  /**
+   * When the rule applies;
+   * until then it isn't offered, and choices already made for it do nothing.
+   * A rule with the same `from` and verb as an earlier one adds to its count.
+   */
+  requires?: Requires;
+}
+
+/**
+ * Conditions, all of which must be met
+ */
+export interface Requires {
+  /** Level ups completed (for an improvement list: before the one being spent) */
+  level?: number;
+  /** Improvements taken */
+  improvements?: number;
+  /**
+   * At least one of these is the hunter's, picked or gained.
+   * A plain-string option goes by its auto id ("Fighting arts":
+   * `@sect.good_traditions.fighting_arts`).
+   *
+   * @minItems 1
+   */
+  has_any?: RefPath[];
 }
 
 /**

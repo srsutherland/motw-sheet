@@ -130,9 +130,26 @@
             },
             "additionalProperties": false
           }
-        }
+        },
+        "requires": { "description": "When the rule applies; until then it isn't offered, and choices already made for it do nothing. A rule with the same `from` and verb as an earlier one adds to its count.", "$ref": "#/$defs/requires" }
       },
       "required": ["verb", "count"],
+      "additionalProperties": false
+    },
+    "requires": {
+      "description": "Conditions, all of which must be met",
+      "type": "object",
+      "properties": {
+        "level": { "description": "Level ups completed (for an improvement list: before the one being spent)", "type": "integer", "minimum": 0 },
+        "improvements": { "description": "Improvements taken", "type": "integer", "minimum": 0 },
+        "has_any": {
+          "description": "At least one of these is the hunter's, picked or gained. A plain-string option goes by its auto id (\"Fighting arts\": `@sect.good_traditions.fighting_arts`).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref_path" },
+          "minItems": 1
+        }
+      },
+      "minProperties": 1,
       "additionalProperties": false
     },
     "choose": {
