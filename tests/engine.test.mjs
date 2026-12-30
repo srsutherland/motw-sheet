@@ -383,7 +383,7 @@ check('divine: improvement shows old → new', S.chosenFor(dpb, changeMission, m
 // Boons: from another playbook (hired by the Agency), homebrew (another playbook's gear), and
 // written in (custom)
 const hired = D.lookup(`${pr}.boons.hired_by_the_agency`);
-const oneItem = homebrew.options.find((x) => x.id === 'gear_from_another_playbook');
+const oneItem = homebrew.options.find((x) => x.id === 'give_bonus_gear');
 const bd = new Hunter(playbooks.find((x) => x.id === dv), 'Uriel');
 bd.ratings_base = { ...bd.playbook.ratings_base.options[0] };
 bd.boons.push(`@${D.pathOf(hired)}`);

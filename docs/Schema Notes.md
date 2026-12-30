@@ -198,7 +198,7 @@ Working name: things granted from outside the sheet (the Keeper, another hunter,
 
 - A playbook declares what it gives other hunters in a top-level `boons` list; the edit page offers every other playbook's (`@*.boons`)
 - Homebrew boons: their own file, `playbooks/homebrew.json`; copied into the hunter in full when taken, never referenced
-   - Ids can be long, for clarity (`gear_from_another_playbook`)
+   - Ids can be long, for clarity (`starting_gear_from_another_playbook`)
 - Written like improvements (grant / choose / effects)
 - Stored in the hunter's `boons`, written like improvements; applied after `getting_started`, before improvements
    - A boon stored in full: wrapped, with the hunter's choices beside it (`{ boon, chosen }`)
@@ -213,13 +213,13 @@ Working name: things granted from outside the sheet (the Keeper, another hunter,
     "grant": "@the_professional.moves.deal_with_the_agency", ... } ] }
 
 // homebrew.json
-{ "id": "gear_from_another_playbook", "name": "Gear from another playbook",
+{ "id": "give_bonus_gear", "name": "Bonus gear from another playbook",
   "choose": { "from": "@*.starting_gear", "verb": "pick", "count": 1 } }
 
 // hunter
 "boons": [
   "@the_professional.boons.hired_by_the_agency",
-  { "boon": { "id": "gear_from_another_playbook", "name": "Gear from another playbook", ... },
+  { "boon": { "id": "give_bonus_gear", "name": "Bonus gear from another playbook", ... },
     "chosen": ["@the_divine.starting_gear.thunder_hammer"] },
   { "boon": { "name": "Keeper's gift", "description": "...",
       "choose": { "from": "@moves", "verb": "pick", "count": 1 } },

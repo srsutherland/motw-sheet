@@ -11,7 +11,8 @@
 </template>
 
 <script setup>
-// Boons taken, each with what was chosen for it ("Gear from another playbook: Sniper rifle"),
+// Boons taken, each with what was chosen for it ("Bonus gear from another playbook: Sniper
+// rifle"),
 // then what replaces what its usermods replace ("The Divine (Thunder hammer)")
 import { computed } from 'vue';
 import { useHunter } from '@/HunterContext';

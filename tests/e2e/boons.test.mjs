@@ -61,19 +61,19 @@ await newHunter('the_professional', 'Dana');
 await box(section('Starting Gear'), 'Sniper rifle').check();
 await section('Boons').getByRole('button', { name: 'Add a boon' }).click();
 check('from other hunters: none for a Professional', await dialog.locator('section').first().locator('.note').innerText(), 'None yet.');
-await dialog.getByRole('button', { name: /^Gear from another playbook/ }).click();
+await dialog.getByRole('button', { name: /^Bonus gear from another playbook/ }).click();
 await box(dialog, 'Thunder hammer').check();
 await dialog.getByRole('button', { name: 'Take it' }).click();
 await page.getByRole('button', { name: 'Save' }).click();
 await page.waitForURL(/\?view=/);
 check('view: own gear, and the Divine\'s',await viewGear(), ['Sniper rifle', 'Thunder hammer']);
-check('view: the boon', await page.locator('.view-boons li').allInnerTexts(), ['Gear from another playbook: Thunder hammer']);
+check('view: the boon', await page.locator('.view-boons li').allInnerTexts(), ['Bonus gear from another playbook: Thunder hammer']);
 const savedBoons = () => page.evaluate(() => Object.keys(localStorage)
     .filter((key) => key.startsWith('motw-sheet.hunter.'))
     .map((key) => JSON.parse(localStorage.getItem(key)))
     .find((h) => h.name === 'Dana').boons);
 const [stored] = await savedBoons();
-check('homebrew: stored in full', [stored.ref, stored.boon.id, stored.chosen], [undefined, 'gear_from_another_playbook', ['@the_divine.starting_gear.thunder_hammer']]);
+check('homebrew: stored in full', [stored.ref, stored.boon.id, stored.chosen], [undefined, 'give_bonus_gear', ['@the_divine.starting_gear.thunder_hammer']]);
 
 // removed: the gear goes with it
 await page.getByTitle('Edit').click();
