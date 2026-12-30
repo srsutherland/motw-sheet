@@ -7,8 +7,8 @@ const page = await watchedPage(browser, errors);
 
 // count filled boxes in a section's track
 const filled = (section) =>
-    page.locator(`${section} .track`).innerText().then((t) => (t.match(/■/g) || []).length);
-const unstable = () => page.locator('.view-harm .toggle').innerText().then((t) => t.includes('■'));
+    page.locator(`${section} .track .track-box[data-filled="true"]`).count();
+const unstable = () => page.locator('.view-harm .toggle .track-box').getAttribute('data-filled').then((filled) => filled === 'true');
 const click = (section, which, times = 1) =>
     (async () => { for (let i = 0; i < times; i++) await page.locator(`${section} button.${which}`).click(); })();
 

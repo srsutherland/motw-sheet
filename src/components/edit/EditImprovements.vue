@@ -39,7 +39,7 @@
                     title="Remove (leaves an improvement unspent)"
                     @click="remove(index, improvement)"
                 >
-                    ✕
+                    <FontAwesomeIcon :icon="faXmark" />
                 </button>
             </p>
             <div v-if="rulesOf(improvement).length" class="choices">
@@ -60,6 +60,8 @@
 <script setup>
 // Improvements taken, each choice a button that opens it; Advancement takes new ones
 import { computed, ref } from 'vue';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { rulesOf } from '@/Hunter';
 import { useHunter } from '@/HunterContext';
 import { improvementOf, isDisabled, newlyDisabledAt, refOf } from '@/HunterState';

@@ -16,7 +16,7 @@
                     @change="item.tags = parseTags($event.target.value)"
                 />
                 <button class="small" title="Remove" @click="hunter.extra_gear.splice(i, 1)">
-                    ✕
+                    <FontAwesomeIcon :icon="faXmark" />
                 </button>
             </li>
         </ul>
@@ -30,6 +30,8 @@
 <script setup>
 // Starting gear (picked from the playbook), then gear added during play
 import { computed } from 'vue';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { useHunter } from '@/HunterContext';
 import { parseTags } from '@/Tags';
 import MarkdownText from '../shared/MarkdownText.vue';

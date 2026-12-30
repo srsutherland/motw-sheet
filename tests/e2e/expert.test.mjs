@@ -41,7 +41,7 @@ await page.locator('#edit-ratings input[type=radio]').first().check();
 
 await page.getByRole('button', { name: 'Save' }).click();
 await page.waitForURL(/\?view=/);
-check('view: title', (await page.locator('h1.hunter-name').innerText()).replace(/[🖉⭳]/gu, '').trim(), 'Bea the Expert');
+check('view: title', (await page.locator('h1.hunter-name').innerText()).trim(), 'Bea the Expert');
 check('view: look', await page.locator('p.subtitle').innerText(), 'scarred face, tailored clothes');
 check('view: ratings', await page.locator('.stat-bubble').allInnerTexts(), ['-1', '1', '2', '1', '0']);
 check('view: moves', (await page.locator('.view-move .move-name').allInnerTexts()).map((t) => t.trim()), ['Dark Past:', 'Preparedness:']);

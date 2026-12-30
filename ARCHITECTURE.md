@@ -64,7 +64,7 @@ Name: motw-sheet web app
 
 Description: Create, view and edit *Monster of the Week* hunters. See `DESIGN.md`.
 
-Technologies: Vue 3 (`<script setup>`), Vite, plain JavaScript
+Technologies: Vue 3 (`<script setup>`), Vite, plain JavaScript, Font Awesome (icons)
 
 Deployment: GitHub Pages (see 6)
 

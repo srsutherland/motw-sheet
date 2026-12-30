@@ -8,8 +8,7 @@ const page = await watchedPage(browser, errors);
 const dialog = page.locator('dialog');
 const ratings = () => page.locator('.stat-bubble').allInnerTexts();
 const level = async () => (await page.locator('.view-experience em').innerText()).trim();
-const xp = () => page.locator('.view-experience .track').innerText()
-    .then((t) => (t.match(/■/g) || []).length);
+const xp = () => page.locator('.view-experience .track-box[data-filled="true"]').count();
 const fillXp = async () => {
     for (let i = 0; i < 5; i++) await page.locator('.view-experience button.plus').click();
 };
@@ -87,7 +86,7 @@ check('+1 charm', [await ratings(), await level()], [['0', '2', '2', '1', '3'], 
 for (let i = 0; i < 2; i++) await page.locator('.view-luck button.plus').click();
 await levelUp();
 await take('Erase one used Luck mark from your playbook');
-check('luck mark erased', await page.locator('.view-luck .track').innerText().then((t) => (t.match(/■/g) || []).length), 1);
+check('luck mark erased', await page.locator('.view-luck .track-box[data-filled="true"]').count(), 1);
 
 // Confirmations from here on: recorded, and accepted unless `refuseNext` is set
 const confirms = [];

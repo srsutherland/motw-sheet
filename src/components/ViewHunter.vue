@@ -5,10 +5,10 @@
         @click="$emit('change-view', 'edit', hunter)"
         title="Edit"
     >
-        🖉
+        <FontAwesomeIcon :icon="faPen" />
     </button>
     <button @click="exportHunter(hunter)" title="Export to file">
-        ⭳
+        <FontAwesomeIcon :icon="faDownload" />
     </button>
 </h1>
 <p v-if="hunter.pronouns || look" class="subtitle">
@@ -37,6 +37,8 @@
 
 <script setup>
 import { computed } from 'vue';
+import { faDownload, faPen } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { providePage, useHunter, useHunterState } from '@/HunterContext';
 import ViewRatings from './view/ViewRatings.vue';
 import ViewHarmTrack from './view/ViewHarmTrack.vue';

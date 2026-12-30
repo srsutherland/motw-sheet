@@ -27,8 +27,12 @@
             >
                 {{ entry.hunter.playbook?.emoji }} {{ entry.hunter.toString() }}
             </a>
-            <button @click="onDownload(entry)" title="Download as saved">⬇</button>
-            <button @click="onDelete(entry)" title="Delete">🗑</button>
+            <button @click="onDownload(entry)" title="Download as saved">
+                <FontAwesomeIcon :icon="faDownload" />
+            </button>
+            <button @click="onDelete(entry)" title="Delete">
+                <FontAwesomeIcon :icon="faTrash" />
+            </button>
         </li>
     </ul>
 </section>
@@ -36,6 +40,8 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import { faDownload, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { listHunters, deleteHunter, downloadSaved, importHunter, savedTitles } from '@/Storage';
 import { routeKeys } from '@/Routes';
 

@@ -7,14 +7,14 @@
     <p class="pronouns">
         <label>Pronouns: <input v-model="hunter.pronouns" placeholder="pronouns" /></label>
         <button
-            v-for="{ symbol, pronouns } in PRONOUN_SETS"
+            v-for="{ icon, pronouns } in PRONOUN_SETS"
             :key="pronouns"
             class="small"
             :title="pronouns"
             :aria-label="pronouns"
             @click="hunter.pronouns = pronouns"
         >
-            {{ symbol }}
+            <FontAwesomeIcon :icon="icon" />
         </button>
     </p>
 
@@ -66,6 +66,8 @@
 
 <script setup>
 import { computed, provide, ref } from 'vue';
+import { faMars, faMarsAndVenus, faVenus } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { ratingLineHtml } from '@/Format';
 import { providePage, useHunter, useHunterState } from '@/HunterContext';
 import { gettingStartedRules } from '@/HunterState';
@@ -85,11 +87,11 @@ providePage('edit');
 
 const emit = defineEmits(['change-view']);
 
-// Buttons that fill in the pronouns field (︎: as text, not emoji)
+// Buttons that fill in the pronouns field
 const PRONOUN_SETS = [
-    { symbol: '♂︎', pronouns: 'he/him' },
-    { symbol: '♀︎', pronouns: 'she/her' },
-    { symbol: '⚥︎', pronouns: 'they/them' },
+    { icon: faMars, pronouns: 'he/him' },
+    { icon: faVenus, pronouns: 'she/her' },
+    { icon: faMarsAndVenus, pronouns: 'they/them' },
 ];
 
 const bendRules = ref(false);

@@ -110,7 +110,7 @@ check('view: gear', (await page.locator('.view-gear li').allInnerTexts()).map((t
 check('view: ratings', await page.locator('.stat-bubble').allInnerTexts(), ['-1', '1', '1', '0', '2']);
 check('view: protect someone listed', (await page.locator('.basic-moves').allInnerTexts()).join('|').includes('Protect Someone'), true);
 
-check('view: title', (await page.locator('h1.hunter-name').innerText()).replace(/[🖉⭳]/gu, '').trim(), 'Alice the Spell-Slinger');
+check('view: title', (await page.locator('h1.hunter-name').innerText()).trim(), 'Alice the Spell-Slinger');
 check('view: pronouns and look', await page.locator('p.subtitle').innerText(), '(they/them) rumpled clothes, glowing eyes');
 check('view: luck special hidden', await page.locator('.view-luck .popup').count(), 0);
 await page.locator('.view-luck .popup-trigger').hover();
