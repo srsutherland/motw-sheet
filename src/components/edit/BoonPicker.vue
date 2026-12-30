@@ -146,13 +146,13 @@ const addCopy = (boon) => {
 };
 
 /**
- * Add a boon's record, pending if it has choices to make or usermods to show.
+ * Add a boon's record, pending if it has choices to make or replaces something (to show what).
  * @param {object} record - { ref } or { boon }
  * @param {object} boon - its definition
  * @returns {void}
  */
 const add = (record, boon) => {
-    const usermods = boon.usermods?.length ? makeUsermodRecords(hunter.value.playbook, boon) : null;
+    const usermods = makeUsermodRecords(hunter.value.playbook, boon);
     if (!rulesOf(boon).length && !usermods) {
         hunter.value.boons.push(record.ref ?? record);
         close();

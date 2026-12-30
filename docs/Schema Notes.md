@@ -43,6 +43,7 @@ Sections: **Decided** (with where it was decided), **Needs** (from the playbook 
 - Prefixed with `@` to distinguish them from ids
 - Scoped with dots: `the_expert.haven`, `the_spellslinger.combat_magic.fire`
    - Paths follow ids, not JSON keys (no `.options.` step)
+   - An object at a playbook's root with no id goes by its key (`@ratings_base`, `@history`)
 - Resolved from the playbook root: `@combat_magic` means this playbook's `combat_magic`, wherever it's written
    - (For now; revisit if it causes problems)
 - `@this`: the object the reference is written in
@@ -248,6 +249,9 @@ Working name: things granted from outside the sheet (the Keeper, another hunter,
    - `one_of`: the parts it names, themselves
    - A candidate of a different kind from what's replaced is an error
 - Picks for a replacement are stored in the boon's entry (`hunter.boons`)
+- `to` / `add`: one more option in any list of the hunter's playbook, written exactly as that list holds its own
+   - Everything reads the playbook with the additions in it; the hunter's own copy isn't changed, and is what's saved
+   - A pick of an added option is kept when its boon is removed, but does nothing
 
 ```jsonc
 // homebrew.json: your gear step for another playbook's (its grants and rules with it)
@@ -258,6 +262,11 @@ Working name: things granted from outside the sheet (the Keeper, another hunter,
 { "boon": { "id": "starting_gear_from_another_playbook", ... },
   "usermods": [{ "chosen": [{ "ref": "@the_divine.getting_started.gear",
     "grant": ["@starting_gear.divine_armour"], "chosen": ["@thunder_hammer"] }] }] }
+
+// options added
+{ "to": "@ratings_base", "add": { "charm": [-1, 0, 1, 2], "cool": [-1, 0, 1, 2], ... } }
+{ "to": "@look.eyes", "add": "glowing" }
+{ "to": "@moves", "add": { "type": "move", "name": "...", "description": "..." } }
 ```
 
 ## Rules enforcement
@@ -507,6 +516,12 @@ Conventions the code needed that weren't discussed. All used by the app as built
 
 - Custom ratings start from the line picked before (each at the nearest number on offer), or from 0
 - Numbers that fit both a plain line and a custom one: the plain line is shown as picked
+- A boon that only adds options has no `usermods` on the hunter's side, and is added without the dialog
+- Added options go at the end of their list, in the order the boons were taken
+- A pick whose option is gone doesn't count toward its rule; a new pick takes its place if the rule is full
+- An improvement whose option is gone costs nothing
+- Look and ratings are stored as plain values, so they stay as they are when a boon is removed
+- Custom JSON: an added option is checked by checking the whole playbook, with the option in it, against the playbook schema
 
 # Open questions
 

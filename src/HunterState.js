@@ -1,6 +1,6 @@
 import { toRaw } from 'vue';
 import {
-    asList, makeRecord, makeStepRecord, rulesOf, stepsOf,
+    asList, boonOf, makeRecord, makeStepRecord, refOf, rulesOf, stepsOf,
 } from '@/Hunter';
 import { countBlanks, emptyBlanks } from '@/Markdown';
 import { basicMoves, files } from '@/Playbooks';
@@ -30,9 +30,6 @@ const findImprovement = (playbook, id) => {
     return null;
 };
 
-// Stored references: a string ("@third_eye"), or a record with something attached:
-// { ref, chosen }, { ref, cost }, or free text { ref: "@textbox", text }.
-const refOf = (stored) => (typeof stored === 'string' ? stored : stored?.ref);
 const isText = (stored) => stored?.ref === TEXTBOX;
 
 // What a `replace` choice replaces: { ref, with } -> its ref; free text keeps its text.
@@ -52,10 +49,6 @@ const improvementOf = (playbook, taken) => {
 // How the hunter refers to an improvement: root-relative ("@improvements.advanced.any_rating")
 const improvementRef = (playbook, improvement) => `@${pathOf(improvement, playbook)
     .slice(playbook.id.length + 1)}`;
-
-// A boon's definition: stored in full (`boon`: homebrew, custom JSON), or the one it refers to
-// ("@the_professional.boons.hired_by_the_agency").
-const boonOf = (playbook, taken) => taken?.boon ?? resolve(refOf(taken), playbook);
 
 // Boons taken (not counting one being picked right now).
 const takenBoons = (h) => (h.boons ?? []).filter((taken) => !taken?.pending);
@@ -144,23 +137,29 @@ const makeReplacementRecord = (entry) => {
  * The hunter's side of a boon's usermods, as taken: a `with` reference is chosen already.
  * @param {object} root - the hunter's playbook
  * @param {object} boon - its definition
- * @returns {{ chosen: Array }[]}
+ * @returns {{ chosen: Array }[]|null} an entry per usermod, or null if none replaces anything
  */
-const makeUsermodRecords = (root, boon) => (boon.usermods ?? []).map((usermod) => ({
-    chosen: typeof usermod.with === 'string'
-        ? candidatesOf(usermod, root, boon).map(makeReplacementRecord)
-        : [],
-}));
+const makeUsermodRecords = (root, boon) => {
+    const usermods = boon.usermods ?? [];
+    return usermods.some((usermod) => usermod.replace) ? usermods.map((usermod) => ({
+        chosen: typeof usermod.with === 'string'
+            ? candidatesOf(usermod, root, boon).map(makeReplacementRecord)
+            : [],
+    })) : null;
+};
 
 /**
- * A boon's usermods, each with the path it replaces and what replaces it.
+ * A boon's usermods that replace something, each with the path it replaces and what replaces it.
  * @param {object} root - the hunter's playbook
  * @param {object} boon - its definition
  * @param {string|object} taken - the hunter's record of it
  * @returns {{ usermod: object, index: number, target: string, with: object[] }[]} `with`: the
  *     candidates chosen (candidatesOf), each with its `record`
  */
-const usermodsFor = (root, boon, taken) => (boon?.usermods ?? []).map((usermod, index) => {
+const usermodsFor = (root, boon, taken) => (boon?.usermods ?? []).flatMap((usermod, index) => {
+    if (!usermod.replace) {
+        return [];
+    }
     const candidates = candidatesOf(usermod, root, boon);
     const byWritten = new Map(candidates.map((entry) => [entry.written, entry]));
     const fixed = typeof usermod.with === 'string' ? candidates.map(makeReplacementRecord) : [];
@@ -267,6 +266,25 @@ const addTextChoice = (set, text) => {
 const removeChoice = (set, choice) => {
     const at = set.chosen.indexOf(choice);
     if (at >= 0) {
+        set.chosen.splice(at, 1);
+    }
+};
+
+// Whether a stored choice leads to an option (from optionsOf). One that a boon added doesn't,
+// once the boon is gone: it's kept, but does nothing.
+const leadsToOption = (choice, options) => isText(choice)
+    || options.some((option) => option.written === refOf(choice));
+
+/**
+ * Make room in a full choice set for one more, by dropping a choice that leads nowhere.
+ * @param {object} set - the hunter's { from, chosen }
+ * @param {number} count - how many choices it holds
+ * @param {object[]} options - from optionsOf
+ * @returns {void}
+ */
+const makeRoom = (set, count, options) => {
+    const at = set.chosen.findIndex((choice) => !leadsToOption(choice, options));
+    if (set.chosen.length >= count && at >= 0) {
         set.chosen.splice(at, 1);
     }
 };
@@ -709,24 +727,27 @@ const costOf = (playbook, id) => {
     return found?.improvement.cost ?? found?.list.cost ?? 1;
 };
 
-const costOfTaken = (playbook, taken) => taken?.cost
-    ?? costOf(playbook, improvementOf(playbook, taken)?.improvement.id);
+// (one that a boon added costs nothing once the boon is gone)
+const costOfTaken = (playbook, taken) => {
+    const found = improvementOf(playbook, taken);
+    return found ? taken?.cost ?? costOf(playbook, found.improvement.id) : 0;
+};
 
 // Each level up earns one improvement (DESIGN.md: level is separate from improvements).
 // Leveling down leaves improvements the level no longer pays for: the most recently taken
 // are disabled (choices kept, no effect) until the hunter levels back up.
-const improvementBudget = (h) => {
+const improvementBudget = (h, level = h.level) => {
     let spent = 0;
     const disabled = new Set();
     for (const taken of takenImprovements(h)) {
         const cost = costOfTaken(h.playbook, taken);
-        if (disabled.size || spent + cost > h.level) {
+        if (disabled.size || spent + cost > level) {
             disabled.add(toRaw(taken));
         } else {
             spent += cost;
         }
     }
-    return { unspent: disabled.size ? 0 : h.level - spent, disabled };
+    return { unspent: disabled.size ? 0 : level - spent, disabled };
 };
 
 /**
@@ -736,7 +757,7 @@ const improvementBudget = (h) => {
  * @returns {number} Improvements newly disabled (0 for a higher level)
  */
 const newlyDisabledAt = (h, level) => Math.max(0,
-    improvementBudget({ ...h, level }).disabled.size - improvementBudget(h).disabled.size);
+    improvementBudget(h, level).disabled.size - improvementBudget(h).disabled.size);
 
 const unspentImprovements = (h) => improvementBudget(h).unspent;
 const isDisabled = (h, taken) => improvementBudget(h).disabled.has(toRaw(taken));
@@ -814,7 +835,7 @@ export {
     RATINGS, improvementListsOf,
     verbOf, countOf, findImprovement, improvementOf, improvementRef, refOf, isText,
     choiceSet, grantRecord, grantsOf, pickRecord, toggleChoice, toggleReplaced, setReplacement,
-    addTextChoice, removeChoice, fillFirst,
+    addTextChoice, removeChoice, leadsToOption, makeRoom, fillFirst,
     boonOf, takenBoons, kindOf, candidatesOf, makeReplacementRecord, makeUsermodRecords,
     usermodsFor, usermodLabels, replacementsOf, replacementLabels, labelOf, headingOf,
     gettingStartedRules, chosenFor, chosenForRule, shownRules,

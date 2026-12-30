@@ -69,7 +69,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - "Bend the rules": temporary/debug for now; decide what it becomes
    - Now: lifts counts, limits, rating maxes and improvement list requirements; something you already have still can't be picked again
 - Better view and filter for "take a move from another playbook" choice picker
-- Need some way to add options to existing lists (for homebrew and bending the rules)
+- ~~Need some way to add options to existing lists (for homebrew)~~ (usermods: `add`); for bending the rules, still to do
 - One component for an option's text ("**Name**: description (tags)"), now rendered separately in `ChooseRule`, `ViewFeature`, `Move` and `EditFeature`
 - Save/export options (`toSaved` has them; nothing sets them yet): the playbook as a reference (default) or a full copy; omit `computed` (the app recomputes it by replaying the sheet) for a smaller file
 - `ViewMoves`: the moves section is still inline in `ViewHunter`; match `EditMoves` and the other `View*` sections
@@ -93,7 +93,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 
 # Later
 
-- Usermods: replacing other parts (a section, e.g. `@starting_gear`); `add`: an option in any list, written as that list would hold it (first: a homebrew boon with a custom ratings line)
+- Usermods: replacing other parts (a section, e.g. `@starting_gear`)
 - Keeper view: several hunters on one page (`provideHunter` per hunter)
 - Google Drive sync
 - Share by URL? (using a compressed, minified hunter json as a URL param)

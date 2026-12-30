@@ -202,17 +202,30 @@
       "additionalProperties": false
     },
     "usermod": {
-      "description": "A change to the hunter's playbook. `replace`: the part it names goes, and what `with` gives takes its place (its grants and rules with it).",
-      "type": "object",
-      "properties": {
-        "replace": { "description": "What's replaced: a getting_started step (`@getting_started.gear`) or an item (a move, gear...)", "$ref": "#/$defs/ref_path" },
-        "with": {
-          "description": "What replaces it, of the same kind: a reference, or a rule offering several",
-          "anyOf": [{ "$ref": "#/$defs/ref_path" }, { "$ref": "#/$defs/replaceWith" }]
+      "description": "A change to the hunter's playbook. `replace`: the part it names goes, and what `with` gives takes its place (its grants and rules with it). `add`: one more option in the list `to` names.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "replace": { "description": "What's replaced: a getting_started step (`@getting_started.gear`) or an item (a move, gear...)", "$ref": "#/$defs/ref_path" },
+            "with": {
+              "description": "What replaces it, of the same kind: a reference, or a rule offering several",
+              "anyOf": [{ "$ref": "#/$defs/ref_path" }, { "$ref": "#/$defs/replaceWith" }]
+            }
+          },
+          "required": ["replace", "with"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "to": { "description": "The list it's added to: anything in the hunter's playbook with `options`", "$ref": "#/$defs/ref_path" },
+            "add": { "description": "The option, written as that list holds its own", "type": ["string", "object"] }
+          },
+          "required": ["to", "add"],
+          "additionalProperties": false
         }
-      },
-      "required": ["replace", "with"],
-      "additionalProperties": false
+      ]
     },
     "replaceWith": {
       "description": "What can replace a part: `from` offers what's inside the parts it names, as in a pick; `one_of` offers the parts it names, themselves (`@*.getting_started.gear`).",

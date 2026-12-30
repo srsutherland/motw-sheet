@@ -67,7 +67,8 @@ const withoutEmptyWriteIns = (node) => {
  */
 const toSaved = (hunter, { playbookRef = true, computed = true } = {}) => {
     // eslint-disable-next-line no-unused-vars
-    const { playbook, updated, ...own } = withoutEmptyWriteIns(JSON.parse(JSON.stringify(hunter)));
+    const { base_playbook: playbook, updated, ...own } = withoutEmptyWriteIns(
+        JSON.parse(JSON.stringify(hunter)));
     const saved = {};
     for (const [key, value] of Object.entries(own)) {
         saved[key] = value;

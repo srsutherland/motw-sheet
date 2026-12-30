@@ -19,6 +19,23 @@
       "usermods": [
         { "replace": "@getting_started.gear", "with": { "one_of": "@*.getting_started.gear", "count": 1 } }
       ]
+    },
+    {
+      "id": "custom_ratings",
+      "name": "Custom starting ratings",
+      "description": "Set each rating yourself, instead of picking a line.",
+      "usermods": [
+        {
+          "to": "@ratings_base",
+          "add": {
+            "charm": [-1, 0, 1, 2],
+            "cool": [-1, 0, 1, 2],
+            "sharp": [-1, 0, 1, 2],
+            "tough": [-1, 0, 1, 2],
+            "weird": [-1, 0, 1, 2]
+          }
+        }
+      ]
     }
   ]
 }

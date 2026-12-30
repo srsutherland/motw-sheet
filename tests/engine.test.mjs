@@ -456,11 +456,50 @@ ust = S.hunterState(ud);
 check('usermod: an item replaced by another playbook\'s', ust.gear.map((x) => x.node.name), ['Flak vest']);
 check('usermod: only the same kind is offered', S.candidatesOf({ replace: '@getting_started.gear', with: { from: '@*.starting_gear', count: 1 } }, ud.playbook, armourSwap), []);
 
+// `add`: options a boon puts in the playbook's lists
+const customRatings = homebrew.options.find((x) => x.id === 'custom_ratings');
+for (const playbook of playbooks) {
+    const hunter = new Hunter(playbook, 'New');
+    const before = hunter.playbook.ratings_base.options.length;
+    hunter.boons.push({ boon: customRatings });
+    check(`add: a custom ratings line, ${playbook.name}`, [hunter.playbook.ratings_base.options.length - before, validate('playbook.schema.json', hunter.playbook)], [1, []]);
+}
+const ua = new Hunter(playbooks.find((x) => x.id === pr), 'Robin');
+const own = ua.playbook;
+check('paths: a root object without an id goes by its key', [D.pathOf(own.ratings_base, own), D.resolve('@ratings_base', own) === own.ratings_base], [`${pr}.ratings_base`, true]);
+const newMove = { type: 'move', name: 'House Rule', description: 'Once per mystery.', effects: [{ rating: 'cool', add: 1 }] };
+const houseRules = { boon: { name: 'House rules', description: '...', usermods: [{ to: '@moves', add: newMove }, { to: '@look.face', add: 'mismatched' }] } };
+check('add: nothing on the hunter\'s side', S.makeUsermodRecords(own, houseRules.boon), null);
+ua.boons.push(houseRules);
+check('add: in the lists', [ua.playbook.moves.options.at(-1), ua.playbook.look.options.find((x) => x.id === 'face').options.at(-1)], [newMove, 'mismatched']);
+check('add: the hunter\'s own copy unchanged', [ua.base_playbook === own, own.moves.options.includes(newMove)], [true, false]);
+check('add: the same playbook until the boons change', ua.playbook === ua.playbook, true);
+const moveRule = D.optionsOf('@moves', ua.playbook).find((o) => o.node === newMove);
+check('add: offered like any option', [moveRule.path, moveRule.written], [`${pr}.moves.house_rule`, '@house_rule']);
+const uaMoves = S.choiceSet(ua.getting_started.moves, stepIn(own, 'moves'), 0);
+S.toggleChoice(uaMoves, moveRule);
+const houseRule = () => S.hunterState(ua).moves.some((x) => x.node.name === 'House Rule');
+check('add: picked', [houseRule(), S.hunterState(ua).ratings.cool], [true, 1]);
+check('add: saved without it in the playbook', [toSaved(ua).playbook, toSaved(ua, { playbookRef: false }).playbook.moves.options.length], [`@${pr}`, own.moves.options.length]);
+check('add: loaded', S.hunterState(Hunter.fromJSON(JSON.parse(JSON.stringify(toSaved(ua))))).ratings.cool, 1);
+ua.boons.pop();
+check('add: boon gone, the pick kept but does nothing', [uaMoves.chosen, houseRule(), S.leadsToOption('@house_rule', D.optionsOf('@moves', ua.playbook))], [['@house_rule'], false, false]);
+ua.boons.push(houseRules);
+check('add: boon back, so is the pick', houseRule(), true);
+// an improvement
+ua.level = 1;
+ua.boons.push({ boon: { name: 'Training', description: '...', usermods: [{ to: '@improvements.basic', add: { id: 'training', description: 'Get +1 Weird', effects: [{ rating: 'weird', add: 1 }] } }] } });
+ua.improvements.push('@improvements.basic.training');
+check('add: an improvement', [S.hunterState(ua).ratings.weird, S.unspentImprovements(ua)], [1, 0]);
+ua.boons.pop();
+check('add: an improvement whose boon is gone costs nothing', S.unspentImprovements(ua), 1);
+ua.boons.push({ boon: { name: 'Training', description: '...', usermods: [{ to: '@improvements.basic', add: { id: 'training', description: 'Get +1 Weird', effects: [{ rating: 'weird', add: 1 }] } }] } });
+
 // Saved hunters against schema/hunter.schema.json: fresh ones, and the ones built above
 for (const playbook of playbooks) {
     check(`schema: new ${playbook.name}`, validate('hunter.schema.json', toSaved(new Hunter(playbook, 'New'))), []);
 }
-for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p], ['Divine', d], ['with boons', bd], ['with a custom boon', bp], ['with a step replaced', us], ['with an item replaced', ud]]) {
+for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p], ['Divine', d], ['with boons', bd], ['with a custom boon', bp], ['with a step replaced', us], ['with an item replaced', ud], ['with options added', ua]]) {
     check(`schema: built ${label}`, validate('hunter.schema.json', JSON.parse(JSON.stringify(toSaved(hunter)))), []);
 }
 check('schema: full, no computed', validate('hunter.schema.json', JSON.parse(JSON.stringify(full))), []);
@@ -625,6 +664,14 @@ const conditionsOf = (p) => p.getting_started.steps.flatMap((step) => rulesOf(st
 const conditions = playbooks.flatMap(conditionsOf);
 check('requires: every reference leads somewhere', [conditions.length, conditions.filter(([, found]) => !found)], [4, []]);
 const { readCustomBoon } = await load('/src/Validate.js');
+const addition = async (to, add) => (await readCustomBoon(JSON.stringify({ name: 'X', description: 'x', usermods: [{ to, add }] }), own)).errors[0] ?? null;
+check('custom boon: options added, of the list\'s own shape', [
+    await addition('@moves', newMove), await addition('@look.face', 'mismatched'),
+    await addition('@moves', '@the_divine.moves.smite'), await addition('@ratings_base', 'high'), await addition('@look.face', newMove), await addition('@moves', { nome: 'Typo' }),
+], [null, null, 'usermods: @moves can\'t hold this option', 'usermods: @ratings_base can\'t hold this option', 'usermods: @look.face can\'t hold this option', 'usermods: @moves can\'t hold this option']);
+check('custom boon: options that can\'t be added', [
+    await addition('@nowhere', 'x'), await addition('@harm', 'x'), await addition('@the_divine.moves', newMove), await addition('@moves', '@nowhere'), await addition('@moves', { ...newMove, name: 'Unfazeable' }),
+], ['usermods: no list in your playbook at @nowhere', 'usermods: no list in your playbook at @harm', 'usermods: no list in your playbook at @the_divine.moves', 'usermods: nothing at @nowhere', 'usermods: @moves already has unfazeable']);
 const conditional = (ref) => readCustomBoon(JSON.stringify({
     name: 'If', description: '', choose: { from: '@moves', verb: 'pick', count: 1, requires: { has_any: [ref] } },
 }), initiate.playbook).then(({ errors }) => errors);

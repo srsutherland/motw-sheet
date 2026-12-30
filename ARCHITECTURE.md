@@ -53,7 +53,8 @@ Hunter (choices, stored) ──> HunterState.js (replays choices) ──> comput
         └──── Storage.js (localStorage, import/export, `computed` in saved files) <──┘ (autosave)
 ```
 
-- A hunter stores only choices and plain values; ratings, moves, gear and features are computed by replaying `getting_started` step by step, then boons, then each improvement in the order taken, then the choices on gained items; boons' usermods swap parts of the playbook as it's replayed
+- A hunter stores only choices and plain values; ratings, moves, gear and features are computed by replaying `getting_started` step by step, then boons, then each improvement in the order taken, then the choices on gained items; boons' usermods swap parts of the playbook as it's replayed (`replace`)
+- `hunter.playbook`, the one to read, is the hunter's copy (`base_playbook`) with the options boons `add` (`PlaybookData.js`: `withAdditions`); the copy itself isn't changed
 - The hunter keeps its own copy of its playbook; references resolve against that copy first. Saved as a reference to the playbook file by default (loaded as a copy of it), or as the copy ("full" format)
 
 ## 3. Core Components

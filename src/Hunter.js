@@ -1,5 +1,5 @@
 import { files } from '@/Playbooks';
-import { resolve } from '@/PlaybookData';
+import { resolve, withAdditions } from '@/PlaybookData';
 import { upgradeSave } from '@/SaveUpgrade';
 
 // Date of the last breaking change to the hunter format (0.1.yyyy.mm.dd, plus .1, .2...
@@ -29,6 +29,14 @@ const makeChoices = (holder) => {
 // A pick or grant with its own choices (Practitioner, Tools and Techniques) is stored as
 // { ref, chosen }; anything else is just its reference, a string.
 const makeRecord = (ref, node) => (node?.choose ? { ref, ...makeChoices(node) } : ref);
+
+// Stored references: a string ("@third_eye"), or a record with something attached:
+// { ref, chosen }, { ref, cost }, or free text { ref: "@textbox", text }.
+const refOf = (stored) => (typeof stored === 'string' ? stored : stored?.ref);
+
+// A boon's definition: stored in full (`boon`: homebrew, custom JSON), or the one it refers to
+// ("@the_professional.boons.hired_by_the_agency").
+const boonOf = (playbook, taken) => taken?.boon ?? resolve(refOf(taken), playbook);
 
 // A playbook's getting_started steps
 const stepsOf = (playbook) => playbook?.getting_started?.steps ?? [];
@@ -63,7 +71,8 @@ class Hunter {
     schema_version = SCHEMA_VERSION;
     uid = undefined;
     created = ''; // ISO timestamp; "updated" is added when saved (Storage.js)
-    playbook = undefined; // the hunter's own, modifiable copy (saved as a reference by default)
+    // the hunter's own, modifiable copy (saved as `playbook`, a reference by default)
+    base_playbook = undefined;
     playbook_name = '';
     playbook_updated = ''; // the playbook's "updated" date when this hunter was made
     name = '';
@@ -84,7 +93,7 @@ class Hunter {
     constructor(playbook, name) {
         this.uid = crypto.randomUUID();
         this.created = new Date().toISOString();
-        this.playbook = copyOf(playbook);
+        this.base_playbook = copyOf(playbook);
         this.playbook_name = playbook.name;
         this.playbook_updated = playbook.updated ?? '';
         if (name) {
@@ -101,20 +110,28 @@ class Hunter {
             return null;
         }
         // computed: for readers of the file, recomputed here; $schema: for editors
-        const { computed, $schema, ...stored } = data; // eslint-disable-line no-unused-vars
+        // eslint-disable-next-line no-unused-vars
+        const { computed, $schema, playbook, ...stored } = data;
         const hunter = Object.assign(Object.create(Hunter.prototype), stored);
         // saved as a reference to its file ("@the_spellslinger"): a copy of that file
-        if (typeof hunter.playbook === 'string') {
-            const file = files.get(hunter.playbook.slice(1));
+        hunter.base_playbook = playbook;
+        if (typeof playbook === 'string') {
+            const file = files.get(playbook.slice(1));
             if (!file) {
-                throw new Error(`Unknown playbook ${hunter.playbook}`);
+                throw new Error(`Unknown playbook ${playbook}`);
             }
-            hunter.playbook = copyOf(file);
+            hunter.base_playbook = copyOf(file);
         }
         // an improvement or boon still being picked when the page was closed
         hunter.improvements = hunter.improvements.filter((taken) => !taken?.pending);
         hunter.boons = (hunter.boons ?? []).filter((taken) => !taken?.pending);
         return hunter;
+    }
+
+    // The playbook as the hunter's boons change it (what they `add`): the one to read
+    get playbook() {
+        return withAdditions(this.base_playbook, (this.boons ?? [])
+            .flatMap((taken) => boonOf(this.base_playbook, taken)?.usermods ?? []));
     }
 
     get harm_max() {
@@ -137,5 +154,5 @@ class Hunter {
 
 export {
     Hunter, SCHEMA_VERSION, asList, rulesOf, makeChoices, makeRecord, stepsOf, makeStepRecord,
-    hunterTitle,
+    hunterTitle, refOf, boonOf,
 };

@@ -119,8 +119,9 @@ import { asList, makeRecord, rulesOf } from '@/Hunter';
 import { useHunter, useHunterState, usePageText } from '@/HunterContext';
 import { TEXTBOX, lookup, optionsOf, pathOf, refPath, resolve } from '@/PlaybookData';
 import {
-    addTextChoice, advancesBasicMoves, choiceSet, countOf, fillFirst, headingOf, isText, overMax,
-    pickRecord, refOf, removeChoice, setReplacement, toggleChoice, toggleReplaced, verbOf,
+    addTextChoice, advancesBasicMoves, choiceSet, countOf, fillFirst, headingOf, isText,
+    leadsToOption, makeRoom, overMax, pickRecord, refOf, removeChoice, setReplacement,
+    toggleChoice, toggleReplaced, verbOf,
 } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 import MoveDetails from '../shared/MoveDetails.vue';
@@ -219,7 +220,9 @@ const groups = computed(() => {
     return list;
 });
 
-const chosen = computed(() => parts.value.flatMap(({ set }) => set?.chosen ?? []));
+const chosenIn = (set) => (set?.chosen ?? [])
+    .filter((choice) => leadsToOption(choice, options.value));
+const chosen = computed(() => parts.value.flatMap(({ set }) => chosenIn(set)));
 // "3", "up to 1" (`"min": 0`, optional), "1 or 2", "at least 2" (as many as there are)
 const countLabel = computed(() => {
     const max = count.value;
@@ -237,9 +240,15 @@ const countLabel = computed(() => {
 });
 const remaining = computed(() => Math.max(0, minimum.value - chosen.value.length));
 
-// The choice set a new choice goes in: the first with room (bending the rules: the rule's own)
-const openSet = () => (parts.value
-    .find(({ rule, set }) => set && set.chosen.length < countOf(rule)) ?? props).set;
+// The rule whose choice set a new choice goes in: the first with room (bending the rules: this)
+const openPart = () => (parts.value
+    .find(({ rule, set }) => set && chosenIn(set).length < countOf(rule)) ?? props);
+
+// Add a choice to it: `add(set)`
+const addTo = ({ rule, set }, add) => {
+    makeRoom(set, countOf(rule), options.value);
+    return add(set);
+};
 
 const recordOf = (entry) => parts.value.map(({ set }) => pickRecord(set, entry.written))
     .find(Boolean) ?? null;
@@ -341,8 +350,8 @@ const toggle = (entry) => {
     const kept = unpicked.get(set);
     const holding = parts.value.find((part) => part.set.chosen
         .some((choice) => refOf(choice) === entry.written));
-    const target = holding?.set ?? openSet();
-    const removed = toggleChoice(target, entry, kept.get(entry.written));
+    const pick = (into) => toggleChoice(into, entry, kept.get(entry.written));
+    const removed = holding ? pick(holding.set) : addTo(openPart(), pick);
     if (removed) {
         kept.set(entry.written, toRaw(removed));
         fillFirst(parts.value);
@@ -382,7 +391,10 @@ const unreplaceText = (entry) => {
 
 const onlyTextboxes = computed(() => entries.value.every((entry) => entry.textbox));
 
-const checkText = (entry, text) => addedBy.set(entry.key, addTextChoice(openSet(), text));
+const checkText = (entry, text) => {
+    const choice = addTo(openPart(), (set) => addTextChoice(set, text));
+    addedBy.set(entry.key, choice);
+};
 
 const removeText = (entry) => {
     const text = textChoices.value.get(entry.key);

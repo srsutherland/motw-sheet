@@ -1,25 +1,62 @@
 // A boon written by hand (custom JSON): checked against the format (schema/), and that its
 // references lead somewhere. The validator and the schemas load on first use.
+import { toRaw } from 'vue';
 import { asList, rulesOf } from '@/Hunter';
 import { candidatesOf, kindOf } from '@/HunterState';
-import { leadsSomewhere, optionsOf, resolve } from '@/PlaybookData';
+import {
+    TEXTBOX, idOf, leadsSomewhere, lookup, optionsOf, pathOf, resolve, withAdditions,
+} from '@/PlaybookData';
 
-let boonValidator = null;
+let validators = null;
 
 /**
- * The schema validator for a boon (common.schema.json#/$defs/boon).
- * @returns {Promise<Function>} ajv's validate function
+ * The schema validators for a boon and for a whole playbook.
+ * @returns {Promise<{ boon: Function, playbook: Function }>} ajv's validate functions
  */
-const loadBoonValidator = async () => {
-    const [{ default: Ajv2020 }, { default: addFormats }, common] = await Promise.all([
+const loadValidators = async () => {
+    const [{ default: Ajv2020 }, { default: addFormats }, common, playbook] = await Promise.all([
         import('ajv/dist/2020'),
         import('ajv-formats'),
         import('../schema/common.schema.json'),
+        import('../schema/playbook.schema.json'),
     ]);
     const ajv = new Ajv2020({ allErrors: true });
     addFormats(ajv, ['date', 'date-time']);
     ajv.addSchema(common.default);
-    return ajv.getSchema('common.schema.json#/$defs/boon');
+    ajv.addSchema(playbook.default);
+    return {
+        boon: ajv.getSchema('common.schema.json#/$defs/boon'),
+        playbook: ajv.getSchema('playbook.schema.json'),
+    };
+};
+
+const messagesOf = (errors) => errors.map((e) => `${e.instancePath || '/'}: ${e.message}`
+    + (e.params?.additionalProperty ? ` (${e.params.additionalProperty})` : ''));
+
+/**
+ * What's wrong with an `add` usermod: its list has to be there, and hold options like it. The
+ * playbook with the option added is checked against the playbook schema.
+ * @param {object} usermod - { to, add }
+ * @param {object} playbook - the playbook it adds to
+ * @returns {string[]}
+ */
+const errorsInAddition = ({ to, add }, playbook) => {
+    const list = resolve(to, playbook);
+    const added = withAdditions(playbook, [{ to, add }]);
+    if (!list?.options || added === toRaw(playbook)) {
+        return [`usermods: no list in your playbook at ${to}`];
+    }
+    if (typeof add === 'string' && add !== TEXTBOX && add.startsWith('@')
+        && !resolve(add, playbook)) {
+        return [`usermods: nothing at ${add}`];
+    }
+    const id = typeof add === 'object' && idOf(add);
+    if (list.options.includes(add) || (id && lookup(`${pathOf(list, playbook)}.${id}`, playbook))) {
+        return [`usermods: ${to} already has ${id || add}`];
+    }
+    return validators.playbook(added)
+        ? []
+        : [`usermods: ${to} can't hold this option`, ...messagesOf(validators.playbook.errors)];
 };
 
 /**
@@ -35,12 +72,9 @@ const readCustomBoon = async (text, playbook) => {
     } catch (e) {
         return { errors: [`Not JSON: ${e.message}`] };
     }
-    boonValidator ??= await loadBoonValidator();
-    if (!boonValidator(boon)) {
-        return {
-            errors: boonValidator.errors.map((e) => `${e.instancePath || '/'}: ${e.message}`
-                + (e.params?.additionalProperty ? ` (${e.params.additionalProperty})` : '')),
-        };
+    validators ??= await loadValidators();
+    if (!validators.boon(boon)) {
+        return { errors: messagesOf(validators.boon.errors) };
     }
     const errors = [];
     for (const ref of asList(boon.grant)) {
@@ -59,6 +93,10 @@ const readCustomBoon = async (text, playbook) => {
         }
     }
     for (const usermod of boon.usermods ?? []) {
+        if (usermod.to !== undefined) {
+            errors.push(...errorsInAddition(usermod, playbook));
+            continue;
+        }
         const target = resolve(usermod.replace, playbook, boon);
         if (!target) {
             errors.push(`usermods: nothing at ${usermod.replace}`);

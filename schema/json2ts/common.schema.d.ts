@@ -208,15 +208,24 @@ export interface Boon {
  * A change to the hunter's playbook.
  * `replace`: the part it names goes, and what `with` gives takes its place (its grants and rules
  * with it).
+ * `add`: one more option in the list `to` names.
  */
-export interface Usermod {
-  /**
-   * What's replaced: a getting_started step (`@getting_started.gear`) or an item (a move, gear...)
-   */
-  replace: RefPath;
-  /** What replaces it, of the same kind: a reference, or a rule offering several */
-  with: RefPath | ReplaceWith;
-}
+export type Usermod =
+  | {
+      /**
+       * What's replaced: a getting_started step (`@getting_started.gear`) or an item (a move,
+       * gear...)
+       */
+      replace: RefPath;
+      /** What replaces it, of the same kind: a reference, or a rule offering several */
+      with: RefPath | ReplaceWith;
+    }
+  | {
+      /** The list it's added to: anything in the hunter's playbook with `options` */
+      to: RefPath;
+      /** The option, written as that list holds its own */
+      add: string | {};
+    };
 
 /**
  * What can replace a part: `from` offers what's inside the parts it names, as in a pick;

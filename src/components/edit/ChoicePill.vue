@@ -15,8 +15,9 @@ import { computed, toRaw } from 'vue';
 import { rulesOf } from '@/Hunter';
 import { useHunter, useHunterState } from '@/HunterContext';
 import {
-    choiceSet, chosenFor, chosenForRule, countOf, labelOf, pickRecord, verbOf,
+    choiceSet, chosenFor, chosenForRule, countOf, labelOf, leadsToOption, pickRecord, verbOf,
 } from '@/HunterState';
+import { optionsOf } from '@/PlaybookData';
 import ChooseRule from './ChooseRule.vue';
 import PillPopup from './PillPopup.vue';
 
@@ -47,6 +48,9 @@ const labels = computed(() => chosenForRule(base.value, props.holder, props.reco
         return own.length ? `${labelOf(entry)} (${own.join(', ')})` : labelOf(entry);
     }));
 
-const unmet = computed(() => (set.value?.chosen ?? []).length
-    < (rule.value.min ?? countOf(rule.value)));
+const unmet = computed(() => {
+    const options = optionsOf(rule.value.from, base.value, props.holder);
+    const chosen = (set.value?.chosen ?? []).filter((choice) => leadsToOption(choice, options));
+    return chosen.length < (rule.value.min ?? countOf(rule.value));
+});
 </script>

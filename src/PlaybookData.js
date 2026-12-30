@@ -19,7 +19,8 @@ const idOf = (node) => node.id ?? (node.name ? slug(node.name) : null);
 const PLACEABLE = new Set(['move', 'basic_move', 'feature', 'gear']);
 
 // Per data file (or hunter's copy of a playbook): path -> node, and node -> path.
-// Paths follow ids, not JSON keys: "the_spellslinger.combat_magic.bases.blast"
+// Paths follow ids, not JSON keys: "the_spellslinger.combat_magic.bases.blast". (An object at
+// the root without an id goes by its key: "the_spellslinger.ratings_base".)
 const indexes = new WeakMap();
 
 const indexOf = (root) => {
@@ -29,7 +30,7 @@ const indexOf = (root) => {
         return index;
     }
     index = { byPath: new Map(), pathOf: new WeakMap() };
-    const walk = (node, path) => {
+    const walk = (node, path, key) => {
         if (Array.isArray(node)) {
             node.forEach((child) => walk(child, path));
             return;
@@ -37,15 +38,15 @@ const indexOf = (root) => {
         if (!node || typeof node !== 'object') {
             return;
         }
-        const id = node === root ? root.id : idOf(node);
+        const id = node === root ? root.id : idOf(node) ?? key;
         if (id) {
             path = path ? `${path}.${id}` : id;
             index.byPath.set(path, node);
             index.pathOf.set(node, path);
         }
-        for (const value of Object.values(node)) {
+        for (const [name, value] of Object.entries(node)) {
             if (typeof value === 'object') {
-                walk(value, path);
+                walk(value, path, node === root ? name : undefined);
             }
         }
     };
@@ -182,6 +183,54 @@ const optionsOf = (ref, root, self) => {
     return entries;
 };
 
+// A copy of a playbook (or a part of it) with one more option in a list. Only what holds the
+// list is copied; the rest is shared.
+const withOption = (node, list, option) => {
+    if (node === list) {
+        return { ...node, options: [...node.options, option] };
+    }
+    if (!node || typeof node !== 'object') {
+        return node;
+    }
+    const entries = Object.entries(node);
+    const copies = entries.map(([, value]) => withOption(value, list, option));
+    if (copies.every((copy, i) => copy === entries[i][1])) {
+        return node;
+    }
+    return Array.isArray(node)
+        ? copies
+        : Object.fromEntries(entries.map(([key], i) => [key, copies[i]]));
+};
+
+// Playbook -> its last { usermods, result }: the same object until the usermods change
+const additions = new WeakMap();
+
+/**
+ * A playbook with what usermods `add` to its lists (docs/Schema Notes.md: "Usermods"). The
+ * playbook itself isn't changed.
+ * @param {object} playbook
+ * @param {object[]} usermods - of any kind
+ * @returns {object} the playbook itself, if nothing is added
+ */
+const withAdditions = (playbook, usermods) => {
+    const base = toRaw(playbook);
+    const adding = usermods.map(toRaw).filter((usermod) => usermod.to !== undefined);
+    if (!adding.length) {
+        return base;
+    }
+    const last = additions.get(base);
+    if (last?.usermods.length === adding.length
+        && last.usermods.every((usermod, i) => usermod === adding[i])) {
+        return last.result;
+    }
+    const result = adding.reduce((so_far, { to, add }) => {
+        const list = resolve(to, so_far);
+        return list?.options ? withOption(so_far, list, add) : so_far;
+    }, base);
+    additions.set(base, { usermods: adding, result });
+    return result;
+};
+
 // "@..." in an on_edit / on_view override stands for the object's own value.
 const SPLICE = '@...';
 
@@ -197,7 +246,6 @@ const onPage = (node, key, page) => {
 };
 
 export {
-    TEXTBOX, PLACEABLE, SPLICE, onPage,
-    slug, idOf, indexOf, lookup, basicMoveNamed, pathOf, refPath, resolve, leadsSomewhere,
-    isContainer, optionsOf,
+    TEXTBOX, PLACEABLE, SPLICE, onPage, slug, idOf, indexOf, lookup, basicMoveNamed, pathOf,
+    refPath, resolve, leadsSomewhere, withAdditions, isContainer, optionsOf,
 };

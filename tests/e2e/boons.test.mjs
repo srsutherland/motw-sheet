@@ -115,6 +115,44 @@ await box(dialog, 'Flaming sword').check();
 await dialog.getByRole('button', { name: 'Done' }).click();
 check('edit: the button shows the change', await boonPill.allInnerTexts(), ['The Divine (Flaming sword)']);
 
+// Options added to the playbook's lists: a custom ratings line, then a move of one's own
+await newHunter('the_professional', 'Robin');
+const ratingLines = page.locator('#edit-ratings .line');
+const plainLines = await ratingLines.count();
+const boonNames = () => boons.locator('.boon > p > strong').allInnerTexts();
+await boons.getByRole('button', { name: 'Add a boon' }).click();
+await dialog.getByRole('button', { name: /^Custom starting ratings/ }).click();
+check('add: taken at once, one more line', [await boonNames(), await ratingLines.count() - plainLines], [['Custom starting ratings'], 1]);
+await ratingLines.last().getByRole('radio').check();
+for (const [name, value] of [['Charm', '2'], ['Cool', '-1'], ['Sharp', '0'], ['Tough', '1'], ['Weird', '2']]) {
+    await ratingLines.last().getByRole('combobox', { name }).selectOption(value);
+}
+check('add: ratings set', await page.locator('.current-ratings').innerText(), 'Charm+2, Cool-1, Sharp=0, Tough+1, Weird+2');
+
+const moves = section('Moves');
+const houseRules = JSON.stringify({ name: 'House rules', description: 'A new move.', usermods: [{ to: '@moves', add: { type: 'move', name: 'House Rule', description: 'Once per mystery.' } }] });
+const addHouseRules = async () => {
+    await boons.getByRole('button', { name: 'Add a boon' }).click();
+    await custom.fill(houseRules);
+    await dialog.getByRole('button', { name: 'Add custom boon' }).click();
+    await dialog.waitFor({ state: 'detached' });
+};
+const status = async () => (await moves.locator('.choose-rule > .status').first().innerText()).trim();
+const before = await status();
+await addHouseRules();
+await box(moves, 'House Rule').check();
+const after = await status();
+check('add: a move, picked like any other', [before !== after, await box(moves, 'House Rule').isChecked()], [true, true]);
+page.once('dialog', (d) => d.accept());
+await boons.getByTitle('Remove').last().click();
+check('add: boon removed, its move with it', [await box(moves, 'House Rule').count(), await status()], [0, before]);
+await addHouseRules();
+check('add: boon back, so is the pick', [await box(moves, 'House Rule').isChecked(), await status()], [true, after]);
+await page.getByRole('button', { name: 'Save' }).click();
+await page.waitForURL(/\?view=/);
+await page.reload();
+check('add: view', [(await viewMoves()).includes('House Rule'), (await page.locator('.stat-bubble').allInnerTexts()).map((t) => t.trim())], [true, ['2', '-1', '0', '1', '2']]);
+
 check('console errors', errors, []);
 await browser.close();
 finish();
