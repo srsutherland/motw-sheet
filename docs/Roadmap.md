@@ -46,6 +46,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
    - ~~Validation (ajv): `npm run test:schema`~~
 - Remove the save upgrade steps from 2026 formats (`SaveUpgrade.js`, deprecated) in 2027
 - Remaining core playbooks
+- Tome of Foes playbooks: the Snoop and the Gumshoe first
 - Backend cleanup (after the remaining playbooks)
    - Settle the schema: what "optional" means: a liberal loader vs the schema's "proper" shape; some notation for the difference
    - Discuss moving some logic to the model (mirror the schema in code)
