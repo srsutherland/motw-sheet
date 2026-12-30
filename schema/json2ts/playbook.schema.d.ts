@@ -17,7 +17,7 @@ import type {
   PageOverride,
   Paragraphs,
   PlainText,
-  Ratings,
+  RatingsLine,
   RefTextbox,
   Reference,
   Requires,
@@ -75,7 +75,7 @@ export interface Playbook {
      *
      * @minItems 1
      */
-    options: Ratings[];
+    options: RatingsLine[];
   };
   /** Introductions section */
   introductions?: Text;

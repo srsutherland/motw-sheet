@@ -60,7 +60,7 @@
       "type": "object",
       "properties": {
         "heading": { "description": "Heading text displayed before the options", "type": "string" },
-        "options": { "description": "List of options to choose from", "type": "array", "items": { "$ref": "common.schema.json#/$defs/ratings" }, "minItems": 1 }
+        "options": { "description": "List of options to choose from", "type": "array", "items": { "$ref": "common.schema.json#/$defs/ratingsLine" }, "minItems": 1 }
       },
       "required": ["options"],
       "additionalProperties": false

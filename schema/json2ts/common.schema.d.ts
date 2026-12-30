@@ -88,7 +88,7 @@ export type SchemaVersion = `0.1.${string}`;
 export type Rating = "charm" | "cool" | "sharp" | "tough" | "weird";
 
 /**
- * A ratings line: one value per rating.
+ * A hunter's ratings: one value per rating.
  */
 export interface Ratings {
   charm: number;
@@ -97,6 +97,23 @@ export interface Ratings {
   tough: number;
   weird: number;
 }
+
+/**
+ * A ratings line to pick: a number per rating.
+ * In a custom line, the ratings the player sets have a list of the numbers to pick from.
+ */
+export interface RatingsLine {
+  charm: RatingValue;
+  cool: RatingValue;
+  sharp: RatingValue;
+  tough: RatingValue;
+  weird: RatingValue;
+}
+
+/**
+ * A rating in a line: a number, or the numbers to pick from (custom)
+ */
+export type RatingValue = number | number[];
 
 /**
  * Gear and attack tags, one word each: "2-harm", "close", "+1-armour".

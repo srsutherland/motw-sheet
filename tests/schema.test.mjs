@@ -29,6 +29,12 @@ check('rejects a bad reference', validate('common.schema.json#/$defs/reference',
 const isPath = (ref) => validate('common.schema.json#/$defs/ref_path', ref).length === 0;
 check('@this and @textbox are not paths', ['@this', '@textbox', '@this.x'].map(isPath),
     [false, false, true]);
+const line = { charm: 1, cool: 1, sharp: 2, tough: -1, weird: 0 };
+const lineErrors = (changes) => validate('common.schema.json#/$defs/ratingsLine', { ...line, ...changes }).length;
+check('a ratings line: numbers, or numbers to pick from',
+    [{}, { charm: [-1, 0, 1, 2] }, { charm: [] }, { charm: { min: -1, max: 2 } }]
+        .map(lineErrors).map(Boolean),
+    [false, false, true, true]);
 const sample = json('samples/Dave Johnson the Spell-Slinger.json');
 const hunterErrors = (changes) => validate('hunter.schema.json', { ...sample, ...changes }).length;
 check('rejects a look key that is not an id', hunterErrors({ look: { 'Eyes!': 'x' } }) > 0, true);

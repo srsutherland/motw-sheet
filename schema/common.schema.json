@@ -89,7 +89,7 @@
       "enum": ["charm", "cool", "sharp", "tough", "weird"]
     },
     "ratings": {
-      "description": "A ratings line: one value per rating.",
+      "description": "A hunter's ratings: one value per rating.",
       "type": "object",
       "properties": {
         "charm": { "type": "integer" },
@@ -100,6 +100,26 @@
       },
       "required": ["charm", "cool", "sharp", "tough", "weird"],
       "additionalProperties": false
+    },
+    "ratingsLine": {
+      "description": "A ratings line to pick: a number per rating. In a custom line, the ratings the player sets have a list of the numbers to pick from.",
+      "type": "object",
+      "properties": {
+        "charm": { "$ref": "#/$defs/ratingValue" },
+        "cool": { "$ref": "#/$defs/ratingValue" },
+        "sharp": { "$ref": "#/$defs/ratingValue" },
+        "tough": { "$ref": "#/$defs/ratingValue" },
+        "weird": { "$ref": "#/$defs/ratingValue" }
+      },
+      "required": ["charm", "cool", "sharp", "tough", "weird"],
+      "additionalProperties": false
+    },
+    "ratingValue": {
+      "description": "A rating in a line: a number, or the numbers to pick from (custom)",
+      "anyOf": [
+        { "type": "integer" },
+        { "type": "array", "items": { "type": "integer" }, "minItems": 1, "uniqueItems": true }
+      ]
     },
     "tags": {
       "description": "Gear and attack tags, one word each: \"2-harm\", \"close\", \"+1-armour\".",

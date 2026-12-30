@@ -24,4 +24,4 @@ const ratingLineHtml = (rating) => Object.entries(rating)
         + `<span class="rated"${ratingData(key, value)}>${signed(value)}</span>`)
     .join(', ');
 
-export { ratingData, ratingLineHtml };
+export { ratingData, ratingLineHtml, signed };

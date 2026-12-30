@@ -163,8 +163,19 @@ Limits on a `choose` (exact syntax not final):
 ## Ratings
 
 - Playbooks have `ratings_base`
+- A custom line: a rating with a list has the numbers to pick from; the hunter stores the ones picked
 - Current ratings are computed in `Hunter` (the chosen base + improvements), not stored
 - Remove `h.stats`
+
+```jsonc
+// playbook
+"ratings_base": { "options": [
+  { "charm": 1, "cool": 1, "sharp": 2, "tough": -1, "weird": 0 },
+  { "charm": [-1, 0, 1, 2], "cool": [-1, 0, 1, 2], ... } ] }
+
+// hunter
+"ratings_base": { "charm": 2, "cool": 0, "sharp": 1, "tough": -1, "weird": 1 }
+```
 
 ## Gear
 
@@ -491,6 +502,11 @@ Conventions the code needed that weren't discussed. All used by the app as built
                               "@sect.bad_traditions.obsolete_gear"] } },
   ... ]
 ```
+
+## From implementation (2026-12-30, `custom-ratings-2`)
+
+- Custom ratings start from the line picked before (each at the nearest number on offer), or from 0
+- Numbers that fit both a plain line and a custom one: the plain line is shown as picked
 
 # Open questions
 

@@ -93,7 +93,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 
 # Later
 
-- Usermods: replacing other parts (a section, e.g. `@starting_gear`); other kinds (e.g. appending an item to a list)
+- Usermods: replacing other parts (a section, e.g. `@starting_gear`); `add`: an option in any list, written as that list would hold it (first: a homebrew boon with a custom ratings line)
 - Keeper view: several hunters on one page (`provideHunter` per hunter)
 - Google Drive sync
 - Share by URL? (using a compressed, minified hunter json as a URL param)
