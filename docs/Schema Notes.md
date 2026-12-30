@@ -32,6 +32,7 @@ Sections: **Decided** (with where it was decided), **Needs** (from the playbook 
 - Auto-assigned by default (from the name); an explicit `"id"` overrides
 - Things without a name: case by case
    - The Professional's granted move: named Deal with the Agency (its advanced improvement calls it that)
+   - The Initiate's granted move: named Good Standing
 - Improvement ids: explicit, short, unique across *all* improvement lists (not just within one)
    - e.g. `more_combat_magic`, `more_combat_magic_2`, `advanced_basic_1`, `cross_off_tt`
    - Mythic improvements are prefixed `mythic_`
@@ -471,6 +472,26 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - An improvement that picks from a feature ("Gain another option for your haven") can't be taken until the hunter has that feature, or gets it with the improvement (`grant`)
 - Mythic improvements include the haven option (as the Expert's)
 
+## From implementation (2026-12-30, `initiate`)
+
+- `requires` (as on improvement lists) works on a `choose` rule: until it's met, the rule isn't offered and choices already made for it do nothing
+   - `has_any`: at least one of these is the hunter's, picked or gained
+   - A plain-string option goes by its auto id (`"Fighting arts"`: `fighting_arts`)
+- A rule with `requires` and the same `from` and verb as an earlier one adds to its count: one list on the edit page, stored as two rules
+- "You *may* pick two modern weapons": the second is optional (`"min": 0`)
+- The Sect's questions: a sub-list each, with one optional write-in
+- Mentor, Apprentice: a write-in for the name
+
+```jsonc
+// the Initiate's gear: two old-fashioned weapons, a third with the right traditions
+"choose": [
+  { "from": "@starting_gear.old_fashioned", "verb": "pick", "count": 2 },
+  { "from": "@starting_gear.old_fashioned", "verb": "pick", "count": 1,
+    "requires": { "has_any": ["@sect.good_traditions.fighting_arts",
+                              "@sect.bad_traditions.obsolete_gear"] } },
+  ... ]
+```
+
 # Open questions
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?
@@ -478,6 +499,5 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - "A move from another playbook": `@*.moves`?
    - Loading a playbook may mean loading the playbooks it references
    - Before the other 11 playbooks exist in JSON?
-- Initiate gear depends on the Sect's traditions: conditional rule, or the player picks which gear rule applies?
 - Monstrous breed suggestions: presets that fill in choices?
 - The `choose` `replace` verb (the Divine changing their mission): possibly `remove` and `pick`

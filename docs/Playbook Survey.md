@@ -20,7 +20,7 @@ Common to every playbook (unless listed): luck, harm, experience, ratings lines,
 |               | Gear                       | pick 3 monster-slaying weapons |
 | Flake         | Gear                       | 1 normal weapon + 2 hidden weapons |
 | Initiate      | Sect                       | free-text questions; good traditions pick 2, bad traditions pick 1 |
-|               | Gear                       | 3 old-fashioned, or 2 modern, or 2 + 1, *depending on the Sect's traditions* |
+|               | Gear                       | 2 old-fashioned (3 with fighting arts or obsolete gear) + 1 modern (up to 2 with modernised or nifty gadgets) |
 | Monstrous     | Breed                      | free-text decisions (origin, alignment); curse pick 1 (Vulnerability: a substance blank; Pure Drive: pick an emotion from a list) |
 |               | Natural attacks            | a base + an extra, *or* two bases |
 |               | Breed suggestions          | reference only (preset curse + attacks + moves) |
