@@ -39,7 +39,7 @@ await click('.view-harm', 'plus', 3);
 check('harm 3, not unstable', [await filled('.view-harm'), await unstable()], [3, false]);
 await click('.view-harm', 'plus');
 check('harm 4 marks unstable', [await filled('.view-harm'), await unstable()], [4, true]);
-check('divider drawn', (await page.locator('.view-harm .track').innerText()).includes('|'), true);
+check('divider drawn', await page.locator('.view-harm .track .divider').count(), 1);
 await click('.view-harm', 'minus');
 check('healing keeps unstable', [await filled('.view-harm'), await unstable()], [3, true]);
 await page.locator('.view-harm .toggle').click();

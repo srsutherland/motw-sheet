@@ -3,7 +3,14 @@
     <em v-if="start">{{ start }}</em>
     <TrackButton minus @click="change(-1)" />
     <span v-for="i in max" :key="i">
-        <span v-if="i === dividerAt">|</span>
+        <!-- (a vertical line: the free icons have none) -->
+        <FontAwesomeIcon
+            v-if="i === dividerAt"
+            class="divider"
+            :icon="faMinus"
+            :rotation="90"
+            width-auto
+        />
         <TrackBox :filled="model >= i" />
     </span>
     <TrackButton plus @click="change(1)" />
@@ -17,6 +24,8 @@
 // A row of boxes with -/+ buttons, e.g. luck, harm, experience.
 // Knows nothing about hunters; the wrapper component supplies the value and any rules.
 // Pressing - when empty emits `below-min` (experience uses it to level down).
+import { faMinus } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import TrackBox from './TrackBox.vue';
 import TrackButton from './TrackButton.vue';
 
@@ -39,3 +48,10 @@ const change = (amount) => {
     model.value = Math.min(Math.max(model.value + amount, 0), props.max);
 };
 </script>
+
+<style scoped>
+/* (its box is as wide as the line is long) */
+.divider {
+    margin: 0 -0.25em;
+}
+</style>
