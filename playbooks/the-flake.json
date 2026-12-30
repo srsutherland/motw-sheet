@@ -1,0 +1,328 @@
+{
+  "$schema": "../schema/playbook.schema.json",
+  "schema_version": "0.1.2026.12.11",
+  "updated": "2026-12-29",
+  "id": "the_flake",
+  "type": "playbook",
+  "name": "The Flake",
+  "emoji": "📌",
+  "quote": "Everything's connected. But not everyone can see the patterns, and most people don't even look that hard. But me, I can never stop looking deeper. I can never stop seeing the truth. I spot the patterns. That's how I found the monsters, and that's how I help kill them.",
+  "luck": {
+    "max": 7,
+    "special": "**Flake special**: When you spend a point of Luck, pick an aspect of the current situation. The Keeper will tell you what other conspiracies that aspect connects to."
+  },
+  "harm": { "max": 7, "unstable": 4 },
+  "pre_moves": [],
+  "moves": {
+    "id": "moves",
+    "description": "You get all of the basic moves, plus pick three Flake moves:",
+    "options": [
+      {
+        "type": "move",
+        "name": "Connect the Dots",
+        "description": "At the beginning of each mystery, if **you look for the wider patterns** that current events might be part of, roll +Sharp. On a 10+ hold 3, and on a 7-9 hold 1. Spend your hold during the mystery to ask the Keeper any one of the following questions:",
+        "details": [
+          "*Is this person connected to current events more than they are saying?*",
+          "*When and where will the next critical event occur?*",
+          "*What does the monster want from this person?*",
+          "*Is this connected to previous mysteries we have investigated?*",
+          "*How does this mystery connect to the bigger picture?*"
+        ]
+      },
+      {
+        "type": "move",
+        "name": "Crazy Eyes",
+        "description": "You get +1 Weird (max +3).",
+        "effects": [{ "rating": "weird", "add": 1, "max": 3 }]
+      },
+      {
+        "type": "move",
+        "name": "See, It All Fits Together",
+        "description": "You can use Sharp instead of Charm when you [[manipulate someone]]."
+      },
+      {
+        "type": "move",
+        "name": "Suspicious Mind",
+        "description": "If someone lies to you, you know it."
+      },
+      {
+        "type": "move",
+        "name": "Often Overlooked",
+        "description": "When **you act all crazy** to avoid something, roll +Weird. On a 10+ you're regarded as unthreatening and unimportant. On a 7-9, pick one: unthreatening or unimportant. On a miss, you draw lots (but not all) of the attention."
+      },
+      {
+        "type": "move",
+        "name": "Contrary",
+        "description": "When **you seek out and receive someone's honest advice** on the best course of action for you and then do something else instead, mark experience. If you do exactly the opposite of their advice, you also take +1 ongoing on any moves you make pursuing that course."
+      },
+      {
+        "type": "move",
+        "name": "Net Friends",
+        "description": "You know a lot of people on the Internet. When **you contact a net friend to help you** with a mystery, roll +Charm. On a 10+, they're available and helpful—they can fix something, break a code, hack a computer, or get you some special information. On a 7-9, they're prepared to help, but it's either going to take some time or you're going to have to do part of it yourself. On a miss, you burn some bridges."
+      },
+      {
+        "type": "move",
+        "name": "Sneaky",
+        "description": "When **you attack from ambush, or from behind**, inflict +2 harm."
+      }
+    ]
+  },
+  "post_moves": [],
+  "starting_gear": {
+    "id": "starting_gear",
+    "description": "You get one normal weapon and two hidden weapons.",
+    "options": [
+      {
+        "id": "normal",
+        "name": "Normal weapons",
+        "options": [
+          { "type": "gear", "name": ".38 revolver", "tags": ["2-harm", "close", "reload", "loud"] },
+          { "type": "gear", "name": "9mm", "tags": ["2-harm", "close", "loud"] },
+          { "type": "gear", "name": "Hunting rifle", "tags": ["2-harm", "far", "loud"] },
+          { "type": "gear", "name": "Magnum", "tags": ["3-harm", "close", "reload", "loud"] },
+          { "type": "gear", "name": "Shotgun", "tags": ["3-harm", "close", "messy", "loud"] },
+          { "type": "gear", "name": "Big knife", "tags": ["1-harm", "hand"] }
+        ]
+      },
+      {
+        "id": "hidden",
+        "name": "Hidden weapons",
+        "options": [
+          { "type": "gear", "name": "Throwing knives", "tags": ["1-harm", "close", "many"] },
+          { "type": "gear", "name": "Holdout pistol", "tags": ["2-harm", "close", "loud", "reload"] },
+          { "type": "gear", "name": "Garrote", "tags": ["3-harm", "intimate"] },
+          { "type": "gear", "name": "Watchman's flashlight", "tags": ["1-harm", "hand"] },
+          { "type": "gear", "name": "Weighted gloves/brass knuckles", "tags": ["1-harm", "hand"] },
+          { "type": "gear", "name": "Butterfly knife/folding knife", "tags": ["1-harm", "hand"] }
+        ]
+      }
+    ]
+  },
+  "getting_started": {
+    "id": "getting_started",
+    "description": "To make your Flake, first pick a name. Then follow the instructions in this playbook to decide your look, ratings, moves, and gear. Finally, introduce yourself and pick history.",
+    "steps": [
+      {
+        "id": "moves",
+        "choose": { "from": "@moves", "verb": "pick", "count": 3 }
+      },
+      {
+        "id": "gear",
+        "choose": [
+          { "from": "@starting_gear.normal", "verb": "pick", "count": 1 },
+          { "from": "@starting_gear.hidden", "verb": "pick", "count": 2 }
+        ]
+      }
+    ]
+  },
+  "look": {
+    "id": "look",
+    "heading": "Look, pick one from each list:",
+    "options": [
+      {
+        "id": "eyes",
+        "format": "___ eyes",
+        "options": ["wild", "moving", "focused", "searching", "suspicious", "wide", "guarded", "@textbox"]
+      },
+      {
+        "id": "clothes",
+        "format": "___",
+        "options": ["ratty clothes", "casual clothes", "rumpled suit", "neat clothes", "comfortable clothes", "army surplus gear", "@textbox"]
+      }
+    ]
+  },
+  "ratings_base": {
+    "heading": "Ratings, pick one line:",
+    "options": [
+      { "charm": 1, "cool": 1, "sharp": 2, "tough": -1, "weird": 0 },
+      { "charm": 0, "cool": 1, "sharp": 2, "tough": -1, "weird": 1 },
+      { "charm": 1, "cool": -1, "sharp": 2, "tough": 1, "weird": 0 },
+      { "charm": 1, "cool": -1, "sharp": 2, "tough": 0, "weird": 1 },
+      { "charm": -1, "cool": -1, "sharp": 2, "tough": 0, "weird": 2 }
+    ]
+  },
+  "introductions": {
+    "description": [
+      "When you get here, wait for everyone to catch up so you can do your introductions together.",
+      "Go around the group. On your turn, introduce your Flake by name and look, and tell the group what they know about you."
+    ]
+  },
+  "history": {
+    "description": "Go around the group again. On your turn, pick one of these for each other hunter:",
+    "options": [
+      "They're somehow tied into it all. You've been keeping an eye on them.",
+      "They're a close relative. Ask them to decide exactly what.",
+      "Old friends, who originally met through a long chain of coincidences.",
+      "You went through hell together: maybe a monster, maybe military service, maybe time in an institution. Whatever it was, it bound you together, and you have total trust in each other.",
+      "Members of the same support group.",
+      "Fellow freaks.",
+      "The signs all pointed to working together. So you found them and now you work together.",
+      "You know each other through cryptozoology and conspiracy theory websites."
+    ]
+  },
+  "improvements": {
+    "id": "improvements",
+    "description": "When you have filled all five experience boxes, you level up. Erase the marks and pick an improvement from the following list:",
+    "options": [
+      {
+        "id": "basic",
+        "name": "Improvements",
+        "options": [
+          {
+            "id": "sharp",
+            "type": "improvement",
+            "description": "Get +1 Sharp, max +3",
+            "effects": [{ "rating": "sharp", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "charm",
+            "type": "improvement",
+            "description": "Get +1 Charm, max +2",
+            "effects": [{ "rating": "charm", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "cool",
+            "type": "improvement",
+            "description": "Get +1 Cool, max +2",
+            "effects": [{ "rating": "cool", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "weird",
+            "type": "improvement",
+            "description": "Get +1 Weird, max +2",
+            "effects": [{ "rating": "weird", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "move_1",
+            "type": "improvement",
+            "description": "Take another Flake move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "move_2",
+            "type": "improvement",
+            "description": "Take another Flake move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "haven",
+            "type": "improvement",
+            "description": "Get a haven, like the Expert has, with two options",
+            "grant": "@the_expert.haven",
+            "choose": { "from": "@the_expert.haven", "verb": "pick", "count": 2 }
+          },
+          {
+            "id": "haven_option",
+            "type": "improvement",
+            "description": "Gain another option for your haven",
+            "choose": { "from": "@the_expert.haven", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "other_move_1",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "other_move_2",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      },
+      {
+        "id": "advanced",
+        "name": "Advanced Improvements",
+        "description": "After you have leveled up *five* times, you qualify for advanced improvements in addition to these. They're below.",
+        "requires": { "level": 5 },
+        "options": [
+          {
+            "id": "any_rating",
+            "type": "improvement",
+            "description": "Get +1 to any rating, max +3",
+            "choose": { "verb": "pick", "count": 1 },
+            "options": [
+              { "id": "charm", "name": "Charm", "effects": [{ "rating": "charm", "add": 1, "max": 3 }] },
+              { "id": "cool", "name": "Cool", "effects": [{ "rating": "cool", "add": 1, "max": 3 }] },
+              { "id": "sharp", "name": "Sharp", "effects": [{ "rating": "sharp", "add": 1, "max": 3 }] },
+              { "id": "tough", "name": "Tough", "effects": [{ "rating": "tough", "add": 1, "max": 3 }] },
+              { "id": "weird", "name": "Weird", "effects": [{ "rating": "weird", "add": 1, "max": 3 }] }
+            ]
+          },
+          {
+            "id": "change_playbook",
+            "type": "improvement",
+            "description": "Change this hunter to a new type",
+            "special": "change_playbook"
+          },
+          {
+            "id": "second_hunter",
+            "type": "improvement",
+            "description": "Create a second hunter to play as well as this one",
+            "special": "second_hunter"
+          },
+          {
+            "id": "advanced_basic_1",
+            "type": "improvement",
+            "description": "Mark two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "advanced_basic_2",
+            "type": "improvement",
+            "description": "Mark another two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "retire",
+            "type": "improvement",
+            "description": "Retire this hunter to safety",
+            "special": "retire"
+          },
+          {
+            "id": "erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          }
+        ]
+      },
+      {
+        "id": "mythic",
+        "name": "Mythic Improvements",
+        "description": "If you have taken at least twelve improvements, at your Keeper's discretion, you can take one of the following improvements by spending more than one improvement.",
+        "requires": { "improvements": 12 },
+        "cost": 2,
+        "options": [
+          {
+            "id": "mythic_erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "mythic_move",
+            "type": "improvement",
+            "description": "Take another Flake move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "mythic_haven_option",
+            "type": "improvement",
+            "description": "Gain another option for your haven",
+            "choose": { "from": "@the_expert.haven", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "mythic_other_move",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      }
+    ]
+  }
+}

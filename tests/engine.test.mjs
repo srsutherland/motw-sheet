@@ -563,6 +563,22 @@ check('blanks: a label without its picks', S.labelOf({ node: nodeAt('heat.old_pa
 check('crooked: skill, +1 to two ratings', cst.ratings, { charm: 1, cool: 2, sharp: 2, tough: 0, weird: 0 });
 check('crooked: saved hunter fits the schema', validate('hunter.schema.json', toSaved(crooked)), []);
 
+// The Flake: a rating from a move; a haven, and options for it only once there is one
+const flake = new Hunter(playbooks.find((p) => p.id === 'the_flake'), 'Fox');
+flake.ratings_base = flake.playbook.ratings_base.options[0];
+flake.getting_started.moves.chosen.push('@crazy_eyes', '@contrary', '@sneaky');
+flake.level = 2;
+check('flake: Crazy Eyes, +1 Weird', S.hunterState(flake).ratings, { charm: 1, cool: 1, sharp: 2, tough: -1, weird: 1 });
+const fimp = (id) => S.findImprovement(flake.playbook, id).improvement;
+const havenBlocked = () => ['haven', 'haven_option', 'mythic_haven_option'].map((id) => S.improvementBlocked(flake, fimp(id), S.hunterState(flake), 2));
+check('flake: no haven, no options for it', havenBlocked(), [null, 'no Haven yet', 'no Haven yet']);
+flake.improvements.push({ ref: S.improvementRef(flake.playbook, fimp('haven')), ...makeChoices(fimp('haven')) });
+flake.improvements[0].chosen.push('@armory', '@workshop');
+check('flake: with a haven, another option', havenBlocked(), ['already taken', null, null]);
+flake.improvements.push({ ref: S.improvementRef(flake.playbook, fimp('haven_option')), chosen: ['@oubliette'] });
+check('flake: haven picks', S.picksUnder(S.hunterState(flake), 'the_expert.haven').map((p) => p.node.name), ['Armory', 'Workshop', 'Oubliette']);
+check('flake: saved hunter fits the schema', validate('hunter.schema.json', toSaved(flake)), []);
+
 // Ratings line
 const { ratingLineHtml } = await load('/src/Format.js');
 check('ratings line', ratingLineHtml({ charm: -1, cool: 0 }), 'Charm<span class="rated" data-rating-name="charm" data-rating="-1">-1</span>, Cool<span class="rated" data-rating-name="cool" data-rating="0">=0</span>');

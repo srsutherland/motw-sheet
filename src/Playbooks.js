@@ -2,6 +2,7 @@ import chosen from '@pb/the-chosen.json';
 import crooked from '@pb/the-crooked.json';
 import divine from '@pb/the-divine.json';
 import expert from '@pb/the-expert.json';
+import flake from '@pb/the-flake.json';
 import monstrous from '@pb/the-monstrous.json';
 import mundane from '@pb/the-mundane.json';
 import professional from '@pb/the-professional.json';
@@ -15,6 +16,7 @@ const playbooks = [
     crooked,
     divine,
     expert,
+    flake,
     monstrous,
     mundane,
     professional,
