@@ -313,6 +313,13 @@ const labelOf = (entry) => {
     return entry?.node?.name ?? (emptyBlanks(entry?.node?.description) || '?');
 };
 
+/**
+ * A sub-list's name as the heading over its options: "Bases:", "Where are they from?"
+ * @param {string} name
+ * @returns {string}
+ */
+const headingOf = (name) => (name.endsWith('?') ? name : `${name}:`);
+
 // What was chosen for a holder's rule i, resolved: [{ node, path, written } | { text }]
 // A replacement resolves to { text: "old → new" }.
 const chosenForRule = (playbook, holder, record, i) => {
@@ -809,7 +816,7 @@ export {
     choiceSet, grantRecord, grantsOf, pickRecord, toggleChoice, toggleReplaced, setReplacement,
     addTextChoice, removeChoice, fillFirst,
     boonOf, takenBoons, kindOf, candidatesOf, makeReplacementRecord, makeUsermodRecords,
-    usermodsFor, usermodLabels, replacementsOf, replacementLabels, labelOf,
+    usermodsFor, usermodLabels, replacementsOf, replacementLabels, labelOf, headingOf,
     gettingStartedRules, chosenFor, chosenForRule, shownRules,
     advancesBasicMoves,
     hunterState, picksUnder, blanksFor, picksNotInText, crossedUnder, attachedTo,

@@ -34,6 +34,7 @@ check('gear: no third', [await box(gear, 'Mace').isDisabled(), await box(gear, '
 
 const sect = section('Sect');
 await sect.getByPlaceholder('write your own').first().fill('Byzantium');
+check('sect: every question is to be answered', await sect.locator('.choose-rule .status').allInnerTexts().then((all) => all.slice(0, 5).map((t) => t.trim())), ['Pick 1', ...Array(4).fill('Pick 1 (1 left)')]);
 await box(sect, 'Fighting arts').check();
 await box(sect, 'Modernised').check();
 await box(sect, 'Poor').check();
@@ -72,7 +73,7 @@ check('view: gear', (await page.locator('.view-gear li').allInnerTexts()).map((t
 const view = page.locator('.view-feature', { has: page.locator('h2:text-is("Sect")') });
 check('view: the Sect', (await view.innerText()).split(/\n+/).map((t) => t.trim()).filter(Boolean), [
     'Sect', 'You are part of an ancient, secret order that slays monsters.',
-    'Origin:', 'Byzantium', 'Good Traditions:', 'Fighting arts', 'Modernised', 'Bad Traditions:', 'Poor',
+    'Where are they from?', 'Byzantium', 'Good Traditions:', 'Fighting arts', 'Modernised', 'Bad Traditions:', 'Poor',
 ]);
 check('view: the mentor', await page.getByText('Sister Agnes').count(), 1);
 

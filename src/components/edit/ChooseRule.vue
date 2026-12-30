@@ -1,14 +1,14 @@
 <template>
 <div v-if="!state.unmet.has(toRaw(set))" class="choose-rule">
     <!-- a rule picking from one of its object's sub-lists (Mobility's good things) -->
-    <p v-if="subList" class="group-name">{{ subList.name }}:</p>
+    <p v-if="subList?.name" class="group-name">{{ headingOf(subList.name) }}</p>
     <p class="status" :class="{ unmet: remaining > 0 || unmetLimits.length }">
         {{ verbLabel }} {{ countLabel }}
         <span v-if="remaining > 0"> ({{ remaining }} left)</span>
         <span v-for="limit in unmetLimits" :key="limit"> · {{ limit }}</span>
     </p>
     <div v-for="group in groups" :key="group.key" class="group">
-        <p v-if="group.name" class="group-name">{{ group.name }}:</p>
+        <p v-if="group.name" class="group-name">{{ headingOf(group.name) }}</p>
         <ul class="options">
             <li
                 v-for="entry in group.entries"
@@ -119,8 +119,8 @@ import { asList, makeRecord, rulesOf } from '@/Hunter';
 import { useHunter, useHunterState, usePageText } from '@/HunterContext';
 import { TEXTBOX, lookup, optionsOf, pathOf, refPath, resolve } from '@/PlaybookData';
 import {
-    addTextChoice, advancesBasicMoves, choiceSet, countOf, fillFirst, isText, overMax, pickRecord,
-    refOf, removeChoice, setReplacement, toggleChoice, toggleReplaced, verbOf,
+    addTextChoice, advancesBasicMoves, choiceSet, countOf, fillFirst, headingOf, isText, overMax,
+    pickRecord, refOf, removeChoice, setReplacement, toggleChoice, toggleReplaced, verbOf,
 } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 import MoveDetails from '../shared/MoveDetails.vue';

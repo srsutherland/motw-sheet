@@ -479,7 +479,7 @@ Conventions the code needed that weren't discussed. All used by the app as built
    - A plain-string option goes by its auto id (`"Fighting arts"`: `fighting_arts`)
 - A rule with `requires` and the same `from` and verb as an earlier one adds to its count: one list on the edit page, stored as two rules
 - "You *may* pick two modern weapons": the second is optional (`"min": 0`)
-- The Sect's questions: a sub-list each, with one optional write-in
+- The Sect's questions: a sub-list each, named by the question, with one write-in
 - Mentor, Apprentice: a write-in for the name
 
 ```jsonc

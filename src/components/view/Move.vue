@@ -10,7 +10,9 @@
     <!-- the move's own choices: Practitioner's effects, crossed-off Tools and Techniques... -->
     <template v-for="{ rule, i } in shownRules" :key="i">
         <!-- a rule picking from one of the move's sub-lists (Mobility's good things) -->
-        <span v-if="subListOf(rule)" class="sub-list-name">{{ subListOf(rule).name }}:</span>
+        <span v-if="subListOf(rule)?.name" class="sub-list-name">
+            {{ headingOf(subListOf(rule).name) }}
+        </span>
         <ul class="choices">
             <template v-if="verbOf(rule) === 'cross'">
                 <li
@@ -52,7 +54,7 @@ import { computed, toRaw } from 'vue';
 import { rulesOf } from '@/Hunter';
 import { useHunter, useHunterState, usePageText } from '@/HunterContext';
 import {
-    crossedUnder, labelOf, picksNotInText, picksUnder, verbOf,
+    crossedUnder, headingOf, labelOf, picksNotInText, picksUnder, verbOf,
 } from '@/HunterState';
 import { lookup, optionsOf, pathOf, refPath } from '@/PlaybookData';
 import MarkdownText from '../shared/MarkdownText.vue';
