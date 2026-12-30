@@ -466,6 +466,11 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - Made: a write-in for the gang's name
 - Artifact: options of the move, with tags (not gear items); its description lists their names
 
+## From implementation (2026-12-29, `flake`)
+
+- An improvement that picks from a feature ("Gain another option for your haven") can't be taken until the hunter has that feature, or gets it with the improvement (`grant`)
+- Mythic improvements include the haven option (as the Expert's)
+
 # Open questions
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?
