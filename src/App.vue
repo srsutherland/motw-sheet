@@ -1,6 +1,6 @@
 <template>
 <header>
-    <h1><a href="?" @click.prevent="changeView('action')">Monster of the Sheets</a></h1>
+    <h1><a href="?" @click.prevent="changeView('action')">{{ APP_NAME }}</a></h1>
 </header>
 
 <main>
@@ -28,7 +28,9 @@
 </template>
 
 <script setup>
-import { ref, shallowRef, watch } from 'vue';
+import {
+    ref, shallowRef, watch, watchEffect,
+} from 'vue';
 import ActionList from './components/ActionList.vue';
 import NewHunter from './components/NewHunter.vue';
 import EditHunter from './components/EditHunter.vue';
@@ -41,6 +43,8 @@ import {
 } from './Storage';
 import { matchRoute, routeKeys } from './Routes';
 import { provideHunter } from './HunterContext';
+
+const APP_NAME = 'Monster of the Sheets'; // (also the title in index.html)
 
 const currentView = ref('action');
 const hunter = ref(null);
@@ -168,6 +172,12 @@ watch(() => hunter.value && [hunter.value.name, hunter.value.playbook_name], () 
     if (['view', 'edit'].includes(currentView.value)) {
         replaceUrl(urlFor(currentView.value, keyOf(hunter.value)));
     }
+});
+
+// The tab's title: the hunter shown, if any ("Dave Johnson the Spell-Slinger - ...")
+watchEffect(() => {
+    const shown = ['view', 'edit'].includes(currentView.value) && hunter.value;
+    document.title = shown ? `${shown.toString()} - ${APP_NAME}` : APP_NAME;
 });
 
 window.addEventListener('popstate', loadRoute);

@@ -24,7 +24,10 @@ const newHunter = async (name) => {
     return uid;
 };
 
+await page.goto(BASE);
+check('tab title: home', await page.title(), 'Monster of the Sheets');
 const uid1 = await newHunter('Dave Johnson');
+check('tab title: the hunter', await page.title(), 'Dave Johnson the Divine - Monster of the Sheets');
 check('view: by name', search(), '?view=Dave-Johnson-the-Divine');
 
 // any start of the name, or the uid; the URL then shows the full name
@@ -36,6 +39,7 @@ check('the uid opens the hunter', search(), '?edit=Dave-Johnson-the-Divine');
 // the URL follows the name as it's typed
 await page.locator('.hunter-name input').fill('Dave Johnston');
 await page.waitForURL(/edit=Dave-Johnston-the-Divine$/);
+check('tab title: follows the name', await page.title(), 'Dave Johnston the Divine - Monster of the Sheets');
 await page.locator('.hunter-name input').fill('Dave Johnson');
 await page.waitForURL(/edit=Dave-Johnson-the-Divine$/);
 
@@ -52,6 +56,7 @@ check('listed links by key', await page.locator('#hunters li a').evaluateAll((li
 await newHunter('Gabriel');
 await page.goto(`${BASE}?view=Dave`);
 await page.getByRole('link', { name: 'All hunters' }).click();
+check('tab title: home again', await page.title(), 'Monster of the Sheets');
 check('all hunters', [await page.locator('#hunters h2').innerText(), await page.locator('#hunters li').count()], ['Hunters', 3]);
 
 // a name matching nothing: home
