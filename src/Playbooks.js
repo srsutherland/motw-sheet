@@ -9,6 +9,7 @@ import mundane from '@pb/the-mundane.json';
 import professional from '@pb/the-professional.json';
 import spellslinger from '@pb/the-spellslinger.json';
 import spooky from '@pb/the-spooky.json';
+import wronged from '@pb/the-wronged.json';
 import basicMoves from '@pb/basic_moves.json';
 import homebrew from '@pb/homebrew.json';
 
@@ -25,6 +26,7 @@ const playbooks = [
     professional,
     spellslinger,
     spooky,
+    wronged,
 ];
 
 // Every data file, by id: the namespaces an absolute reference can start with.

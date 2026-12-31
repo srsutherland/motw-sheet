@@ -661,6 +661,30 @@ const spookyState = S.hunterState(spooky);
 check('spooky: a haven with the mystical library', [spookyState.features.map((f) => f.path), S.picksUnder(spookyState, 'the_expert.haven').map((p) => p.node.name)], [['the_spooky.dark_side', 'the_expert.haven'], ['Mystical Library']]);
 check('spooky: saved hunter fits the schema', validate('hunter.schema.json', toSaved(spooky)), []);
 
+// The Wronged: names in blanks; a written-in prey, replaced
+const wronged = new Hunter(playbooks.find((p) => p.id === 'the_wronged'), 'Frank');
+const wgs = wronged.getting_started;
+const textOfPrey = () => S.picksUnder(S.hunterState(wronged), 'the_wronged.what_did_it.prey').map((p) => p.text);
+wgs.who_you_lost.chosen.push({ ref: '@spouse', chosen: [{ ref: '@textbox', text: 'Maria' }] });
+S.addTextChoice(S.choiceSet(wgs.what_did_it, stepIn(wronged.playbook, 'what_did_it'), 0), 'vampires');
+check('wronged: a name in its blank', S.blanksFor(S.hunterState(wronged), D.lookup('the_wronged.who_you_lost.spouse', wronged.playbook)), ['Maria']);
+check('wronged: a granted move and protective wear', [S.hunterState(wronged).moves, S.hunterState(wronged).gear].map((l) => l.map((x) => x.node.name)), [['I Know My Prey'], ['Protective wear']]);
+wronged.level = 6;
+const { improvement: changePrey } = S.findImprovement(wronged.playbook, 'change_prey');
+wronged.improvements.push({
+    ref: S.improvementRef(wronged.playbook, changePrey), ...makeChoices(changePrey),
+});
+const preyRec = wronged.improvements.at(-1);
+const vampires = { ref: '@textbox', text: 'vampires' };
+S.toggleReplaced(preyRec, vampires);
+check('wronged: the prey to replace', [preyRec.chosen, textOfPrey()], [[vampires], []]);
+S.setReplacement(preyRec, vampires, { ref: '@textbox', text: 'werewolves' });
+check('wronged: a new prey', [preyRec.chosen, textOfPrey()], [[{ ...vampires, with: { ref: '@textbox', text: 'werewolves' } }], ['werewolves']]);
+check('wronged: improvement shows old → new', S.chosenFor(wronged.playbook, changePrey, preyRec).map((c) => c.text), ['vampires → werewolves']);
+check('wronged: saved hunter fits the schema', validate('hunter.schema.json', toSaved(wronged)), []);
+S.toggleReplaced(preyRec, vampires);
+check('wronged: unchosen, the old prey is back', [preyRec.chosen, textOfPrey()], [[], ['vampires']]);
+
 // The Initiate: weapons by the Sect's traditions (rules with `requires`)
 const initiate = new Hunter(playbooks.find((p) => p.id === 'the_initiate'), 'Brother Cadfael');
 const igs = initiate.getting_started;

@@ -1,0 +1,430 @@
+{
+  "$schema": "../schema/playbook.schema.json",
+  "schema_version": "0.1.2026.12.11",
+  "updated": "2026-12-31",
+  "id": "the_wronged",
+  "type": "playbook",
+  "name": "The Wronged",
+  "emoji": "💔",
+  "quote": "They took my loved ones. Back then I wasn't strong enough to fight, but I studied, trained, and now I'm ready to cleanse the world of their taint. I'll kill them all. That's all I have left.",
+  "luck": {
+    "max": 7,
+    "special": "**Wronged special**: When you spend a point of Luck, you find a dangerous lead on your prey."
+  },
+  "harm": { "max": 7, "unstable": 4 },
+  "pre_moves": [
+    {
+      "id": "who_you_lost",
+      "type": "feature",
+      "name": "Who You Lost",
+      "description": "Who did you lose? Pick one or more of:",
+      "on_view": { "description": "" },
+      "options": [
+        {
+          "id": "parents",
+          "description": "Your parent(s): $___",
+          "choose": { "verb": "pick", "count": 1 },
+          "options": ["@textbox"]
+        },
+        {
+          "id": "siblings",
+          "description": "Your sibling(s): $___",
+          "choose": { "verb": "pick", "count": 1 },
+          "options": ["@textbox"]
+        },
+        {
+          "id": "spouse",
+          "description": "Your spouse/partner: $___",
+          "choose": { "verb": "pick", "count": 1 },
+          "options": ["@textbox"]
+        },
+        {
+          "id": "children",
+          "description": "Your child(ren): $___",
+          "choose": { "verb": "pick", "count": 1 },
+          "options": ["@textbox"]
+        },
+        {
+          "id": "best_friends",
+          "description": "Your best friend(s): $___",
+          "choose": { "verb": "pick", "count": 1 },
+          "options": ["@textbox"]
+        }
+      ]
+    },
+    {
+      "id": "what_did_it",
+      "type": "feature",
+      "name": "What did it?",
+      "description": "With the Keeper's agreement, pick the monster breed.",
+      "on_view": { "description": "" },
+      "options": [
+        {
+          "id": "prey",
+          "name": "My prey",
+          "options": ["@textbox"]
+        },
+        {
+          "id": "why",
+          "name": "Why couldn't you save them? You were",
+          "options": ["at fault", "selfish", "injured", "weak", "slow", "scared", "in denial", "complicit"]
+        }
+      ]
+    }
+  ],
+  "moves": {
+    "id": "moves",
+    "description": "You get all the basic moves plus three Wronged moves.",
+    "options": [
+      {
+        "type": "move",
+        "name": "I Know My Prey",
+        "description": "You get +1 ongoing when knowingly investigating, pursuing or fighting the breed of monster that caused your loss."
+      },
+      {
+        "type": "move",
+        "name": "Berserk",
+        "description": "No matter how much harm you take, you can always keep going until the current fight is over. During a fight, the Keeper may not use harm moves on you and you cannot die. When the fight ends, all harm takes effect as normal."
+      },
+      {
+        "type": "move",
+        "name": "NEVER AGAIN",
+        "description": "In combat, you may choose to [[protect someone]] without rolling, as if you had rolled a 10+, but you may not choose to \"suffer little harm.\""
+      },
+      {
+        "type": "move",
+        "name": "What Does Not Kill Me...",
+        "description": "If you have suffered harm in a fight, you gain +1 ongoing until the fight is over."
+      },
+      {
+        "type": "move",
+        "name": "Fervor",
+        "description": "When you [[manipulate someone]], roll +Tough instead of +Charm."
+      },
+      {
+        "type": "move",
+        "name": "Safety First",
+        "description": "You have jury-rigged extra protection into your gear, giving you +1 armour (maximum 2-armour)."
+      },
+      {
+        "type": "move",
+        "name": "DIY Surgery",
+        "description": "When **you do quick and dirty first aid on someone** (including yourself), roll +Cool. On a 10+ it's all good, it counts as normal first aid, plus stabilize the injury and heal 1 harm. On a 7-9 it counts as normal first aid, plus one of these, your choice:",
+        "details": [
+          "Stabilise the injury but the patient takes -1 forward.",
+          "Heal 1-harm and stabilise for now, but it will return as 2-harm and become unstable again later.",
+          "Heal 1-harm and stabilise but the patient takes -1 ongoing until it's fixed properly."
+        ]
+      },
+      {
+        "type": "move",
+        "name": "Tools Matter",
+        "description": "With your signature weapon (see your gear), you get +1 to [[kick some ass]]."
+      }
+    ]
+  },
+  "starting_gear": {
+    "id": "starting_gear",
+    "description": [
+      "Pick one signature weapon and two practical weapons.",
+      "You have protective wear, suited to your look, worth 1-armour.",
+      "If you want, you may take a classic car, classic motorcycle, plain pickup, or plain van."
+    ],
+    "options": [
+      { "type": "gear", "name": "Protective wear", "tags": ["1-armour"] },
+      {
+        "id": "signature",
+        "name": "Signature weapons",
+        "options": [
+          { "type": "gear", "name": "Sawn-off shotgun", "tags": ["3-harm", "hand/close", "messy", "loud", "reload"] },
+          { "type": "gear", "name": "Hand cannon", "tags": ["3-harm", "close", "loud"] },
+          { "type": "gear", "name": "Fighting knife", "tags": ["2-harm", "hand", "quiet"] },
+          { "type": "gear", "name": "Huge sword or huge axe", "tags": ["3-harm", "hand", "messy", "heavy"] },
+          {
+            "type": "gear",
+            "name": "Specialist weapons for destroying your foes",
+            "description": "E.g. wooden stakes and mallet for vampires, silver dagger for werewolves, etc. 4-harm against the specific creatures it targets, 1-harm otherwise, and other tags by agreement with the Keeper.",
+            "tags": []
+          },
+          { "type": "gear", "name": "Enchanted dagger", "tags": ["2-harm", "hand", "magic"] },
+          { "type": "gear", "name": "Chainsaw", "tags": ["3-harm", "hand", "messy", "unreliable", "loud", "heavy"] }
+        ]
+      },
+      {
+        "id": "practical",
+        "name": "Practical weapons",
+        "options": [
+          { "type": "gear", "name": ".38 revolver", "tags": ["2-harm", "close", "reload", "loud"] },
+          { "type": "gear", "name": "9mm", "tags": ["2-harm", "close", "loud"] },
+          { "type": "gear", "name": "Hunting rifle", "tags": ["2-harm", "far", "loud"] },
+          { "type": "gear", "name": "Shotgun", "tags": ["3-harm", "close", "messy", "loud"] },
+          { "type": "gear", "name": "Big knife", "tags": ["1-harm", "hand"] },
+          { "type": "gear", "name": "Brass knuckles", "tags": ["1-harm", "hand", "stealthy"] },
+          { "type": "gear", "name": "Assault rifle", "tags": ["3-harm", "close", "area", "loud", "reload"] }
+        ]
+      },
+      {
+        "id": "vehicle",
+        "name": "Vehicle",
+        "options": [
+          { "type": "gear", "name": "Classic car", "tags": [] },
+          { "type": "gear", "name": "Classic motorcycle", "tags": [] },
+          { "type": "gear", "name": "Plain pickup", "tags": [] },
+          { "type": "gear", "name": "Plain van", "tags": [] }
+        ]
+      }
+    ]
+  },
+  "getting_started": {
+    "id": "getting_started",
+    "description": "To make your Wronged, first pick a name. Then follow the instructions below to decide your look, ratings, who you lost, moves, and gear. Finally, introduce yourself and pick history.",
+    "steps": [
+      {
+        "id": "who_you_lost",
+        "choose": { "from": "@who_you_lost", "verb": "pick", "count": 5, "min": 1 }
+      },
+      {
+        "id": "what_did_it",
+        "choose": [
+          { "from": "@what_did_it.prey", "verb": "pick", "count": 1 },
+          { "from": "@what_did_it.why", "verb": "pick", "count": 8, "min": 1 }
+        ]
+      },
+      {
+        "id": "moves",
+        "grant": ["@moves.i_know_my_prey"],
+        "choose": { "from": "@moves", "verb": "pick", "count": 2 }
+      },
+      {
+        "id": "gear",
+        "grant": ["@starting_gear.protective_wear"],
+        "choose": [
+          { "from": "@starting_gear.signature", "verb": "pick", "count": 1 },
+          { "from": "@starting_gear.practical", "verb": "pick", "count": 2 },
+          { "from": "@starting_gear.vehicle", "verb": "pick", "count": 1, "min": 0 }
+        ]
+      }
+    ]
+  },
+  "look": {
+    "id": "look",
+    "heading": "Look, pick one from each list:",
+    "options": [
+      {
+        "id": "eyes",
+        "format": "___ eyes",
+        "options": ["sad", "icy", "angry", "untouchable", "emotionless", "hurt", "harrowed", "@textbox"]
+      },
+      {
+        "id": "clothes",
+        "format": "___",
+        "options": ["nondescript clothes", "ragged clothes", "casual clothes", "hunting gear", "army surplus gear", "old clothes", "@textbox"]
+      }
+    ]
+  },
+  "ratings_base": {
+    "heading": "Ratings, pick one line:",
+    "options": [
+      { "charm": 0, "cool": 1, "sharp": -1, "tough": 2, "weird": 1 },
+      { "charm": 0, "cool": 0, "sharp": 1, "tough": 2, "weird": 0 },
+      { "charm": 1, "cool": 0, "sharp": 1, "tough": 2, "weird": -1 },
+      { "charm": -1, "cool": -1, "sharp": 0, "tough": 2, "weird": 2 },
+      { "charm": 1, "cool": -1, "sharp": 0, "tough": 2, "weird": 1 }
+    ]
+  },
+  "introductions": {
+    "description": [
+      "When you get here, wait for everyone to catch up so you can do your introductions together.",
+      "Go around the group. On your turn, introduce your Wronged by name and look, and tell the group what they know about you."
+    ]
+  },
+  "history": {
+    "description": "Go around the group again. When it's your turn, pick one for each of the other hunters:",
+    "options": [
+      "They helped you at a critical point in your quest for revenge. Tell them what you needed help with.",
+      "They stood between you and what you needed to find out. Ask them why.",
+      "They also lost a friend or relative to these monsters. Ask them who it was.",
+      "Relations, close or distant. Tell them exactly what.",
+      "You saved their life, back when they were a pathetic newbie hunter. Ask them what you saved them from.",
+      "You respect their hard-earned knowledge, and often come to them for advice.",
+      "They showed you the ropes when you were learning how to fight.",
+      "They saw you absolutely lose it and go berserk. Tell them what the situation was, and ask them how much collateral damage you caused."
+    ]
+  },
+  "improvements": {
+    "id": "improvements",
+    "description": "When you have filled all five experience boxes, you level up. Erase the marks and pick an improvement from the following list:",
+    "options": [
+      {
+        "id": "basic",
+        "name": "Improvements",
+        "options": [
+          {
+            "id": "tough",
+            "type": "improvement",
+            "description": "Get +1 Tough, max +3",
+            "effects": [{ "rating": "tough", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "cool",
+            "type": "improvement",
+            "description": "Get +1 Cool, max +2",
+            "effects": [{ "rating": "cool", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "sharp",
+            "type": "improvement",
+            "description": "Get +1 Sharp, max +2",
+            "effects": [{ "rating": "sharp", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "weird",
+            "type": "improvement",
+            "description": "Get +1 Weird, max +2",
+            "effects": [{ "rating": "weird", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "move_1",
+            "type": "improvement",
+            "description": "Take another Wronged move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "move_2",
+            "type": "improvement",
+            "description": "Take another Wronged move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "haven",
+            "type": "improvement",
+            "description": "Gain a haven, like the Expert has, with two options",
+            "grant": "@the_expert.haven",
+            "choose": { "from": "@the_expert.haven", "verb": "pick", "count": 2 }
+          },
+          {
+            "id": "haven_option",
+            "type": "improvement",
+            "description": "Add one more option to your haven",
+            "choose": { "from": "@the_expert.haven", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "other_move_1",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "other_move_2",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      },
+      {
+        "id": "advanced",
+        "name": "Advanced Improvements",
+        "description": "After you have leveled up *five* times, you qualify for advanced improvements in addition to these. They're below.",
+        "requires": { "level": 5 },
+        "options": [
+          {
+            "id": "any_rating",
+            "type": "improvement",
+            "description": "Get +1 to any rating, max +3",
+            "choose": { "verb": "pick", "count": 1 },
+            "options": [
+              { "id": "charm", "name": "Charm", "effects": [{ "rating": "charm", "add": 1, "max": 3 }] },
+              { "id": "cool", "name": "Cool", "effects": [{ "rating": "cool", "add": 1, "max": 3 }] },
+              { "id": "sharp", "name": "Sharp", "effects": [{ "rating": "sharp", "add": 1, "max": 3 }] },
+              { "id": "tough", "name": "Tough", "effects": [{ "rating": "tough", "add": 1, "max": 3 }] },
+              { "id": "weird", "name": "Weird", "effects": [{ "rating": "weird", "add": 1, "max": 3 }] }
+            ]
+          },
+          {
+            "id": "change_playbook",
+            "type": "improvement",
+            "description": "Change this hunter to a new type",
+            "special": "change_playbook"
+          },
+          {
+            "id": "second_hunter",
+            "type": "improvement",
+            "description": "Create a second hunter to play as well as this one",
+            "special": "second_hunter"
+          },
+          {
+            "id": "advanced_basic_1",
+            "type": "improvement",
+            "description": "Mark two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "advanced_basic_2",
+            "type": "improvement",
+            "description": "Mark another two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "retire",
+            "type": "improvement",
+            "description": "Retire this hunter to safety",
+            "special": "retire"
+          },
+          {
+            "id": "track_down",
+            "type": "improvement",
+            "description": "You track down the specific monster(s) responsible for your loss. The Keeper must make the next mystery about them."
+          },
+          {
+            "id": "change_prey",
+            "type": "improvement",
+            "description": "Change the target of your vengeful rage. Pick a new monster breed: **I know my prey** now applies to them instead.",
+            "choose": { "from": "@what_did_it.prey", "verb": "replace", "count": 1, "custom": true }
+          },
+          {
+            "id": "erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          }
+        ]
+      },
+      {
+        "id": "mythic",
+        "name": "Mythic Improvements",
+        "description": "If you have taken at least twelve improvements, at your Keeper's discretion, you can take one of the following improvements by spending more than one improvement.",
+        "requires": { "improvements": 12 },
+        "cost": 2,
+        "options": [
+          {
+            "id": "mythic_erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "mythic_move",
+            "type": "improvement",
+            "description": "Take another Wronged move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "mythic_haven_option",
+            "type": "improvement",
+            "description": "Add one more option to your haven",
+            "choose": { "from": "@the_expert.haven", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "mythic_other_move",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      }
+    ]
+  }
+}
