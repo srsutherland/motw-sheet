@@ -95,14 +95,10 @@ This page has responsive columns with the following sections:
    - Each choice: a pill, as for improvements (a usermod's: what replaces its target)
    - "Add a boon" dialog: from other hunters (another playbook's boons, e.g. hired by the Professional's Agency), homebrew (gear from another playbook, another playbook's starting gear, custom starting ratings), custom JSON
 
-## ?styles
+## Debug pages
 
-A preview of the sheet's styles in light and dark, side by side: stub hunters (ratings -2 to +4, and out of range) shown through the sheet's components.
-
-## ?sources
-
-The `sources/` submodule's files, as a folder tree, linked (dev server only):
-- Toggle: served paths, or on disk (`file://`)
+- `?styles`: A preview of the sheet's styles in light and dark
+- `?sources`:  The `sources/` submodule's files, as a folder tree, linked (dev server only)
 
 # Data Model
 
