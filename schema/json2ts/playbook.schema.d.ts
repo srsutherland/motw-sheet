@@ -175,8 +175,11 @@ export interface GearList {
   description?: Paragraphs;
   /** Heading text displayed before the options */
   heading?: Markdown;
-  /** List of options to choose from: gear, or sub-lists of gear */
-  options: (Gear | GearList)[];
+  /**
+   * List of options to choose from: gear, references to it
+   * (`@the_divine.starting_gear.thunder_hammer`), or sub-lists of gear
+   */
+  options: (Gear | RefPath | GearList)[];
 }
 
 /**

@@ -499,6 +499,11 @@ smiteHunter.boons.pop();
 check('add: boon gone, so is the referenced move', hasSmite(), false);
 smiteHunter.boons.push(lendSmite);
 check('add: boon back, so is the referenced move', hasSmite(), true);
+const [gearRule] = rulesOf(stepIn(own, 'gear'));
+smiteHunter.boons.push({ boon: { name: 'Hammer', description: '...', usermods: [{ add: '@the_divine.starting_gear.thunder_hammer', to: gearRule.from }] } });
+const lentHammer = D.optionsOf(gearRule.from, smiteHunter.playbook).at(-1);
+S.toggleChoice(S.choiceSet(smiteHunter.getting_started.gear, stepIn(own, 'gear'), 0), lentHammer);
+check('add: another playbook\'s gear, by reference', S.hunterState(smiteHunter).gear.map((x) => x.node.name), ['Thunder hammer']);
 // an improvement
 ua.level = 1;
 ua.boons.push({ boon: { name: 'Training', description: '...', usermods: [{ to: '@improvements.basic', add: { id: 'training', description: 'Get +1 Weird', effects: [{ rating: 'weird', add: 1 }] } }] } });
@@ -687,7 +692,8 @@ check('custom boon: options that can\'t be added', [
 ], ['usermods: no list in your playbook at @nowhere', 'usermods: no list in your playbook at @harm', 'usermods: no list in your playbook at @the_divine.moves', 'usermods: nothing at @nowhere', 'usermods: @moves already has unfazeable']);
 check('custom boon: references added, to what the list holds', [
     await addition('@combat_magic', '@basic_moves.use_magic.heal'), await addition('@moves', '@the_divine.starting_gear.thunder_hammer'), await addition('@moves', '@the_divine.moves'), await addition('@moves', '@moves.unfazeable'),
-], ['usermods: no list in your playbook at @combat_magic', 'usermods: @moves can\'t hold this option', 'usermods: @moves can\'t hold this option', 'usermods: @moves already has @moves.unfazeable']);
+    await addition('@starting_gear', '@the_divine.starting_gear.thunder_hammer'), await addition('@starting_gear', '@the_divine.moves.smite'), await addition('@starting_gear', '@the_professional.starting_gear.armour'),
+], ['usermods: no list in your playbook at @combat_magic', 'usermods: @moves can\'t hold this option', 'usermods: @the_divine.moves is a list, not an option', 'usermods: @moves already has @moves.unfazeable', null, 'usermods: @starting_gear can\'t hold this option', 'usermods: @the_professional.starting_gear.armour is a list, not an option']);
 const slinger = playbooks.find((x) => x.id === 'the_spellslinger');
 const healed = await readCustomBoon(JSON.stringify({ name: 'X', description: 'x', usermods: [{ add: '@basic_moves.use_magic.heal', to: '@combat_magic.bases' }] }), slinger);
 check('custom boon: a basic move\'s option, by reference', healed.errors, []);

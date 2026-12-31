@@ -126,6 +126,15 @@ const leadsSomewhere = (ref, root, self) => {
 const isContainer = (node) => node && typeof node === 'object' && Array.isArray(node.options)
     && !PLACEABLE.has(node.type);
 
+/**
+ * Whether an option is a sub-list, e.g. Combat Magic's bases. (An option with its own choice,
+ * like Pure Drive, isn't one.)
+ * @param {object} option
+ * @returns {boolean}
+ */
+const isSubList = (option) => option.type === undefined && Array.isArray(option.options)
+    && !option.choose;
+
 // The options a `from` reference offers, flattened, each with the sub-list it came from.
 // Entries: { key, path, node, group, written }, { key, textbox: true, group, written },
 // or { key, literal: true, text, group, written } for a plain string option
@@ -168,10 +177,7 @@ const optionsOf = (ref, root, self) => {
                     const path = refPath(option, root, self);
                     entries.push({ key: path, path, node, group, written: option });
                 }
-            } else if (option.type === undefined && Array.isArray(option.options)
-                && !option.choose) {
-                // a sub-list, e.g. Combat Magic's bases (an option with its own choice, like
-                // Pure Drive, isn't one)
+            } else if (isSubList(option)) {
                 add(option.options, option);
             } else {
                 const path = pathOf(option, root);
@@ -247,5 +253,5 @@ const onPage = (node, key, page) => {
 
 export {
     TEXTBOX, PLACEABLE, SPLICE, onPage, slug, idOf, indexOf, lookup, basicMoveNamed, pathOf,
-    refPath, resolve, leadsSomewhere, withAdditions, isContainer, optionsOf,
+    refPath, resolve, leadsSomewhere, withAdditions, isContainer, isSubList, optionsOf,
 };

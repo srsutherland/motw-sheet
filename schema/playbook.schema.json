@@ -174,9 +174,15 @@
         "description": { "description": "The display text from the playbook", "$ref": "common.schema.json#/$defs/paragraphs" },
         "heading": { "description": "Heading text displayed before the options", "$ref": "common.schema.json#/$defs/markdown" },
         "options": {
-          "description": "List of options to choose from: gear, or sub-lists of gear",
+          "description": "List of options to choose from: gear, references to it (`@the_divine.starting_gear.thunder_hammer`), or sub-lists of gear",
           "type": "array",
-          "items": { "anyOf": [{ "$ref": "#/$defs/gear" }, { "$ref": "#/$defs/gearList" }] }
+          "items": {
+            "anyOf": [
+              { "$ref": "#/$defs/gear" },
+              { "$ref": "common.schema.json#/$defs/ref_path" },
+              { "$ref": "#/$defs/gearList" }
+            ]
+          }
         }
       },
       "required": ["options"],

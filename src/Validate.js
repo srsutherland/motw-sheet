@@ -4,7 +4,7 @@ import { toRaw } from 'vue';
 import { asList, rulesOf } from '@/Hunter';
 import { candidatesOf, kindOf } from '@/HunterState';
 import {
-    TEXTBOX, idOf, leadsSomewhere, lookup, optionsOf, pathOf, resolve, withAdditions,
+    TEXTBOX, idOf, isSubList, leadsSomewhere, lookup, optionsOf, pathOf, resolve, withAdditions,
 } from '@/PlaybookData';
 
 let validators = null;
@@ -51,6 +51,9 @@ const errorsInAddition = ({ add, to }, playbook) => {
     const node = isReference ? resolve(add, playbook) : null;
     if (isReference && !node) {
         return [`usermods: nothing at ${add}`];
+    }
+    if (node && isSubList(node)) {
+        return [`usermods: ${add} is a list, not an option`];
     }
     const id = typeof add === 'object' && idOf(add);
     if (list.options.includes(add) || (node && list.options.includes(node))
