@@ -249,7 +249,7 @@ Working name: things granted from outside the sheet (the Keeper, another hunter,
    - `one_of`: the parts it names, themselves
    - A candidate of a different kind from what's replaced is an error
 - Picks for a replacement are stored in the boon's entry (`hunter.boons`)
-- `to` / `add`: one more option in any list of the hunter's playbook, written exactly as that list holds its own
+- `add` / `to`: one more option in any list of the hunter's playbook, written exactly as that list holds its own
    - Everything reads the playbook with the additions in it; the hunter's own copy isn't changed, and is what's saved
    - A pick of an added option is kept when its boon is removed, but does nothing
 
@@ -264,9 +264,9 @@ Working name: things granted from outside the sheet (the Keeper, another hunter,
     "grant": ["@starting_gear.divine_armour"], "chosen": ["@thunder_hammer"] }] }] }
 
 // options added
-{ "to": "@ratings_base", "add": { "charm": [-1, 0, 1, 2], "cool": [-1, 0, 1, 2], ... } }
-{ "to": "@look.eyes", "add": "glowing" }
-{ "to": "@moves", "add": { "type": "move", "name": "...", "description": "..." } }
+{ "add": { "charm": [-1, 0, 1, 2], "cool": [-1, 0, 1, 2], ... }, "to": "@ratings_base" }
+{ "add": "glowing", "to": "@look.eyes" }
+{ "add": { "type": "move", "name": "...", "description": "..." }, "to": "@moves" }
 ```
 
 ## Rules enforcement

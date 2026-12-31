@@ -223,7 +223,7 @@ const withAdditions = (playbook, usermods) => {
         && last.usermods.every((usermod, i) => usermod === adding[i])) {
         return last.result;
     }
-    const result = adding.reduce((so_far, { to, add }) => {
+    const result = adding.reduce((so_far, { add, to }) => {
         const list = resolve(to, so_far);
         return list?.options ? withOption(so_far, list, add) : so_far;
     }, base);

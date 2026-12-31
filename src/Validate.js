@@ -36,13 +36,13 @@ const messagesOf = (errors) => errors.map((e) => `${e.instancePath || '/'}: ${e.
 /**
  * What's wrong with an `add` usermod: its list has to be there, and hold options like it. The
  * playbook with the option added is checked against the playbook schema.
- * @param {object} usermod - { to, add }
+ * @param {object} usermod - { add, to }
  * @param {object} playbook - the playbook it adds to
  * @returns {string[]}
  */
-const errorsInAddition = ({ to, add }, playbook) => {
+const errorsInAddition = ({ add, to }, playbook) => {
     const list = resolve(to, playbook);
-    const added = withAdditions(playbook, [{ to, add }]);
+    const added = withAdditions(playbook, [{ add, to }]);
     if (!list?.options || added === toRaw(playbook)) {
         return [`usermods: no list in your playbook at ${to}`];
     }
