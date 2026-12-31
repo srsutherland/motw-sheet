@@ -636,6 +636,31 @@ flake.improvements.push({ ref: S.improvementRef(flake.playbook, fimp('haven_opti
 check('flake: haven picks', S.picksUnder(S.hunterState(flake), 'the_expert.haven').map((p) => p.node.name), ['Armory', 'Workshop', 'Oubliette']);
 check('flake: saved hunter fits the schema', validate('hunter.schema.json', toSaved(flake)), []);
 
+// The Spooky: some or all tags replaced, one deleted; one option of another playbook's feature
+const spooky = new Hunter(playbooks.find((p) => p.id === 'the_spooky'), 'Carrie');
+spooky.ratings_base = spooky.playbook.ratings_base.options[0];
+spooky.getting_started.dark_side.chosen.push('Rage', 'Guilt', 'Pain');
+spooky.level = 7;
+const takeSpooky = (id) => {
+    const { improvement } = S.findImprovement(spooky.playbook, id);
+    spooky.improvements.push({
+        ref: S.improvementRef(spooky.playbook, improvement), ...makeChoices(improvement),
+    });
+    return spooky.improvements.at(-1);
+};
+const darkSide = () => S.picksUnder(S.hunterState(spooky), 'the_spooky.dark_side').map((p) => p.text);
+const changedTags = takeSpooky('change_dark_side');
+S.setReplacement((S.toggleReplaced(changedTags, 'Rage'), changedTags), 'Rage', 'Secrets');
+S.setReplacement((S.toggleReplaced(changedTags, 'Pain'), changedTags), 'Pain', 'Lust');
+check('spooky: some tags changed', darkSide(), ['Guilt', 'Secrets', 'Lust']);
+takeSpooky('delete_dark_side_tag').chosen.push('Secrets');
+check('spooky: a tag deleted, one that was changed to', darkSide(), ['Guilt', 'Lust']);
+check('spooky: no haven yet', S.hunterState(spooky).features.map((f) => f.path), ['the_spooky.dark_side']);
+takeSpooky('mystical_library');
+const spookyState = S.hunterState(spooky);
+check('spooky: a haven with the mystical library', [spookyState.features.map((f) => f.path), S.picksUnder(spookyState, 'the_expert.haven').map((p) => p.node.name)], [['the_spooky.dark_side', 'the_expert.haven'], ['Mystical Library']]);
+check('spooky: saved hunter fits the schema', validate('hunter.schema.json', toSaved(spooky)), []);
+
 // The Initiate: weapons by the Sect's traditions (rules with `requires`)
 const initiate = new Hunter(playbooks.find((p) => p.id === 'the_initiate'), 'Brother Cadfael');
 const igs = initiate.getting_started;
