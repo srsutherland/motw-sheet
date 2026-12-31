@@ -4,8 +4,12 @@
     <div class="indent">
         <ul>
             <li v-for="(gear, i) in allGear" :key="i">
-                {{ gear.name }}
-                <span v-if="gear.tags?.length" class="tags">({{ gear.tags.join(' ') }})</span>
+                <span>{{ gear.name }}</span>
+                <span v-if="shown(gear, 'description')">: </span>
+                <MarkdownText :text="shown(gear, 'description')" inline />
+                <span v-if="gear.tags?.length" class="tags">
+                    ({{ gear.tags.join(' ') }})
+                </span>
             </li>
         </ul>
     </div>
@@ -14,10 +18,12 @@
 
 <script setup>
 import { computed } from 'vue';
-import { useHunter, useHunterState } from '@/HunterContext';
+import { useHunter, useHunterState, usePageText } from '@/HunterContext';
+import MarkdownText from '../shared/MarkdownText.vue';
 
 const hunter = useHunter();
 const state = useHunterState();
+const shown = usePageText();
 
 // Starting gear, then gear added during play
 const allGear = computed(() => [

@@ -1,7 +1,7 @@
 {
   "$schema": "../schema/playbook.schema.json",
   "schema_version": "0.1.2026.12.11",
-  "updated": "2026-12-11",
+  "updated": "2026-12-31",
   "id": "the_divine",
   "type": "playbook",
   "name": "The Divine",
@@ -83,6 +83,7 @@
         "type": "gear",
         "name": "Divine armour",
         "description": "You also get divine armour. It has a look suited to your divine origin.",
+        "on_view": { "description": "" },
         "tags": ["1-armour", "holy"]
       }
     ]
