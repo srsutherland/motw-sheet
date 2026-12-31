@@ -45,7 +45,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
    - ~~A big comment on each: preliminary and descriptive, not prescriptive; changes if development needs it~~
    - ~~Validation (ajv): `npm run test:schema`~~
 - Remove the save upgrade steps from 2026 formats (`SaveUpgrade.js`, deprecated) in 2027
-- Remaining core playbooks
+- ~~Remaining core playbooks~~
 - Tome of Foes playbooks: the Snoop and the Gumshoe first
 - Backend cleanup (after the remaining playbooks)
    - Settle the schema: what "optional" means: a liberal loader vs the schema's "proper" shape; some notation for the difference
@@ -85,7 +85,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - Responsive columns (DESIGN.md)
 - Tests in the deploy pipeline
 - Rating colors: check them in light and dark mode (`?styles`); tune the text's 30% mix
-- Armour isn't computed: Battlefield Awareness's +1 armour (max 2-armour), Invincible's 2-armour are text only
+- Armour isn't computed: Battlefield Awareness's +1 armour (max 2-armour), Safety First's (the same), Invincible's 2-armour are text only
 - The Chosen's special weapon as gear: the form's tags with the business-end options applied (handle + blade + long + artifact: `2-harm hand balanced close magic`)
    - Also the Crooked's Artifact (Protective amulet: `1-armour magic recharge`)
 - Monstrous: Monster Breed's layout on the view page needs a design

@@ -542,6 +542,26 @@ Conventions the code needed that weren't discussed. All used by the app as built
   "choose": { "from": "@dark_side", "verb": "replace", "count": 3, "min": 1 } }
 ```
 
+## From implementation (2026-12-31, `wronged`)
+
+- Who You Lost and What Did It: pre-moves features, in the getting started order (on paper, after the ratings)
+   - Who You Lost: a blank for the names in each option
+   - What Did It: sub-lists `prey` (a write-in) and `why`
+- "Change the target of your vengeful rage": `replace` offers what the hunter wrote in, too
+- Protective wear: granted, as the Initiate's armour
+- Gear descriptions are shown on the view page (specialist weapons have their harm there); `on_view` leaves out "You also get..."
+- Tools Matter: "(see your gear)", without the paper's "below"
+
+```jsonc
+// the prey, and changing it
+{ "id": "prey", "name": "My prey", "options": ["@textbox"] }
+{ "id": "change_prey", "description": "Change the target of your vengeful rage...",
+  "choose": { "from": "@what_did_it.prey", "verb": "replace", "count": 1, "custom": true } }
+// hunter
+{ "ref": "@improvements.advanced.change_prey", "chosen": [
+  { "ref": "@textbox", "text": "vampires", "with": { "ref": "@textbox", "text": "werewolves" } }] }
+```
+
 # Open questions
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?
