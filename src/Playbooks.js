@@ -7,14 +7,16 @@ import initiate from '@pb/the-initiate.json';
 import monstrous from '@pb/the-monstrous.json';
 import mundane from '@pb/the-mundane.json';
 import professional from '@pb/the-professional.json';
+import snoop from '@pb/the-snoop.json';
 import spellslinger from '@pb/the-spellslinger.json';
 import spooky from '@pb/the-spooky.json';
 import wronged from '@pb/the-wronged.json';
 import basicMoves from '@pb/basic_moves.json';
 import homebrew from '@pb/homebrew.json';
 
-// Alphabetical within a book
+// By book, alphabetical within each
 const playbooks = [
+    // Revised Edition (2015)
     chosen,
     crooked,
     divine,
@@ -27,6 +29,8 @@ const playbooks = [
     spellslinger,
     spooky,
     wronged,
+    // Hardcover Edition (2023)
+    snoop,
 ];
 
 // Every data file, by id: the namespaces an absolute reference can start with.

@@ -1,0 +1,393 @@
+{
+  "$schema": "../schema/playbook.schema.json",
+  "schema_version": "0.1.2026.12.11",
+  "updated": "2026-12-31",
+  "id": "the_snoop",
+  "type": "playbook",
+  "name": "The Snoop",
+  "emoji": "🎥",
+  "quote": "Cryptids have kept out of sight, but I'm going to find them and record them. The evidence will be incontrovertible, and I'll be the one who did it. I'm going to be a superstar one day, you mark my words! Hey... did you just feel a chill?",
+  "luck": {
+    "max": 7,
+    "special": "**Snoop special**: Whenever you spend a Luck point, you're going to have technical difficulties. Breakdowns, communication problems, weird noises in the recordings, etc."
+  },
+  "harm": { "max": 7, "unstable": 4 },
+  "pre_moves": [
+    {
+      "id": "crew",
+      "type": "feature",
+      "name": "Crew",
+      "description": [
+        "Decide if your crew is the other hunters, or if you have an entourage.",
+        "If they are not the hunters, there are up to three of them. Pick a name and job for each. Tell the Keeper—your crew are **bystanders**.",
+        "If it's the other hunters, decide together who gets which job.",
+        "Crew jobs: camera, sound, editing, dogsbody, researcher, driver, director, producer, bodyguard."
+      ],
+      "options": [
+        {
+          "id": "who",
+          "name": "Your crew",
+          "options": ["The other hunters", "An entourage"]
+        },
+        {
+          "id": "members",
+          "name": "Names and jobs",
+          "options": ["@textbox", "@textbox", "@textbox"]
+        }
+      ],
+      "on_edit": {
+        "description": [
+          "@...",
+          "**Team Concept: Monster Revelations**: This is a quick example series setup based around the Snoop. The team has an Internet video channel, \"Monster Revelations,\" that covers their monster hunts and teaches viewers about the monsters that are really out there. A Snoop is required to run things; a Flake or Expert makes a good researcher; a Mundane can make the coffee; everyone else can hold a camera or microphone or carry things."
+        ]
+      },
+      "on_view": { "description": "" }
+    }
+  ],
+  "moves": {
+    "id": "moves",
+    "description": "You get all the basic moves, plus three Snoop moves. Pick three:",
+    "options": [
+      {
+        "type": "move",
+        "name": "\"What Does That Feel Like?\"",
+        "description": "When you put your camera or microphone right in a person's face, they break off whatever they are doing. They might go right back to it after they deal with you, but you'll create enough time for the other hunters to act in the meantime."
+      },
+      {
+        "type": "move",
+        "name": "Minor Celebrity",
+        "description": "At the beginning of each mystery, roll +Weird. On a 10+ hold 2 and on a 7-9 hold 1. Spend your hold during the mystery to have someone you meet know of you in a positive light (maybe they read your blog, listen to your podcast, or watch your Internet/TV show, etc). You may end up getting asked for autographs or given \"hot\" leads, etc."
+      },
+      {
+        "type": "move",
+        "name": "We'll Fix It In Post",
+        "description": "You can use anything you could conceivably have recorded as evidence for [[investigate a mystery]], allowing you to check previous interviews, attack sites, and so on from the comfort of your laptop."
+      },
+      {
+        "type": "move",
+        "name": "Press Accreditation",
+        "description": "When you [[investigate a mystery]] by talking to witnesses, interviewing locals, or anything else requiring interpersonal skills, roll +Charm instead of +Sharp."
+      },
+      {
+        "type": "move",
+        "name": "Truthiness",
+        "description": "Whatever you tell a normal person, they'll accept that you think it's true. If it's far out, they might think you're deluded, but they won't think you're lying."
+      },
+      {
+        "type": "move",
+        "name": "The Mojo Wire",
+        "description": "When you spend a while reading all the latest news feeds looking for the weird stuff, take +1 forward."
+      },
+      {
+        "type": "move",
+        "name": "Relaxed Producer",
+        "description": "You're employed, with a regular pay check and little or no oversight. As long as you send in a story every few days, no matter how bizarre, you're set. Every now and again they'll send you somewhere in particular, and when that happens it usually involves supernatural activity. Unless they need human interest, in which case it will be a kitten show or agricultural fair or something."
+      }
+    ]
+  },
+  "starting_gear": {
+    "id": "starting_gear",
+    "description": "You get a laptop, three recording devices, two detectors and one subtle weapon.",
+    "options": [
+      { "type": "gear", "name": "Laptop", "tags": [] },
+      {
+        "id": "recording",
+        "name": "Recording devices",
+        "options": [
+          { "type": "gear", "name": "Video camera", "tags": [] },
+          { "type": "gear", "name": "Tiny digital camera", "tags": [] },
+          { "type": "gear", "name": "Film camera", "tags": [] },
+          { "type": "gear", "name": "Digital recorder", "tags": [] },
+          { "type": "gear", "name": "Tape recorder", "tags": [] },
+          { "type": "gear", "name": "Infrared camera", "tags": [] },
+          { "type": "gear", "name": "Pro sound gear", "tags": [] },
+          { "type": "gear", "name": "Camera drone", "tags": [] },
+          { "type": "gear", "name": "Starlight camera", "tags": [] },
+          { "type": "gear", "name": "Steadicam rig", "tags": [] },
+          { "type": "gear", "name": "Laser microphone", "tags": [] },
+          { "type": "gear", "name": "SLR camera", "tags": [] },
+          { "type": "gear", "name": "Nice smartphone", "tags": [] },
+          {
+            "type": "gear",
+            "name": "Other recording device",
+            "description": "$___",
+            "tags": [],
+            "choose": { "verb": "pick", "count": 1 },
+            "options": ["@textbox"]
+          }
+        ]
+      },
+      {
+        "id": "detectors",
+        "name": "Detectors",
+        "options": [
+          { "type": "gear", "name": "Electromagnetic field detector", "tags": [] },
+          { "type": "gear", "name": "Temperature fluctuation detector", "tags": [] },
+          { "type": "gear", "name": "Ouija board", "tags": [] },
+          { "type": "gear", "name": "Humidity meter", "tags": [] },
+          { "type": "gear", "name": "Dowsing rods", "tags": [] },
+          { "type": "gear", "name": "Chemistry test kit", "tags": [] },
+          { "type": "gear", "name": "Metal detector", "tags": [] },
+          { "type": "gear", "name": "Compass", "tags": [] },
+          { "type": "gear", "name": "GPS receiver", "tags": [] },
+          { "type": "gear", "name": "Laser rangefinder", "tags": [] },
+          { "type": "gear", "name": "Pendulum", "tags": [] },
+          { "type": "gear", "name": "Tarot deck", "tags": [] },
+          {
+            "type": "gear",
+            "name": "Other detector",
+            "description": "$___",
+            "tags": [],
+            "choose": { "verb": "pick", "count": 1 },
+            "options": ["@textbox"]
+          }
+        ]
+      },
+      {
+        "id": "weapons",
+        "name": "Subtle weapons",
+        "options": [
+          { "type": "gear", "name": "Multitool/pocket knife", "tags": ["1-harm", "hand", "hidden", "useful"] },
+          { "type": "gear", "name": "Stun gun", "tags": ["1-harm", "hand", "stun"] },
+          { "type": "gear", "name": "Baseball/cricket bat", "tags": ["2-harm", "hand", "innocuous", "messy"] },
+          { "type": "gear", "name": "Handgun", "tags": ["2-harm", "close", "loud"] },
+          { "type": "gear", "name": "Knife", "tags": ["1-harm", "hand", "hidden"] }
+        ]
+      }
+    ]
+  },
+  "getting_started": {
+    "id": "getting_started",
+    "description": "To make your Snoop, first pick a name. Then follow the instructions in this playbook to decide your look, ratings, crew, moves, and gear. Finally, introduce yourself and pick history.",
+    "steps": [
+      {
+        "id": "crew",
+        "choose": [
+          { "from": "@crew.who", "verb": "pick", "count": 1 },
+          { "from": "@crew.members", "verb": "pick", "count": 3, "min": 0 }
+        ]
+      },
+      {
+        "id": "moves",
+        "choose": { "from": "@moves", "verb": "pick", "count": 3 }
+      },
+      {
+        "id": "gear",
+        "grant": ["@starting_gear.laptop"],
+        "choose": [
+          { "from": "@starting_gear.recording", "verb": "pick", "count": 3 },
+          { "from": "@starting_gear.detectors", "verb": "pick", "count": 2 },
+          { "from": "@starting_gear.weapons", "verb": "pick", "count": 1 }
+        ]
+      }
+    ]
+  },
+  "look": {
+    "id": "look",
+    "heading": "Look, pick one from each list:",
+    "options": [
+      {
+        "id": "body",
+        "format": "___ body",
+        "options": ["slender", "hefty", "trim", "jittery", "tall", "short", "@textbox"]
+      },
+      {
+        "id": "clothes",
+        "format": "___",
+        "options": ["student clothes", "arty clothes", "old suit", "stylish suit", "safari wear", "hat & trenchcoat", "utility wear", "@textbox"]
+      }
+    ]
+  },
+  "ratings_base": {
+    "heading": "Ratings, pick one line:",
+    "options": [
+      { "charm": 2, "cool": -1, "sharp": 1, "tough": 0, "weird": 1 },
+      { "charm": 2, "cool": 0, "sharp": 1, "tough": -1, "weird": 1 },
+      { "charm": 2, "cool": 1, "sharp": 1, "tough": 0, "weird": -1 },
+      { "charm": 2, "cool": -1, "sharp": 2, "tough": -1, "weird": 0 },
+      { "charm": 2, "cool": 1, "sharp": 0, "tough": -1, "weird": 1 }
+    ]
+  },
+  "introductions": {
+    "description": [
+      "When you get here, wait for everyone to catch up so you can do your introductions together.",
+      "Go around the group. On your turn, introduce your Snoop by name and look, and tell the group what they know about you."
+    ]
+  },
+  "history": {
+    "description": "Go around the group again. When it's your turn, pick one for each of the other hunters:",
+    "options": [
+      "You're best friends from school/university (film class, maybe?)",
+      "You met this hunter when they killed a monster you were doing a story on. Ask them what it was.",
+      "This hunter almost defeated a monster but you did something to prevent that. Ask them what the monster was, then tell them what you did. Was it an accident or on purpose?",
+      "This hunter was in danger of having some unhelpful publicity, but you got the story killed.",
+      "You have a crush on this hunter. Ask them if they've noticed.",
+      "This hunter saved your ass when you did something stupid. Ask them what you did.",
+      "This hunter is a huge fan of your work. Ask them if they keep quiet about it or if everyone knows?",
+      "This hunter is a relation, close or distant. Decide between you exactly what."
+    ]
+  },
+  "improvements": {
+    "id": "improvements",
+    "description": "When you have filled all five experience boxes, you level up. Pick an improvement from the list below.",
+    "options": [
+      {
+        "id": "basic",
+        "name": "Improvements",
+        "options": [
+          {
+            "id": "charm",
+            "type": "improvement",
+            "description": "Get +1 Charm, max +3",
+            "effects": [{ "rating": "charm", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "cool",
+            "type": "improvement",
+            "description": "Get +1 Cool, max +2",
+            "effects": [{ "rating": "cool", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "weird",
+            "type": "improvement",
+            "description": "Get +1 Weird, max +2",
+            "effects": [{ "rating": "weird", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "sharp",
+            "type": "improvement",
+            "description": "Get +1 Sharp, max +2",
+            "effects": [{ "rating": "sharp", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "move_1",
+            "type": "improvement",
+            "description": "Take another Snoop move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "move_2",
+            "type": "improvement",
+            "description": "Take another Snoop move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "ally",
+            "type": "improvement",
+            "description": "Gain an ally: one of your existing crew members or the whole crew as an ally team"
+          },
+          {
+            "id": "haven",
+            "type": "improvement",
+            "description": "Get a haven, like the Expert has, with one option plus a film lab and editing suite",
+            "grant": "@the_expert.haven",
+            "choose": { "from": "@the_expert.haven", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "other_move_1",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "other_move_2",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      },
+      {
+        "id": "advanced",
+        "name": "Advanced Improvements",
+        "description": "After you have leveled up five times, you qualify for advanced improvements in addition to these, from the list below.",
+        "requires": { "level": 5 },
+        "options": [
+          {
+            "id": "any_rating",
+            "type": "improvement",
+            "description": "Get +1 to any rating, max +3",
+            "choose": { "verb": "pick", "count": 1 },
+            "options": [
+              { "id": "charm", "name": "Charm", "effects": [{ "rating": "charm", "add": 1, "max": 3 }] },
+              { "id": "cool", "name": "Cool", "effects": [{ "rating": "cool", "add": 1, "max": 3 }] },
+              { "id": "sharp", "name": "Sharp", "effects": [{ "rating": "sharp", "add": 1, "max": 3 }] },
+              { "id": "tough", "name": "Tough", "effects": [{ "rating": "tough", "add": 1, "max": 3 }] },
+              { "id": "weird", "name": "Weird", "effects": [{ "rating": "weird", "add": 1, "max": 3 }] }
+            ]
+          },
+          {
+            "id": "change_playbook",
+            "type": "improvement",
+            "description": "Change this hunter to a new type",
+            "special": "change_playbook"
+          },
+          {
+            "id": "second_hunter",
+            "type": "improvement",
+            "description": "Create a second hunter to play as well as this one",
+            "special": "second_hunter"
+          },
+          {
+            "id": "advanced_basic_1",
+            "type": "improvement",
+            "description": "Mark two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "advanced_basic_2",
+            "type": "improvement",
+            "description": "Mark another two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "retire",
+            "type": "improvement",
+            "description": "Retire this hunter to safety",
+            "special": "retire"
+          },
+          {
+            "id": "erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "make_it_big",
+            "type": "improvement",
+            "description": "Make it big. You're a superstar now!"
+          }
+        ]
+      },
+      {
+        "id": "mythic",
+        "name": "Mythic Improvements",
+        "description": "If you have taken at least twelve improvements, at your Keeper's discretion, you can take one of the following improvements by spending more than one improvement.",
+        "requires": { "improvements": 12 },
+        "cost": 2,
+        "options": [
+          {
+            "id": "mythic_erase_luck",
+            "type": "improvement",
+            "description": "Get back one used Luck point",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "mythic_move",
+            "type": "improvement",
+            "description": "Take another Snoop move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "mythic_other_move",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      }
+    ]
+  }
+}

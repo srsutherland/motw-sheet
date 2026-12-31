@@ -686,6 +686,16 @@ check('wronged: saved hunter fits the schema', validate('hunter.schema.json', to
 S.toggleReplaced(preyRec, vampires);
 check('wronged: unchosen, the old prey is back', [preyRec.chosen, textOfPrey()], [[], ['vampires']]);
 
+// The Snoop: write-in gear, its name in a blank
+const snoop = new Hunter(playbooks.find((p) => p.id === 'the_snoop'), 'Carl');
+const sgs = snoop.getting_started;
+sgs.crew.choose[0].chosen.push('An entourage');
+sgs.gear.choose[1].chosen.push('@pendulum', { ref: '@other_detector', chosen: [{ ref: '@textbox', text: 'Canary' }] });
+const snoopState = S.hunterState(snoop);
+check('snoop: gear, a laptop granted', snoopState.gear.map((g) => g.node.name), ['Laptop', 'Pendulum', 'Other detector']);
+check('snoop: write-in gear\'s name', S.blanksFor(snoopState, D.lookup('the_snoop.starting_gear.detectors.other_detector', snoop.playbook)), ['Canary']);
+check('snoop: saved hunter fits the schema', validate('hunter.schema.json', toSaved(snoop)), []);
+
 // The Initiate: weapons by the Sect's traditions (rules with `requires`)
 const initiate = new Hunter(playbooks.find((p) => p.id === 'the_initiate'), 'Brother Cadfael');
 const igs = initiate.getting_started;
