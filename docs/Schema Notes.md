@@ -526,6 +526,22 @@ Conventions the code needed that weren't discussed. All used by the app as built
    - A reference has to lead to something the list could hold itself (in `@moves`, a move), and not to a whole list
 - A playbook's moves and gear lists can hold references to moves and gear, as other lists can (`@the_divine.moves.smite`)
 
+## From implementation (2026-12-31, `spooky`)
+
+- `grant` of one of a feature's options is as if it was picked; the feature is granted along with it
+- "Change some, or all": a `replace` rule with `"min": 1`; each new pick can replace only one old one
+- The Dark Side: a post-moves feature, in the getting started order
+- Magical items and amulets: Other Gear (free text)
+- Premonitions: "On a 7-9" (every printing says "7-9+")
+
+```jsonc
+// the Spooky's improvements
+{ "id": "mystical_library", "description": "Get a mystical library, like the Expert's haven option",
+  "grant": ["@the_expert.haven", "@the_expert.haven.mystical_library"] }
+{ "id": "change_dark_side", "description": "Change some, or all, your dark side tags",
+  "choose": { "from": "@dark_side", "verb": "replace", "count": 3, "min": 1 } }
+```
+
 # Open questions
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?
