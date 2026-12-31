@@ -49,6 +49,7 @@
                         </span>
                     </span>
                     <MarkdownText v-else-if="entry.literal" :text="entry.text" inline />
+                    <span v-else-if="entry.writtenIn">{{ entry.written.text }}</span>
                     <span v-if="takenElsewhere(entry)" class="note">
                         ({{ advancing ? 'already advanced' : 'already have' }})
                     </span>
@@ -84,7 +85,7 @@
                         <li v-if="rule.custom">
                             <label>
                                 <WriteIn
-                                    type="radio"
+                                    :type="replacementsFor(entry).length ? 'radio' : ''"
                                     :name="`${uid}-${entry.key}`"
                                     :checked="isText(replacementOf(entry))"
                                     :text="replacementText(entry)"
@@ -119,8 +120,8 @@ import { asList, makeRecord, rulesOf } from '@/Hunter';
 import { useHunter, useHunterState, usePageText } from '@/HunterContext';
 import { TEXTBOX, lookup, optionsOf, pathOf, refPath, resolve } from '@/PlaybookData';
 import {
-    addTextChoice, advancesBasicMoves, choiceSet, countOf, fillFirst, headingOf, isText,
-    leadsToOption, makeRoom, overMax, pickRecord, refOf, removeChoice, setReplacement,
+    addTextChoice, advancesBasicMoves, choiceSet, countOf, fillFirst, headingOf, isChoiceOf,
+    isText, leadsToOption, makeRoom, overMax, pickRecord, refOf, removeChoice, setReplacement,
     toggleChoice, toggleReplaced, verbOf,
 } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
@@ -186,6 +187,19 @@ const picked = computed(() => {
         .map(keyOf));
 });
 
+// What the hunter wrote in for the container (their prey), as options to remove or replace.
+// What this rule removed is no longer picked, but stays listed (checked).
+const writtenIn = computed(() => {
+    const texts = [
+        ...chosen.value.filter(isText),
+        ...state.value.picks.filter((p) => !p.path && !p.literal && !isThisSet(p.set)
+            && p.container === containerPath.value),
+    ].map(({ text }) => text);
+    return [...new Set(texts)].map((text) => ({
+        key: `written:${text}`, writtenIn: true, written: { ref: TEXTBOX, text },
+    }));
+});
+
 // For "remove", "attach" and "replace", the options are the hunter's current picks from the
 // container (or its sub-list: an extra attaches to one of your bases); so are they for "cross"
 // when the container's options are picked (your curse), not had (Tools and Techniques).
@@ -193,8 +207,9 @@ const entries = computed(() => {
     const has = picked.value;
     if (['remove', 'attach', 'replace'].includes(verb.value)
         || (verb.value === 'cross' && has.size)) {
-        // what this rule removed is no longer picked, but stays listed (checked)
-        return options.value.filter((entry) => has.has(keyOf(entry)) || isChosen(entry));
+        const had = options.value.filter((entry) => !entry.textbox
+            && (has.has(keyOf(entry)) || isChosen(entry)));
+        return ['remove', 'replace'].includes(verb.value) ? [...had, ...writtenIn.value] : had;
     }
     // only moves with an advanced result can be marked advanced (not Big Magic)
     if (advancing.value) {
@@ -279,7 +294,7 @@ const textOf = (entry) => textChoices.value.get(entry.key)?.text ?? '';
 // A write-in is chosen from when it's checked, empty while it's written (it counts).
 const isChosen = (entry) => (entry.textbox
     ? textChoices.value.has(entry.key)
-    : chosen.value.some((choice) => refOf(choice) === entry.written));
+    : chosen.value.some((choice) => isChoiceOf(choice, entry.written)));
 
 // Picked or gained through another source (another improvement, a grant...).
 const takenElsewhere = (entry) => {
@@ -349,7 +364,7 @@ const toggle = (entry) => {
     }
     const kept = unpicked.get(set);
     const holding = parts.value.find((part) => part.set.chosen
-        .some((choice) => refOf(choice) === entry.written));
+        .some((choice) => isChoiceOf(choice, entry.written)));
     const pick = (into) => toggleChoice(into, entry, kept.get(entry.written));
     const removed = holding ? pick(holding.set) : addTo(openPart(), pick);
     if (removed) {
@@ -367,14 +382,14 @@ const toggle = (entry) => {
 // What can replace a pick: the container's options you don't have, that aren't replacing another
 // (written in, if `custom`)
 const replacementsFor = (entry) => {
-    const others = chosen.value.filter((choice) => refOf(choice) !== entry.written)
+    const others = chosen.value.filter((choice) => !isChoiceOf(choice, entry.written))
         .map((choice) => refOf(choice.with));
     return options.value.filter((option) => !option.textbox && option.written !== entry.written
         && !picked.value.has(keyOf(option)) && !others.includes(option.written));
 };
 
-const replacementOf = (entry) => chosen.value.find((choice) => refOf(choice) === entry.written)
-    ?.with;
+const replacementOf = (entry) => chosen.value
+    .find((choice) => isChoiceOf(choice, entry.written))?.with;
 
 const replacementText = (entry) => {
     const replacement = replacementOf(entry);

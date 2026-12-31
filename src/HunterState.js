@@ -32,6 +32,16 @@ const findImprovement = (playbook, id) => {
 
 const isText = (stored) => stored?.ref === TEXTBOX;
 
+/**
+ * Whether a stored choice is of this option: the same reference, or the same free text.
+ * @param {string|object} choice - as stored
+ * @param {string|object} written - how the option is written ({ ref: "@textbox", text }: free text)
+ * @returns {boolean}
+ */
+const isChoiceOf = (choice, written) => (isText(written)
+    ? isText(choice) && choice.text === written.text
+    : refOf(choice) === written);
+
 // What a `replace` choice replaces: { ref, with } -> its ref; free text keeps its text.
 const replacedOf = (stored) => {
     if (typeof stored === 'string') {
@@ -230,7 +240,7 @@ const pickRecord = (set, written) => set?.chosen.find((c) => typeof c === 'objec
 // Pick or unpick an option (an entry from optionsOf), returning the record unpicked (if it was).
 // Options with their own choices are stored as { ref, chosen }; `record`: one to pick again.
 const toggleChoice = (set, entry, record) => {
-    const at = set.chosen.findIndex((choice) => refOf(choice) === entry.written);
+    const at = set.chosen.findIndex((choice) => isChoiceOf(choice, entry.written));
     if (at >= 0) {
         return set.chosen.splice(at, 1)[0];
     }
@@ -241,7 +251,7 @@ const toggleChoice = (set, entry, record) => {
 // `replace`: choose (or unchoose) a pick to replace; stored as written until its replacement is
 // set.
 const toggleReplaced = (set, written) => {
-    const at = set.chosen.findIndex((choice) => refOf(choice) === written);
+    const at = set.chosen.findIndex((choice) => isChoiceOf(choice, written));
     if (at >= 0) {
         set.chosen.splice(at, 1);
     } else {
@@ -251,8 +261,9 @@ const toggleReplaced = (set, written) => {
 
 // `replace`: set what a chosen pick is replaced with ({ ref, with }); null clears it.
 const setReplacement = (set, written, replacement) => {
-    const at = set.chosen.findIndex((choice) => refOf(choice) === written);
-    set.chosen.splice(at, 1, replacement ? { ref: written, with: replacement } : written);
+    const at = set.chosen.findIndex((choice) => isChoiceOf(choice, written));
+    const replaced = isText(written) ? written : { ref: written };
+    set.chosen.splice(at, 1, replacement ? { ...replaced, with: replacement } : written);
 };
 
 // Add a free-text choice to a set (empty while it's being written), returning it.
@@ -851,7 +862,7 @@ const basicMovesByRating = (rating) => basicMoves.options.filter((move) => move.
 
 export {
     RATINGS, improvementListsOf,
-    verbOf, countOf, findImprovement, improvementOf, improvementRef, refOf, isText,
+    verbOf, countOf, findImprovement, improvementOf, improvementRef, refOf, isText, isChoiceOf,
     choiceSet, grantRecord, grantsOf, pickRecord, toggleChoice, toggleReplaced, setReplacement,
     addTextChoice, removeChoice, leadsToOption, makeRoom, fillFirst,
     boonOf, takenBoons, kindOf, candidatesOf, makeReplacementRecord, makeUsermodRecords,
