@@ -364,9 +364,14 @@ const toggle = (entry) => {
     }
 };
 
-// What can replace a pick: the container's options you don't have (written in, if `custom`)
-const replacementsFor = (entry) => options.value.filter((option) => !option.textbox
-    && option.written !== entry.written && !picked.value.has(keyOf(option)));
+// What can replace a pick: the container's options you don't have, that aren't replacing another
+// (written in, if `custom`)
+const replacementsFor = (entry) => {
+    const others = chosen.value.filter((choice) => refOf(choice) !== entry.written)
+        .map((choice) => refOf(choice.with));
+    return options.value.filter((option) => !option.textbox && option.written !== entry.written
+        && !picked.value.has(keyOf(option)) && !others.includes(option.written));
+};
 
 const replacementOf = (entry) => chosen.value.find((choice) => refOf(choice) === entry.written)
     ?.with;

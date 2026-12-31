@@ -180,7 +180,8 @@ export type Choose = ChooseRule | ChooseRule[];
 
 /**
  * References gained outright, one or several;
- * granting a list grants everything in it
+ * granting a list grants everything in it, and granting one of a feature's options
+ * (`@the_expert.haven.mystical_library`) is as if it was picked
  */
 export type Grant = RefPath | RefPath[];
 

@@ -180,7 +180,7 @@
       ]
     },
     "grant": {
-      "description": "References gained outright, one or several; granting a list grants everything in it",
+      "description": "References gained outright, one or several; granting a list grants everything in it, and granting one of a feature's options (`@the_expert.haven.mystical_library`) is as if it was picked",
       "oneOf": [
         { "$ref": "#/$defs/ref_path" },
         { "type": "array", "items": { "$ref": "#/$defs/ref_path" } }

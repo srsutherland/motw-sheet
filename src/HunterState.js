@@ -462,6 +462,31 @@ const hunterState = (h) => {
         }
     };
 
+    /**
+     * An option that's the hunter's: a pick, what it gains, its effects, and its own choices.
+     * @param {{ path: string, node: object }} option
+     * @param {object} by - how: { container, source, set, self, rule, advance }
+     * @param {string|object} choice - the hunter's record of it
+     * @param {object} base - the playbook its references are relative to
+     * @returns {void}
+     */
+    const take = ({ path, node }, by, choice, base) => {
+        const { source, advance } = by;
+        picks.push({ path, node, ...by });
+        // marking a basic move advanced doesn't gain it
+        if (PLACEABLE.has(node.type) && !advance) {
+            gain(node, source, choice);
+        }
+        for (const effect of node.effects ?? []) {
+            effects.push({ effect, source });
+        }
+        // an option's own choice (Pure Drive's emotion); placeable items get theirs once
+        // gained, below
+        if (node.choose && !PLACEABLE.has(node.type)) {
+            process({ holder: { choose: node.choose }, record: choice, self: node, source, base });
+        }
+    };
+
     // `holder`: the playbook object with grant/choose/effects; `record`: the hunter's side;
     // `base`: the playbook its references are relative to (another's, for a replacement)
     const process = ({ holder, record, self, source, base = root }) => {
@@ -476,6 +501,12 @@ const hunterState = (h) => {
                         gain(entry.node, source);
                     }
                 }
+            } else if (node) {
+                // one option of a feature (the Expert's mystical library): as if picked
+                const path = pathOf(node, root);
+                const container = path.slice(0, path.lastIndexOf('.'));
+                const how = { container, source, set: null, self: toRaw(self) };
+                take({ path, node }, how, grantRecord(record, ref), base);
             }
         }
         const advance = advancesBasicMoves(holder);
@@ -536,7 +567,7 @@ const hunterState = (h) => {
                 if (!entry?.node) {
                     return;
                 }
-                const { path, node } = entry;
+                const { path } = entry;
                 if (how === 'cross') {
                     crosses.push({ path, container, source, set: toRaw(set) });
                 } else if (how === 'attach') {
@@ -550,20 +581,7 @@ const hunterState = (h) => {
                     }
                     gained.delete(path);
                 } else {
-                    picks.push({ path, node, container, ...by, advance });
-                    // marking a basic move advanced doesn't gain it
-                    if (PLACEABLE.has(node.type) && !advance) {
-                        gain(node, source, choice);
-                    }
-                    for (const effect of node.effects ?? []) {
-                        effects.push({ effect, source });
-                    }
-                    // an option's own choice (Pure Drive's emotion); placeable items get theirs
-                    // once gained, below
-                    if (node.choose && !PLACEABLE.has(node.type)) {
-                        const own = { choose: node.choose };
-                        process({ holder: own, record: choice, self: node, source, base });
-                    }
+                    take(entry, { container, ...by, advance }, choice, base);
                 }
             };
             for (const choice of set.chosen) {
