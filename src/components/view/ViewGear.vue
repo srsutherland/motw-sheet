@@ -6,7 +6,7 @@
             <li v-for="(gear, i) in allGear" :key="i">
                 <span>{{ gear.name }}</span>
                 <span v-if="shown(gear, 'description')">: </span>
-                <MarkdownText :text="shown(gear, 'description')" inline />
+                <MarkdownText :text="shown(gear, 'description')" :node="gear" inline />
                 <span v-if="gear.tags?.length" class="tags">
                     ({{ gear.tags.join(' ') }})
                 </span>
