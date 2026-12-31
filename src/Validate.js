@@ -35,7 +35,8 @@ const messagesOf = (errors) => errors.map((e) => `${e.instancePath || '/'}: ${e.
 
 /**
  * What's wrong with an `add` usermod: its list has to be there, and hold options like it. The
- * playbook with the option added is checked against the playbook schema.
+ * playbook with the option added is checked against the playbook schema; for a reference, also
+ * with what it leads to, so that a list of moves only gets moves.
  * @param {object} usermod - { add, to }
  * @param {object} playbook - the playbook it adds to
  * @returns {string[]}
@@ -46,15 +47,18 @@ const errorsInAddition = ({ add, to }, playbook) => {
     if (!list?.options || added === toRaw(playbook)) {
         return [`usermods: no list in your playbook at ${to}`];
     }
-    if (typeof add === 'string' && add !== TEXTBOX && add.startsWith('@')
-        && !resolve(add, playbook)) {
+    const isReference = typeof add === 'string' && add !== TEXTBOX && add.startsWith('@');
+    const node = isReference ? resolve(add, playbook) : null;
+    if (isReference && !node) {
         return [`usermods: nothing at ${add}`];
     }
     const id = typeof add === 'object' && idOf(add);
-    if (list.options.includes(add) || (id && lookup(`${pathOf(list, playbook)}.${id}`, playbook))) {
+    if (list.options.includes(add) || (node && list.options.includes(node))
+        || (id && lookup(`${pathOf(list, playbook)}.${id}`, playbook))) {
         return [`usermods: ${to} already has ${id || add}`];
     }
-    return validators.playbook(added)
+    const inlined = node ? withAdditions(playbook, [{ add: node, to }]) : added;
+    return validators.playbook(added) && validators.playbook(inlined)
         ? []
         : [`usermods: ${to} can't hold this option`, ...messagesOf(validators.playbook.errors)];
 };

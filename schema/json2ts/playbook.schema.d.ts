@@ -18,6 +18,7 @@ import type {
   Paragraphs,
   PlainText,
   RatingsLine,
+  RefPath,
   RefTextbox,
   Reference,
   Requires,
@@ -159,8 +160,8 @@ export interface MoveList {
   id: "moves";
   /** The display text from the playbook */
   description?: Paragraphs;
-  /** List of options to choose from */
-  options: Move[];
+  /** List of options to choose from: moves, or references to them (`@the_divine.moves.smite`) */
+  options: (Move | RefPath)[];
 }
 
 /**

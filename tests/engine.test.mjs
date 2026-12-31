@@ -486,6 +486,19 @@ ua.boons.pop();
 check('add: boon gone, the pick kept but does nothing', [uaMoves.chosen, houseRule(), S.leadsToOption('@house_rule', D.optionsOf('@moves', ua.playbook))], [['@house_rule'], false, false]);
 ua.boons.push(houseRules);
 check('add: boon back, so is the pick', houseRule(), true);
+// another playbook's move, by reference
+const smiteHunter = new Hunter(playbooks.find((x) => x.id === pr), 'Robin');
+const lendSmite = { boon: { name: 'Smite', description: '...', usermods: [{ add: '@the_divine.moves.smite', to: '@moves' }] } };
+smiteHunter.boons.push(lendSmite);
+const smite = D.optionsOf('@moves', smiteHunter.playbook).at(-1);
+check('add: another playbook\'s move, by reference', [smite.node.name, smite.path, smite.written], ['Smite', 'the_divine.moves.smite', '@the_divine.moves.smite']);
+S.toggleChoice(S.choiceSet(smiteHunter.getting_started.moves, stepIn(own, 'moves'), 0), smite);
+const hasSmite = () => S.hunterState(smiteHunter).moves.some((x) => x.path === 'the_divine.moves.smite');
+check('add: a referenced move, picked', hasSmite(), true);
+smiteHunter.boons.pop();
+check('add: boon gone, so is the referenced move', hasSmite(), false);
+smiteHunter.boons.push(lendSmite);
+check('add: boon back, so is the referenced move', hasSmite(), true);
 // an improvement
 ua.level = 1;
 ua.boons.push({ boon: { name: 'Training', description: '...', usermods: [{ to: '@improvements.basic', add: { id: 'training', description: 'Get +1 Weird', effects: [{ rating: 'weird', add: 1 }] } }] } });
@@ -499,7 +512,7 @@ ua.boons.push({ boon: { name: 'Training', description: '...', usermods: [{ to: '
 for (const playbook of playbooks) {
     check(`schema: new ${playbook.name}`, validate('hunter.schema.json', toSaved(new Hunter(playbook, 'New'))), []);
 }
-for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p], ['Divine', d], ['with boons', bd], ['with a custom boon', bp], ['with a step replaced', us], ['with an item replaced', ud], ['with options added', ua]]) {
+for (const [label, hunter] of [['Spell-Slinger', h], ['Expert', e], ['Monstrous', m], ['Professional', p], ['Divine', d], ['with boons', bd], ['with a custom boon', bp], ['with a step replaced', us], ['with an item replaced', ud], ['with options added', ua], ['with a move added by reference', smiteHunter]]) {
     check(`schema: built ${label}`, validate('hunter.schema.json', JSON.parse(JSON.stringify(toSaved(hunter)))), []);
 }
 check('schema: full, no computed', validate('hunter.schema.json', JSON.parse(JSON.stringify(full))), []);
@@ -668,10 +681,16 @@ const addition = async (to, add) => (await readCustomBoon(JSON.stringify({ name:
 check('custom boon: options added, of the list\'s own shape', [
     await addition('@moves', newMove), await addition('@look.face', 'mismatched'),
     await addition('@moves', '@the_divine.moves.smite'), await addition('@ratings_base', 'high'), await addition('@look.face', newMove), await addition('@moves', { nome: 'Typo' }),
-], [null, null, 'usermods: @moves can\'t hold this option', 'usermods: @ratings_base can\'t hold this option', 'usermods: @look.face can\'t hold this option', 'usermods: @moves can\'t hold this option']);
+], [null, null, null, 'usermods: @ratings_base can\'t hold this option', 'usermods: @look.face can\'t hold this option', 'usermods: @moves can\'t hold this option']);
 check('custom boon: options that can\'t be added', [
     await addition('@nowhere', 'x'), await addition('@harm', 'x'), await addition('@the_divine.moves', newMove), await addition('@moves', '@nowhere'), await addition('@moves', { ...newMove, name: 'Unfazeable' }),
 ], ['usermods: no list in your playbook at @nowhere', 'usermods: no list in your playbook at @harm', 'usermods: no list in your playbook at @the_divine.moves', 'usermods: nothing at @nowhere', 'usermods: @moves already has unfazeable']);
+check('custom boon: references added, to what the list holds', [
+    await addition('@combat_magic', '@basic_moves.use_magic.heal'), await addition('@moves', '@the_divine.starting_gear.thunder_hammer'), await addition('@moves', '@the_divine.moves'), await addition('@moves', '@moves.unfazeable'),
+], ['usermods: no list in your playbook at @combat_magic', 'usermods: @moves can\'t hold this option', 'usermods: @moves can\'t hold this option', 'usermods: @moves already has @moves.unfazeable']);
+const slinger = playbooks.find((x) => x.id === 'the_spellslinger');
+const healed = await readCustomBoon(JSON.stringify({ name: 'X', description: 'x', usermods: [{ add: '@basic_moves.use_magic.heal', to: '@combat_magic.bases' }] }), slinger);
+check('custom boon: a basic move\'s option, by reference', healed.errors, []);
 const conditional = (ref) => readCustomBoon(JSON.stringify({
     name: 'If', description: '', choose: { from: '@moves', verb: 'pick', count: 1, requires: { has_any: [ref] } },
 }), initiate.playbook).then(({ errors }) => errors);

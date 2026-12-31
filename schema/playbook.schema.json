@@ -156,7 +156,11 @@
       "properties": {
         "id": { "description": "Reference id", "const": "moves" },
         "description": { "description": "The display text from the playbook", "$ref": "common.schema.json#/$defs/paragraphs" },
-        "options": { "description": "List of options to choose from", "type": "array", "items": { "$ref": "#/$defs/move" } }
+        "options": {
+          "description": "List of options to choose from: moves, or references to them (`@the_divine.moves.smite`)",
+          "type": "array",
+          "items": { "anyOf": [{ "$ref": "#/$defs/move" }, { "$ref": "common.schema.json#/$defs/ref_path" }] }
+        }
       },
       "required": ["id", "options"],
       "additionalProperties": false

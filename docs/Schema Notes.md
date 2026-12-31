@@ -267,6 +267,7 @@ Working name: things granted from outside the sheet (the Keeper, another hunter,
 { "add": { "charm": [-1, 0, 1, 2], "cool": [-1, 0, 1, 2], ... }, "to": "@ratings_base" }
 { "add": "glowing", "to": "@look.eyes" }
 { "add": { "type": "move", "name": "...", "description": "..." }, "to": "@moves" }
+{ "add": "@the_divine.moves.smite", "to": "@moves" }
 ```
 
 ## Rules enforcement
@@ -522,6 +523,8 @@ Conventions the code needed that weren't discussed. All used by the app as built
 - An improvement whose option is gone costs nothing
 - Look and ratings are stored as plain values, so they stay as they are when a boon is removed
 - Custom JSON: an added option is checked by checking the whole playbook, with the option in it, against the playbook schema
+   - A reference has to lead to something the list could hold itself (in `@moves`, a move)
+- A playbook's moves list can hold references to moves, as other lists can (`@the_divine.moves.smite`)
 
 # Open questions
 
