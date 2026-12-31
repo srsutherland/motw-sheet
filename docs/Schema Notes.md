@@ -562,6 +562,23 @@ Conventions the code needed that weren't discussed. All used by the app as built
   { "ref": "@textbox", "text": "vampires", "with": { "ref": "@textbox", "text": "werewolves" } }] }
 ```
 
+## From implementation (2026-12-31, `snoop`)
+
+- A blank in a gear list ("☐ ______"): a gear item with a write-in of its own, shown by a blank in its description
+- Crew: a pre-moves feature, sub-lists `who` (the other hunters, or an entourage) and `members` (up to three write-ins, each a name and job)
+- Team Concept: in the Crew's `on_edit`, display only (as the Monster Breed Suggestions)
+- "One option plus a film lab and editing suite": the haven has the one option; the film lab is only in the improvement's text
+- Playbook list order: by book, then alphabetical (`Playbooks.js`)
+- Paper mistakes corrected: "in danger of having some unhelpful publicity" ("some having"), the quote mark missing before "Monster Revelations"
+
+```jsonc
+// the write-in recording device
+{ "type": "gear", "name": "Other recording device", "description": "$___", "tags": [],
+  "choose": { "verb": "pick", "count": 1 }, "options": ["@textbox"] }
+// hunter
+{ "ref": "@other_recording_device", "chosen": [{ "ref": "@textbox", "text": "Wire recorder" }] }
+```
+
 # Open questions
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?

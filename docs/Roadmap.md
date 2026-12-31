@@ -46,7 +46,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
    - ~~Validation (ajv): `npm run test:schema`~~
 - Remove the save upgrade steps from 2026 formats (`SaveUpgrade.js`, deprecated) in 2027
 - ~~Remaining core playbooks~~
-- Tome of Mysteries playbooks (Gumshoe, Hex, Pararomantic, Searcher) and the hardcover's (Snoop, Spooktacular): the Snoop and the Gumshoe first
+- Tome of Mysteries playbooks (Gumshoe, Hex, Pararomantic, Searcher) and the hardcover's (Snoop, Spooktacular): ~~the Snoop~~ and the Gumshoe first
 - Backend cleanup (after the remaining playbooks)
    - Settle the schema: what "optional" means: a liberal loader vs the schema's "proper" shape; some notation for the difference
    - Discuss moving some logic to the model (mirror the schema in code)
@@ -88,6 +88,7 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - Armour isn't computed: Battlefield Awareness's +1 armour (max 2-armour), Safety First's (the same), Invincible's 2-armour are text only
 - The Chosen's special weapon as gear: the form's tags with the business-end options applied (handle + blade + long + artifact: `2-harm hand balanced close magic`)
    - Also the Crooked's Artifact (Protective amulet: `1-armour magic recharge`)
+- The Snoop's film lab and editing suite, as an option of their haven (text only)
 - Monstrous: Monster Breed's layout on the view page needs a design
 - "Record" in the code and docs (`makeRecord`, Schema Notes) is what the schema calls `refWithChoices`; align them
 
