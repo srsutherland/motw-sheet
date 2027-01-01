@@ -21,9 +21,14 @@
 ></div>
 <!-- a basic move's popup, placed inside its wikilink (so hovering the popup keeps it open) -->
 <Teleport v-if="active" :to="active.el">
-    <span class="popup term-popup" role="tooltip">
+    <PopupBox
+        class="term-popup"
+        :pinned="pinned?.el === active.el"
+        @pin="pinned = active"
+        @close="close"
+    >
         <BasicMoveText :move="active.move" />
-    </span>
+    </PopupBox>
 </Teleport>
 </template>
 
@@ -36,6 +41,7 @@ import { useHunterState } from '@/HunterContext';
 import { blanksFor } from '@/HunterState';
 import { basicMoveNamed } from '@/PlaybookData';
 import BasicMoveText from './BasicMoveText.vue';
+import PopupBox from './PopupBox.vue';
 
 defineOptions({ inheritAttrs: false }); // attributes go on the text, not the popup
 
@@ -80,13 +86,17 @@ const hover = (event) => {
         return;
     }
     const term = termAt(event);
+    // (closing a popup under the pointer sends its wikilink a mouseover from anywhere)
+    if (term && !term.el.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+        return;
+    }
     if (term?.el !== hovered.value?.el) {
         hovered.value = term;
     }
 };
 
 /**
- * Pin or unpin a wikilink's popup; clicks inside the popup do nothing.
+ * Pin or unpin a wikilink's popup (clicks inside the popup are its own).
  * @param {MouseEvent} event - click
  * @returns {void}
  */
@@ -100,11 +110,13 @@ const pin = (event) => {
     }
 };
 
-// new text, new elements: the old ones are gone
-watch(() => props.text, () => {
+const close = () => {
     hovered.value = null;
     pinned.value = null;
-});
+};
+
+// new text, new elements: the old ones are gone
+watch(() => props.text, close);
 </script>
 
 <style scoped>
@@ -132,17 +144,6 @@ watch(() => props.text, () => {
 /* wikilinks in a popup are only colored */
 .md.in-popup :deep(.term) {
     text-decoration: none;
-    cursor: auto;
-}
-</style>
-
-<style>
-/* teleported into a wikilink: don't take on its styles */
-.term-popup {
-    color: var(--color-text);
-    font-weight: normal;
-    font-style: normal;
-    text-align: left;
     cursor: auto;
 }
 </style>

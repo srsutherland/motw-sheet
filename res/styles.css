@@ -45,20 +45,6 @@
     --color-rating-background-4: color-mix(in srgb, var(--color-rating-4) 10%, transparent);
 }
 
-/* HoverPopup, and basic move popups on wikilinks */
-.popup {
-    position: absolute;
-    z-index: 10;
-    top: 100%;
-    left: 0;
-    width: 25em;
-    max-width: 80vw;
-    padding: 0.5em 0.75em;
-    border: 1px solid var(--color-button-border);
-    border-radius: 5px;
-    background-color: var(--color-dialog-background, white);
-}
-
 /* Text colored by a rating's value (data-rating): basic move names and "+Rating" in playbook
    text, ratings lines. Out of range: above 3 as 4 (first rule), below -1 as -2 (second). */
 .rated[data-rating] { color: var(--color-rating-text-4); }

@@ -9,15 +9,16 @@
     >
         <slot name="trigger"></slot>
     </button>
-    <div v-if="open" class="popup" role="tooltip">
+    <PopupBox v-if="open" :pinned="pinned" @pin="pinned = true" @close="close">
         <slot></slot>
-    </div>
+    </PopupBox>
 </span>
 </template>
 
 <script setup>
 // A popup that shows on hover, and stays open when clicked (touch screens have no hover).
 import { computed, ref } from 'vue';
+import PopupBox from './PopupBox.vue';
 
 const props = defineProps({
     plain: Boolean, // no underline on the trigger
@@ -26,6 +27,11 @@ const props = defineProps({
 const hovering = ref(false);
 const pinned = ref(false);
 const open = computed(() => hovering.value || pinned.value);
+
+const close = () => {
+    hovering.value = false;
+    pinned.value = false;
+};
 </script>
 
 <style scoped>
@@ -46,10 +52,5 @@ const open = computed(() => hovering.value || pinned.value);
 
 .popup-trigger.plain {
     text-decoration: none;
-}
-
-.popup {
-    font-weight: normal;
-    text-transform: none;
 }
 </style>

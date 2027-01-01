@@ -95,6 +95,12 @@ This page has responsive columns with the following sections:
    - Each choice: a pill, as for improvements (a usermod's: what replaces its target)
    - "Add a boon" dialog: from other hunters (another playbook's boons, e.g. hired by the Professional's Agency), homebrew (gear from another playbook, another playbook's starting gear, custom starting ratings), custom JSON
 
+## Hover popups
+
+Basic moves (ratings table, wikilinks) and the luck special:
+- Shown on hover, with "(click to pin)"
+- Pinned by a click: stays open until its X, its trigger, or anywhere outside it is clicked
+
 ## Debug pages
 
 - `?styles`: A preview of the sheet's styles in light and dark

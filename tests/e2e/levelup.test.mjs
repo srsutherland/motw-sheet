@@ -165,6 +165,41 @@ check('click keeps it open', await page.locator('.term-popup').count(), 1);
 await kickLink.click({ position: { x: 2, y: 2 } });
 await page.locator('h1.hunter-name').hover();
 check('click again closes it', await page.locator('.term-popup').count(), 0);
+// its hint and close button; clicking elsewhere
+await kickLink.hover();
+const termPopup = page.locator('.term-popup');
+check('hovered: how to pin it, no close button', [await termPopup.getByText('(click to pin)').count(), await termPopup.getByTitle('Close').count()], [1, 0]);
+await kickLink.click({ position: { x: 2, y: 2 } });
+check('pinned: a close button instead', [await termPopup.getByText('(click to pin)').count(), await termPopup.getByTitle('Close').count()], [0, 1]);
+await termPopup.getByText('Kick Some Ass').first().click();
+check('click inside keeps it open', await termPopup.count(), 1);
+await termPopup.getByTitle('Close').click();
+check('close button closes it', await termPopup.count(), 0);
+await kickLink.click({ position: { x: 2, y: 2 } });
+await page.locator('h1.hunter-name').click();
+check('click outside closes it', await termPopup.count(), 0);
+await kickLink.hover();
+await termPopup.getByText('(click to pin)').click();
+await page.locator('h1.hunter-name').hover();
+check('clicking the popup pins it', await termPopup.count(), 1);
+// pinning another one closes the first
+const protect = page.locator('.basic-moves').getByRole('button', { name: 'Protect Someone' });
+await protect.click();
+await page.locator('h1.hunter-name').hover();
+check('one pinned at a time', [await termPopup.count(), (await popup.innerText()).startsWith('Protect Someone')], [0, true]);
+await page.locator('h1.hunter-name').click();
+check('ratings table popup: click outside closes it', await popup.count(), 0);
+await protect.click();
+await popup.getByTitle('Close').click();
+check('ratings table popup: close button', await popup.count(), 0);
+// on a phone: shifted to fit, close button included
+const desktop = page.viewportSize();
+await page.setViewportSize({ width: 375, height: 700 });
+await protect.click();
+const closeBox = await popup.getByTitle('Close').boundingBox();
+check('phone: the popup fits', [(await popup.boundingBox()).x >= 0, closeBox.x + closeBox.width <= 375], [true, true]);
+await popup.getByTitle('Close').click();
+await page.setViewportSize(desktop);
 
 // Level down: - at 0 XP, confirmed; the newest improvement is disabled, choices kept
 await page.locator('.view-experience button.minus').click();
