@@ -24,6 +24,7 @@ button {
     align-items: center;
     justify-content: center;
     vertical-align: middle;
+    color: var(--color-text);
 }
 
 svg {

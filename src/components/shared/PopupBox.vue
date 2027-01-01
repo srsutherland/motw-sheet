@@ -116,7 +116,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerup', onPointerUp, tru
     border: 1px solid var(--color-button-border);
     border-radius: 50%;
     background-color: var(--color-button-background);
-    color: inherit;
+    color: var(--color-text);
     font-size: 0.8rem;
     cursor: pointer;
 }

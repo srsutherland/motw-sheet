@@ -134,7 +134,7 @@ check('only moves with an advanced result', await box('Big Magic').count(), 0);
 await box('Kick Some Ass').check();
 await box('Use Magic').check();
 await dialog.getByRole('button', { name: 'Take it' }).click();
-const advancedMoves = () => page.locator('.basic-moves li', { hasText: '(advanced)' }).count();
+const advancedMoves = () => page.locator('.basic-moves li', { hasText: '(a)' }).count();
 check('advanced on the ratings table', await advancedMoves(), 2);
 check('not added as moves', await page.locator('.view-move .move-name', { hasText: 'Kick Some Ass' }).count(), 0);
 

@@ -76,7 +76,7 @@ h1, h2, h3 {
     color: var(--color-heading);
 }
 
-/* .name: the name of a move, a group of options, a rating... */
+/* .name: the name of a move, a group of options... */
 .name, strong {
     color: var(--color-theme-2);
 }

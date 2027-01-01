@@ -215,7 +215,7 @@ header h1 {
   top: 50%;
   left: 0.5rem;
   transform: translateY(-50%);
-  color: var(--color-heading);
+  color: var(--color-text);
 }
 
 .logo {

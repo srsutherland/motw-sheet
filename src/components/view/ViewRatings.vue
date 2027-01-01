@@ -11,7 +11,7 @@
                     {{ state.ratings[rating] }}
                 </div>
             </td>
-            <td class="name stat-name">{{ rating }}</td>
+            <td class="stat-name">{{ rating }}</td>
             <td class="basic-moves">
                 <ul>
                     <li v-for="move in basicMovesByRating(rating)" :key="move.name">
@@ -19,7 +19,7 @@
                             <template #trigger>{{ move.name }}</template>
                             <BasicMoveText :move="move" />
                         </HoverPopup>
-                        <em v-if="isAdvanced(move)"> (advanced)</em>
+                        <em v-if="isAdvanced(move)"> (a)</em>
                     </li>
                 </ul>
             </td>

@@ -49,4 +49,9 @@ ul.plain {
     list-style: none;
     padding-left: 0;
 }
+
+/* (the gear is in ChooseRule) */
+:deep(strong) {
+    color: var(--color-text);
+}
 </style>

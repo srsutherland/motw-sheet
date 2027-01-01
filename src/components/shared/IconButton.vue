@@ -26,7 +26,7 @@ const props = defineProps({
     border: 1px solid var(--color-button-border);
     border-radius: 5px;
     background-color: var(--color-button-background);
-    color: inherit;
+    color: var(--color-text);
     font-size: 0.8rem;
     vertical-align: middle;
     box-shadow: none;
