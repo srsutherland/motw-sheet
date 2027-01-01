@@ -583,7 +583,7 @@ Conventions the code needed that weren't discussed. All used by the app as built
 
 - `{ "harm_max": 1 }`: an effect adding a box to the harm track, for as long as the hunter has what it's on (decided; a general effect is on the Roadmap)
 - Gumshoe Code: a pre-moves feature, one pick: the example Codes, or a write-in
-- The Naked City: the contact types are the move's options, plus four write-ins ("or from other areas"); "Pick four..." comes last in the text, and only on the edit page
+- The Naked City: the contact types are the move's options, each with a write-in of its own for the contact's name (`"min": 0`: optional, so only the field is shown), plus four write-ins ("or from other areas"); "Pick four..." comes last in the text, and only on the edit page
 - "Add four additional or new contacts": four more picks from the same list
 - Mythic improvements include a move from another playbook (as the others'), though the Gumshoe has no such basic improvement
 - Paper mistakes corrected: "Medical Practioners", "Weird=+1"

@@ -30,8 +30,15 @@ check('moves: rules', await statuses(moves), ['Pick 4 (4 left)', 'Pick 1 (1 left
 for (const contact of ['Clergy', 'Morgue', 'Police (local)']) {
     await box(moves, contact).check();
 }
-await moves.locator('input.textbox').first().fill('Bowling alleys');
-await moves.locator('input.textbox').first().blur();
+// each with a name, once picked (optional)
+const contactItem = (contact) => moves.locator('.nested li', { has: box(page, contact) });
+const nameOf = (contact) => contactItem(contact).getByPlaceholder('name or details');
+await nameOf('Clergy').fill('Father Tom');
+await nameOf('Clergy').blur();
+check('contacts: no name field until picked', [await nameOf('Morgue').count(), await nameOf('Prisons').count(), await contactItem('Morgue').locator('.status').count()], [1, 0, 0]);
+const ownContact = moves.getByPlaceholder('write your own').first();
+await ownContact.fill('Bowling alleys');
+await ownContact.blur();
 check('contacts: four', await box(moves, 'Prisons').isDisabled(), true);
 await box(moves, 'The Long Goodbye').check();
 
@@ -58,7 +65,7 @@ check('view: look', await page.locator('p.subtitle').innerText(), 'world-weary f
 check('view: code', await items(feature('Gumshoe Code')), ['Nobody gets left in the dark.']);
 check('view: what the Code does, without the examples', [await feature('Gumshoe Code').getByText('This Code defines your Gumshoe').count(), await page.getByText('Example Codes').count()], [1, 0]);
 check('view: moves', (await page.locator('.view-move .move-name').allInnerTexts()).map((t) => t.trim().replace(/:$/, '')), ['Occult Confidential', 'The Naked City', 'The Long Goodbye']);
-check('view: contacts', await items(nakedCity), ['Clergy', 'Morgue', 'Police (local)', 'Bowling alleys']);
+check('view: contacts', await items(nakedCity), ['Clergy (Father Tom)', 'Morgue', 'Police (local)', 'Bowling alleys']);
 check('view: gear', await items(page.locator('.view-gear')), ['Laptop', 'Liquor flask', 'Film camera (8mm or 16mm)', 'Laser microphone', 'Switchblade (1-harm hand small)']);
 check('view: seven harm boxes', await harmBoxes(), 7);
 
@@ -76,16 +83,20 @@ check('more contacts: four', await statuses(dialog), ['Pick 4 (4 left)']);
 check('more contacts: those you have', [await box(dialog, 'Clergy').isChecked(), await box(dialog, 'Clergy').isDisabled()], [true, true]);
 await box(dialog, 'Hackers').check();
 await box(dialog, 'Prisons').check();
-await dialog.locator('input.textbox').first().fill('Dog walkers');
-await dialog.locator('input.textbox').first().blur();
+const hacker = dialog.getByPlaceholder('name or details').first();
+await hacker.fill('Zero');
+await hacker.blur();
+await dialog.locator('input.textbox').last().fill('Dog walkers');
+await dialog.locator('input.textbox').last().blur();
 await dialog.getByRole('button', { name: 'Take it' }).click();
+check('more contacts: names on the pill', await improvements.getByRole('button', { name: /^Hackers/ }).innerText(), 'Hackers (Zero), Prisons, Dog walkers');
 await page.getByRole('button', { name: 'Save' }).click();
 await page.waitForURL(/\?view=/);
 await page.reload();
 check('view: eight harm boxes', await harmBoxes(), 8);
 for (let i = 0; i < 8; i++) await page.locator('.view-harm button.plus').click();
 check('view: all eight can be marked', await page.locator('.view-harm .boxes .track-box[data-filled="true"]').count(), 8);
-check('view: more contacts', (await items(nakedCity)).sort(), ['Bowling alleys', 'Clergy', 'Dog walkers', 'Hackers', 'Morgue', 'Police (local)', 'Prisons']);
+check('view: more contacts', (await items(nakedCity)).sort(), ['Bowling alleys', 'Clergy (Father Tom)', 'Dog walkers', 'Hackers (Zero)', 'Morgue', 'Police (local)', 'Prisons']);
 
 check('console errors', errors, []);
 await browser.close();
