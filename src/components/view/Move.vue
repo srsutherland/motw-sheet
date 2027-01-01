@@ -81,7 +81,7 @@ const picks = computed(() => allPicks.value.filter((pick) => !isOwn(pick)));
  * @returns {string[]}
  */
 const innerOf = (pick) => (pick.node
-    ? picksNotInText(allPicks.value.filter((p) => p.self === toRaw(pick.node)), pick.node,
+    ? picksNotInText(state.value.picks.filter((p) => p.self === toRaw(pick.node)), pick.node,
                      shown(pick.node, 'description')).map(labelOf)
     : []);
 

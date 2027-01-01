@@ -2,7 +2,7 @@
 <div v-if="!state.unmet.has(toRaw(set))" class="choose-rule">
     <!-- a rule picking from one of its object's sub-lists (Mobility's good things) -->
     <p v-if="subList?.name" class="name group-name">{{ headingOf(subList.name) }}</p>
-    <p class="status" :class="{ unmet: remaining > 0 || unmetLimits.length }">
+    <p v-if="!optionalText" class="status" :class="{ unmet: remaining > 0 || unmetLimits.length }">
         {{ verbLabel }} {{ countLabel }}
         <span v-if="remaining > 0"> ({{ remaining }} left)</span>
         <span v-for="limit in unmetLimits" :key="limit"> · {{ limit }}</span>
@@ -25,6 +25,7 @@
                         :disabled="isDisabled(entry)"
                         :owner="set"
                         :id="entry.key"
+                        :placeholder="optionalText ? 'name or details' : undefined"
                         @check="checkText(entry, $event)"
                         @text="textChoices.get(entry.key).text = $event"
                         @uncheck="removeText(entry)"
@@ -410,6 +411,9 @@ const unreplaceText = (entry) => {
 };
 
 const onlyTextboxes = computed(() => entries.value.every((entry) => entry.textbox));
+// one write-in that can be left empty (a contact's name): only the field is shown
+const optionalText = computed(() => onlyTextboxes.value && entries.value.length === 1
+    && minimum.value === 0);
 
 const checkText = (entry, text) => {
     const choice = addTo(openPart(), (set) => addTextChoice(set, text));

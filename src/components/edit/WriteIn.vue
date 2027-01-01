@@ -12,7 +12,7 @@
     ref="field"
     type="text"
     class="textbox"
-    placeholder="write your own"
+    :placeholder="placeholder"
     :value="shownText"
     :disabled="disabled"
     @focus="onFocus"
@@ -42,6 +42,7 @@ const props = defineProps({
     checked: Boolean,
     text: { type: String, default: '' }, // the stored text
     disabled: Boolean,
+    placeholder: { type: String, default: 'write your own' },
     owner: Object, // the object the text is stored in (for keeping drafts)
     id: { type: String, required: true }, // this write-in, within its owner
 });
