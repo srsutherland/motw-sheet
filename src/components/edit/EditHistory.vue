@@ -17,9 +17,7 @@
             </select>
             <textarea v-model="entry.option" placeholder="how you know them" rows="2"></textarea>
             <textarea v-model="entry.notes" placeholder="notes" rows="1"></textarea>
-            <button class="small" @click="hunter.history.splice(i, 1)" title="Remove">
-                <FontAwesomeIcon :icon="faXmark" />
-            </button>
+            <IconButton :icon="faXmark" title="Remove" @click="hunter.history.splice(i, 1)" />
         </div>
         <button class="small" @click="hunter.history.push({ name: '', option: '', notes: '' })">
             Add history with another hunter
@@ -31,8 +29,8 @@
 <script setup>
 // How the hunter knows each other hunter: a playbook option as a pre-fill, edited freely
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { useHunter } from '@/HunterContext';
+import IconButton from '../shared/IconButton.vue';
 import MarkdownText from '../shared/MarkdownText.vue';
 
 const hunter = useHunter();

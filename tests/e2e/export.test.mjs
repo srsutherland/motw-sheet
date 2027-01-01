@@ -31,7 +31,7 @@ check('imported view', [(await b.locator('h1.hunter-name').innerText()).includes
 check('imported moves', (await b.locator('.view-move .move-name').allInnerTexts()).map((t) => t.trim()), ['Tools and Techniques:', 'Third Eye:']);
 
 // The converted sample hunter loads
-await b.locator('header a').click();
+await b.locator('header h1 a').click();
 await b.locator('input[type=file]').setInputFiles('samples/Dave Johnson the Spell-Slinger.json');
 await b.waitForURL(/view=Dave-Johnson-the-Spell-Slinger$/);
 check('sample hunter', [(await b.locator('h1.hunter-name').innerText()).includes('Dave Johnson the Spell-Slinger'), await b.locator('.stat-bubble').allInnerTexts()], [true, ['-1', '2', '2', '0', '3']]);
@@ -39,7 +39,7 @@ check('sample hunter', [(await b.locator('h1.hunter-name').innerText()).includes
 // An old-format file is refused, and an old save is listed as old
 const old = file + '.old.json';
 fs.writeFileSync(old, JSON.stringify({ uid: 'old-1', playbook: {}, name: 'Ancient', playbook_name: 'The Spell-Slinger' }));
-await b.locator('header a').click();
+await b.locator('header h1 a').click();
 const dialogs = [];
 b.on('dialog', (d) => { dialogs.push(d.message()); d.accept(); });
 await b.locator('input[type=file]').setInputFiles(old);

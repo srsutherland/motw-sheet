@@ -131,7 +131,7 @@ check('view: practitioner effects', (await moveOf('Practitioner').locator('.choi
 check('view: arcane reputation', await moveOf('Arcane Reputation').locator('.choices li').allInnerTexts(), ['The White Council']);
 check('view: details', await moveOf('Third Eye').locator('ul').count(), 0);
 check('view: history', (await page.locator('.view-history li').innerText()).replace(/\s+/g, ' '), 'Bob: Mentor from another life. Taught me to fight.');
-await page.locator('header a').click();
+await page.locator('header h1 a').click();
 check('home list title', (await page.locator('#hunters li a').first().innerText()).trim(), '🔮 Alice the Spell-Slinger');
 
 check('console errors', errors, []);

@@ -122,7 +122,7 @@ Deployment: GitHub Pages (see 6)
 - `ActionList.vue`: home page (saved hunters, import); `NewHunter.vue` + `new/`: new hunter page
 - `debug/`: `StylesPage.vue`, a styles preview; each `StylesPanel.vue` provides one stub hunter, in one color scheme
    - `SourcesPage.vue` (with `SourcesTree.vue`): the `sources/` files, from `virtual:sources-index` (`vite.config.js`; dev server only)
-- `shared/`: `MarkdownText.vue` (with basic move popups on wikilinks), `MoveDetails.vue`, `HoverPopup.vue`, `BasicMoveText.vue`, `ErrorBoundary.vue` (errors thrown inside a page, with stack traces, above it)
+- `shared/`: `MarkdownText.vue` (with basic move popups on wikilinks), `MoveDetails.vue`, `HoverPopup.vue`, `PopupBox.vue` (the box of both kinds of hover popup), `IconButton.vue`, `BasicMoveText.vue`, `ErrorBoundary.vue` (errors thrown inside a page, with stack traces, above it)
 
 #### Patterns
 

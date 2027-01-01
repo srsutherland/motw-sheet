@@ -1,15 +1,8 @@
 <template>
 <h1 class="hunter-name">
     {{ hunter.toString() }}
-    <button
-        @click="$emit('change-view', 'edit', hunter)"
-        title="Edit"
-    >
-        <FontAwesomeIcon :icon="faPen" />
-    </button>
-    <button @click="exportHunter(hunter)" title="Export to file">
-        <FontAwesomeIcon :icon="faDownload" />
-    </button>
+    <IconButton :icon="faPen" title="Edit" @click="$emit('change-view', 'edit', hunter)" />
+    <IconButton :icon="faDownload" title="Export to file" @click="exportHunter(hunter)" />
 </h1>
 <p v-if="hunter.pronouns || look" class="subtitle">
     <span v-if="hunter.pronouns">({{ hunter.pronouns }})</span>
@@ -38,7 +31,6 @@
 <script setup>
 import { computed } from 'vue';
 import { faDownload, faPen } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { providePage, useHunter, useHunterState } from '@/HunterContext';
 import ViewRatings from './view/ViewRatings.vue';
 import ViewHarmTrack from './view/ViewHarmTrack.vue';
@@ -50,6 +42,7 @@ import ViewHistory from './view/ViewHistory.vue';
 import ViewImprovements from './view/ViewImprovements.vue';
 import ViewBoons from './view/ViewBoons.vue';
 import Move from './view/Move.vue';
+import IconButton from './shared/IconButton.vue';
 import { exportHunter } from '@/Storage';
 
 const hunter = useHunter();
@@ -71,9 +64,5 @@ const look = computed(() => hunter.value.playbook.look.options
     letter-spacing: 0.1em;
     font-variant: small-caps;
     font-weight: normal;
-}
-
-h1 button {
-    vertical-align: middle;
 }
 </style>

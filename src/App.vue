@@ -1,5 +1,14 @@
 <template>
 <header>
+    <a
+        class="home"
+        href="?"
+        title="Home"
+        aria-label="Home"
+        @click.prevent="changeView('action')"
+    >
+        <FontAwesomeIcon :icon="faHouse" />
+    </a>
     <h1><a href="?" @click.prevent="changeView('action')">{{ APP_NAME }}</a></h1>
 </header>
 
@@ -31,6 +40,8 @@
 import {
     ref, shallowRef, watch, watchEffect,
 } from 'vue';
+import { faHouse } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import ActionList from './components/ActionList.vue';
 import NewHunter from './components/NewHunter.vue';
 import EditHunter from './components/EditHunter.vue';
@@ -186,6 +197,7 @@ loadRoute();
 
 <style scoped>
 header {
+  position: relative;
   line-height: 1.5;
   border-bottom: 1px solid var(--color-border);
 }
@@ -193,9 +205,17 @@ header {
 header h1 {
   text-align: center;
   margin: 0;
-  padding: 5px;
+  padding: 5px 2rem; /* clear of the home icon */
   font-size: 2rem;
   font-weight: 400;
+}
+
+.home {
+  position: absolute;
+  top: 50%;
+  left: 0.5rem;
+  transform: translateY(-50%);
+  color: var(--color-heading);
 }
 
 .logo {

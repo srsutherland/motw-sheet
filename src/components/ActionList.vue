@@ -27,12 +27,8 @@
             >
                 {{ entry.hunter.playbook?.emoji }} {{ entry.hunter.toString() }}
             </a>
-            <button @click="onDownload(entry)" title="Download as saved">
-                <FontAwesomeIcon :icon="faDownload" />
-            </button>
-            <button @click="onDelete(entry)" title="Delete">
-                <FontAwesomeIcon :icon="faTrash" />
-            </button>
+            <IconButton :icon="faDownload" title="Download as saved" @click="onDownload(entry)" />
+            <IconButton :icon="faTrash" title="Delete" @click="onDelete(entry)" />
         </li>
     </ul>
 </section>
@@ -41,9 +37,9 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { faDownload, faTrash } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { listHunters, deleteHunter, downloadSaved, importHunter, savedTitles } from '@/Storage';
 import { routeKeys } from '@/Routes';
+import IconButton from './shared/IconButton.vue';
 
 const props = defineProps({
     filter: Object, // { query, uids }: only the hunters a URL matched
@@ -122,10 +118,5 @@ button, .button {
 
 li {
     margin: 0.5em 0;
-}
-
-li button {
-    margin-left: 0.5em;
-    padding: 0 0.3em;
 }
 </style>

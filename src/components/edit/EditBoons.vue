@@ -9,9 +9,7 @@
             <p>
                 <strong>{{ boon.name }}</strong>:
                 <MarkdownText :text="boon.description" inline />
-                <button class="small" title="Remove" @click="remove(index, boon)">
-                    <FontAwesomeIcon :icon="faXmark" />
-                </button>
+                <IconButton :icon="faXmark" title="Remove" @click="remove(index, boon)" />
             </p>
             <div class="choices">
                 <ChoicePill
@@ -43,10 +41,10 @@
 // Boons taken, each choice a pill that opens it in a popup; "Add a boon" takes new ones
 import { computed, ref } from 'vue';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { rulesOf } from '@/Hunter';
 import { useHunter } from '@/HunterContext';
 import { boonOf, usermodLabels, usermodsFor } from '@/HunterState';
+import IconButton from '../shared/IconButton.vue';
 import MarkdownText from '../shared/MarkdownText.vue';
 import BoonPicker from './BoonPicker.vue';
 import ChoicePill from './ChoicePill.vue';

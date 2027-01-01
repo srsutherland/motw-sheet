@@ -59,7 +59,7 @@ await page.getByRole('button', { name: 'Level Up' }).click();
 check('level up resets xp', [await filled('.view-experience'), await page.locator('.view-experience em').innerText()], [0, 'Level 1']);
 
 // Second hunter, then back to the first via the browser history
-await page.locator('header a').click();
+await page.locator('header h1 a').click();
 const id2 = await newHunter('Bob');
 check('second hunter has its own id', id2 !== id1, true);
 check('Bob starts at luck 0', await filled('.view-luck'), 0);

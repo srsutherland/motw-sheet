@@ -6,16 +6,13 @@
     </h1>
     <p class="pronouns">
         <label>Pronouns: <input v-model="hunter.pronouns" placeholder="pronouns" /></label>
-        <button
+        <IconButton
             v-for="{ icon, pronouns } in PRONOUN_SETS"
             :key="pronouns"
-            class="small"
+            :icon="icon"
             :title="pronouns"
-            :aria-label="pronouns"
             @click="hunter.pronouns = pronouns"
-        >
-            <FontAwesomeIcon :icon="icon" />
-        </button>
+        />
     </p>
 
     <!-- Current ratings (picked below, under Ratings) -->
@@ -67,7 +64,6 @@
 <script setup>
 import { computed, provide, ref } from 'vue';
 import { faMars, faMarsAndVenus, faVenus } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { ratingLineHtml } from '@/Format';
 import { providePage, useHunter, useHunterState } from '@/HunterContext';
 import { gettingStartedRules } from '@/HunterState';
@@ -80,6 +76,7 @@ import EditImprovements from './edit/EditImprovements.vue';
 import EditLook from './edit/EditLook.vue';
 import EditMoves from './edit/EditMoves.vue';
 import EditRatings from './edit/EditRatings.vue';
+import IconButton from './shared/IconButton.vue';
 
 const hunter = useHunter();
 const state = useHunterState();
