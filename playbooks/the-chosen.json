@@ -217,7 +217,7 @@
   },
   "improvements": {
     "id": "improvements",
-    "description": "When you have filled all five experience boxes, you level up. Erase the marks and pick an improvement from the following list:",
+    "description": "When you have filled all five experience boxes, you level up. Pick an improvement from the following list:",
     "options": [
       {
         "id": "basic",
