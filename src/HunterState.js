@@ -788,6 +788,17 @@ const improvementBudget = (h, level = h.level) => {
 const newlyDisabledAt = (h, level) => Math.max(0,
     improvementBudget(h, level).disabled.size - improvementBudget(h).disabled.size);
 
+/**
+ * The level each improvement was taken at: one level up each, or as many as it costs (mythic),
+ * in the order taken.
+ * @param {object} h The hunter
+ * @returns {number[]} By index in h.improvements
+ */
+const improvementLevels = (h) => {
+    let level = 0;
+    return h.improvements.map((taken) => (level += costOfTaken(h.playbook, taken)));
+};
+
 const unspentImprovements = (h) => improvementBudget(h).unspent;
 const isDisabled = (h, taken) => improvementBudget(h).disabled.has(toRaw(taken));
 
@@ -871,7 +882,8 @@ export {
     advancesBasicMoves,
     hunterState, picksUnder, blanksFor, picksNotInText, crossedUnder, attachedTo,
     basicMovesByRating,
-    takenImprovements, costOf, improvementBudget, newlyDisabledAt, unspentImprovements, isDisabled,
+    takenImprovements, costOf, improvementBudget, improvementLevels, newlyDisabledAt,
+    unspentImprovements, isDisabled,
     overMax, improvementLists, improvementBlocked,
     applyOneOffEffects,
 };

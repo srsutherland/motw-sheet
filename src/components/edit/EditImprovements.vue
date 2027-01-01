@@ -26,45 +26,52 @@
             </button>
             <AdvancementButton />
         </p>
-        <div
-            v-for="{ taken, index, improvement } in takenWithIndex"
-            :key="refOf(taken)"
-            class="improvement"
-        >
-            <p :class="{ 'disabled-improvement': isDisabled(hunter, taken) }">
-                <MarkdownText :text="improvement.description" inline />
-                <em v-if="isDisabled(hunter, taken)"> (disabled: above your current level)</em>
-                <button
-                    class="small"
-                    title="Remove (leaves an improvement unspent)"
-                    @click="remove(index, improvement)"
-                >
-                    <FontAwesomeIcon :icon="faXmark" />
-                </button>
-            </p>
-            <div v-if="rulesOf(improvement).length" class="choices">
-                <ChoicePill
-                    v-for="(rule, i) in rulesOf(improvement)"
-                    :key="i"
-                    :holder="improvement"
-                    :record="taken"
-                    :index="i"
-                    :heading="improvement.description"
-                />
-            </div>
-        </div>
+        <ol>
+            <li
+                v-for="{ taken, index, level, improvement, list } in takenWithIndex"
+                :key="level"
+                :value="level"
+                class="improvement"
+            >
+                <div :class="{ 'disabled-improvement': isDisabled(hunter, taken) }">
+                    <MarkdownText :text="improvement.description" inline />
+                    <span v-if="list.id === 'mythic'" class="tag"> (Mythic)</span>
+                    <em v-if="isDisabled(hunter, taken)"> (disabled: above your current level)</em>
+                    <IconButton
+                        :icon="faXmark"
+                        title="Remove (refund)"
+                        @click="remove(index, improvement)"
+                    />
+                </div>
+                <div v-if="rulesOf(improvement).length" class="choices">
+                    <ChoicePill
+                        v-for="(rule, i) in rulesOf(improvement)"
+                        :key="i"
+                        :holder="improvement"
+                        :record="taken"
+                        :index="i"
+                        :heading="improvement.description"
+                    />
+                </div>
+            </li>
+        </ol>
+        <!-- a long list: another at the bottom -->
+        <AdvancementButton v-if="takenWithIndex.length > 3 && unspentImprovements(hunter)" />
     </fieldset>
 </section>
 </template>
 
 <script setup>
-// Improvements taken, each choice a button that opens it; Advancement takes new ones
+// Improvements taken, numbered by the level they were taken at, each choice a button that
+// opens it; Advancement takes new ones
 import { computed, ref } from 'vue';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { rulesOf } from '@/Hunter';
 import { useHunter } from '@/HunterContext';
-import { improvementOf, isDisabled, newlyDisabledAt, refOf } from '@/HunterState';
+import {
+    improvementLevels, improvementOf, isDisabled, newlyDisabledAt, unspentImprovements,
+} from '@/HunterState';
+import IconButton from '../shared/IconButton.vue';
 import MarkdownText from '../shared/MarkdownText.vue';
 import AdvancementButton from './AdvancementButton.vue';
 import ChoicePill from './ChoicePill.vue';
@@ -72,13 +79,17 @@ import ChoicePill from './ChoicePill.vue';
 const hunter = useHunter();
 
 // Taken improvements with their index in hunter.improvements (for their source keys)
-const takenWithIndex = computed(() => hunter.value.improvements
-    .map((taken, index) => ({
-        taken,
-        index,
-        improvement: improvementOf(hunter.value.playbook, taken)?.improvement,
-    }))
-    .filter(({ taken, improvement }) => improvement && !taken.pending));
+const takenWithIndex = computed(() => {
+    const levels = improvementLevels(hunter.value);
+    return hunter.value.improvements
+        .map((taken, index) => ({
+            ...improvementOf(hunter.value.playbook, taken), // { improvement, list }
+            taken,
+            index,
+            level: levels[index],
+        }))
+        .filter(({ taken, improvement }) => improvement && !taken.pending);
+});
 
 // The level being typed into "Set level" (null: not setting it)
 const newLevel = ref(null);
@@ -121,11 +132,22 @@ const remove = (index, improvement) => {
     opacity: 0.6;
 }
 
+ol {
+    margin: 0.5em 0;
+}
+
+.improvement {
+    margin: 0.6em 0;
+}
+
 .choices {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25em 0.5em;
-    margin: -0.5em 0 0.5em 1em;
+    gap: 0 0.5em;
+}
+
+.tag {
+    color: gray;
 }
 
 .set-level input {

@@ -2,46 +2,51 @@
 <section class="view-improvements">
     <h2>Improvements</h2>
     <p v-if="!taken.length"><em>None yet.</em></p>
-    <ul>
+    <ol>
         <li
-            v-for="{ id, improvement, chosen, disabled } in taken"
-            :key="id"
+            v-for="{ level, improvement, list, chosen, disabled } in taken"
+            :key="level"
+            :value="level"
             :class="{ disabled }"
         >
             <MarkdownText :text="improvement.description" inline />
             <span v-if="chosen.length">: {{ chosen.join(', ') }}</span>
+            <span v-if="list.id === 'mythic'" class="tag"> (Mythic)</span>
             <em v-if="disabled"> (disabled: above your current level)</em>
         </li>
-    </ul>
+    </ol>
 </section>
 </template>
 
 <script setup>
-// Improvements taken, each with what was chosen for it
+// Improvements taken, numbered by the level they were taken at, each with what was chosen for it
 // ("Take another Spell-Slinger move: Third Eye")
 import { computed } from 'vue';
 import { useHunter } from '@/HunterContext';
 import {
-    chosenFor, improvementOf, isDisabled, labelOf, refOf, takenImprovements,
+    chosenFor, improvementLevels, improvementOf, isDisabled, labelOf,
 } from '@/HunterState';
 import MarkdownText from '../shared/MarkdownText.vue';
 
 const hunter = useHunter();
 
 // Read from the improvement's own record, so disabled improvements show their choices too
-const taken = computed(() => takenImprovements(hunter.value)
-    .map((record) => ({
-        id: refOf(record),
-        disabled: isDisabled(hunter.value, record),
-        improvement: improvementOf(hunter.value.playbook, record)?.improvement,
-        record,
-    }))
-    .filter(({ improvement }) => improvement)
-    .map((item) => ({
-        ...item,
-        chosen: chosenFor(hunter.value.playbook, item.improvement, item.record)
-            .map(labelOf),
-    })));
+const taken = computed(() => {
+    const levels = improvementLevels(hunter.value);
+    return hunter.value.improvements
+        .map((record, index) => ({
+            ...improvementOf(hunter.value.playbook, record), // { improvement, list }
+            level: levels[index],
+            disabled: isDisabled(hunter.value, record),
+            record,
+        }))
+        .filter(({ improvement, record }) => improvement && !record.pending)
+        .map((item) => ({
+            ...item,
+            chosen: chosenFor(hunter.value.playbook, item.improvement, item.record)
+                .map(labelOf),
+        }));
+});
 </script>
 
 <style scoped>
@@ -51,5 +56,9 @@ const taken = computed(() => takenImprovements(hunter.value)
 
 .disabled {
     opacity: 0.6;
+}
+
+.tag {
+    color: gray;
 }
 </style>

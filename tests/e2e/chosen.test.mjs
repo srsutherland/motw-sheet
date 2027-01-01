@@ -92,16 +92,15 @@ await page.locator('#improvements').getByRole('button', { name: /^Advancement/ }
 check('advanced: unlocked by bending the rules', await changeFate.isDisabled(), false);
 await dialog.getByRole('button', { name: 'Take another Chosen move' }).first().click();
 check('bending the rules: moves you have', [await box(dialog, 'Resilience').isChecked(), await box(dialog, 'Resilience').isDisabled()], [true, true]);
-await dialog.getByRole('button', { name: 'Back' }).click();
+await dialog.getByText('Back', { exact: true }).click();
 await dialog.getByRole('button', { name: 'Cancel' }).click();
 await page.getByLabel('Bend the rules').uncheck();
 // advanced improvements: after five level ups (six basic ones taken, one to spend)
+await page.locator('#improvements').getByRole('button', { name: /^Advancement/ }).click();
 for (let i = 0; i < 6; i++) {
-    await page.locator('#improvements').getByRole('button', { name: /^Advancement/ }).click();
     await dialog.locator('button.option:not([disabled])').first().click(); // any basic one
     await dialog.getByRole('button', { name: 'Take it' }).click();
 }
-await page.locator('#improvements').getByRole('button', { name: /^Advancement/ }).click();
 await dialog.getByRole('button', { name: /^Delete one of your Doom tags/ }).click();
 const rules = dialog.locator('.choose-rule');
 check('change fate: your doom tags', await rules.nth(0).locator('label').allInnerTexts(), ['Death', 'No normal life']);

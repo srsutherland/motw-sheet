@@ -43,12 +43,11 @@ for (let level = 0; level < 6; level++) {
     await page.getByRole('button', { name: 'Level Up' }).click();
 }
 // advanced improvements unlock after five improvements
+await page.getByRole('button', { name: /^Advancement/ }).click();
 for (const rating of ['Tough', 'Cool', 'Charm', 'Sharp', 'Weird']) {
-    await page.getByRole('button', { name: /^Advancement/ }).click();
     await dialog.getByRole('button', { name: new RegExp(`^Get \\+1 ${rating}`) }).click();
     await dialog.getByRole('button', { name: 'Take it' }).click();
 }
-await page.getByRole('button', { name: /^Advancement/ }).click();
 await dialog.getByRole('button', { name: /^Change your mission/ }).click();
 check('replace: offers your mission', (await dialog.locator('.choose-rule label').allInnerTexts()).map((t) => t.trim()), [ADVERSARY]);
 await box(dialog, 'You are here to fight').check();

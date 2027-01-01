@@ -1,12 +1,16 @@
 <template>
 <dialog ref="dialog" class="improvement-picker" @cancel.prevent="cancel">
-    <h2>Advancement</h2>
-    <MarkdownText
-        v-if="hunter.playbook.improvements.description"
-        :text="hunter.playbook.improvements.description"
-    />
+    <div class="title">
+        <IconButton v-if="pending" :icon="faArrowLeft" title="Back" @click="back" />
+        <h2>Advancement <small>(+{{ points }})</small></h2>
+        <IconButton class="close" :icon="faXmark" title="Close" @click="cancel" />
+    </div>
 
-    <template v-if="pendingIndex < 0">
+    <template v-if="!pending">
+        <MarkdownText
+            v-if="hunter.playbook.improvements.description"
+            :text="hunter.playbook.improvements.description"
+        />
         <section v-for="{ key, list, unlocked } in lists" :key="key">
             <h3>{{ list.name }}</h3>
             <MarkdownText
@@ -61,7 +65,11 @@
 // Advancement: spend an unspent improvement (each level up earns one).
 // The improvement being picked is added to the hunter right away (marked pending),
 // so its choices are stored like any other and previewed live on the sheet.
-import { computed, inject, onMounted, ref } from 'vue';
+// Stays open while there are more to spend.
+import {
+    computed, inject, onMounted, ref, watch,
+} from 'vue';
+import { faArrowLeft, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { makeChoices, rulesOf } from '@/Hunter';
 import { providePage, useHunter, useHunterState } from '@/HunterContext';
 import {
@@ -70,6 +78,7 @@ import {
     improvementLists, unspentImprovements,
 } from '@/HunterState';
 import ChooseRule from './ChooseRule.vue';
+import IconButton from '../shared/IconButton.vue';
 import MarkdownText from '../shared/MarkdownText.vue';
 
 const emit = defineEmits(['done']);
@@ -105,6 +114,11 @@ const pending = computed(() => {
     return taken ? improvementOf(hunter.value.playbook, taken)?.improvement : null;
 });
 
+// the list and an improvement's choices each start from the top
+watch(pending, () => {
+    dialog.value.scrollTop = 0;
+}, { flush: 'post' });
+
 const complete = computed(() => rulesOf(pending.value).every((rule, i) => {
     const set = choiceSet(hunter.value.improvements[pendingIndex.value], pending.value, i);
     return (set?.chosen ?? []).length >= (rule.min ?? countOf(rule));
@@ -132,7 +146,9 @@ const confirm = () => {
     // nothing attached: just the reference
     h.improvements[index] = Object.keys(taken).length === 1 ? taken.ref : taken;
     applyOneOffEffects(h, improvement);
-    close();
+    if (!points.value) {
+        close();
+    }
 };
 
 const cancel = () => {
@@ -155,6 +171,30 @@ const close = () => {
     overflow-y: auto;
     background-color: var(--color-dialog-background, white);
     color: inherit;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-bottom: 0.5em;
+}
+
+.title h2 {
+    margin: 0;
+}
+
+.title small {
+    font-size: 0.7em;
+    font-weight: normal;
+}
+
+.title .icon-button {
+    margin: 0;
+}
+
+.title .close {
+    margin-left: auto;
 }
 
 ul {

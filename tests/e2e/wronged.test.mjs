@@ -72,10 +72,8 @@ await page.getByTitle('Edit').click();
 await improvements.getByRole('button', { name: 'Set level' }).click();
 await improvements.locator('input[type=number]').fill('6');
 await improvements.getByRole('button', { name: 'Set', exact: true }).click();
-const advance = async (name) => {
-    await improvements.getByRole('button', { name: /^Advancement/ }).click();
-    await dialog.getByRole('button', { name }).first().click();
-};
+await improvements.getByRole('button', { name: /^Advancement/ }).click();
+const advance = (name) => dialog.getByRole('button', { name }).first().click();
 await advance(/^Gain a haven/);
 await box(dialog, 'Armory').check();
 await box(dialog, 'Workshop').check();

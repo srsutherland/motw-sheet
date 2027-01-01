@@ -122,6 +122,7 @@ check('unspent', S.unspentImprovements(h), 2);
 check('mythic cost', S.costOf(pb, 'mythic_move'), 2);
 h.improvements.push({ ref: '@improvements.mythic.mythic_move', cost: 2, chosen: [] });
 check('unspent after a mythic', S.unspentImprovements(h), 0);
+check('levels taken at: a mythic one skips a level', S.improvementLevels(h), [1, 2, 3, 4, 6]);
 h.improvements.pop();
 
 const { parseTags } = await load('/src/Tags.js');

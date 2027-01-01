@@ -45,9 +45,22 @@ check('mythic hidden while locked', await dialog.locator('h3:text-is("Mythic Imp
 check('advanced locked', (await dialog.locator('section', { has: page.locator('h3:text-is("Advanced Improvements")') }).innerText()).includes('Not unlocked yet'), true);
 check('other playbook move available', await option('Take a move from another playbook').first().isDisabled(), false);
 await option('Take another Spell-Slinger move').first().click();
-await dialog.getByRole('button', { name: 'Back' }).click();
+const levelUpText = dialog.getByText('When you have filled all five experience boxes');
+check('level up text: only with the list', await levelUpText.count(), 0);
+await dialog.getByText('Back', { exact: true }).click();
+check('level up text: with the list', await levelUpText.count(), 1);
 await dialog.getByRole('button', { name: 'Cancel' }).click();
 check('cancel changes nothing', [await dialog.isVisible(), await level(), (await advancement().innerText()).trim(), await page.locator('.view-improvements li').count()], [false, 'Level 1', 'Advancement (+1)', 0]);
+
+// The same from the corner buttons
+await advancement().click();
+check('title: how many unspent; no back button on the list', [(await dialog.locator('h2').innerText()).trim(), await dialog.getByTitle('Back').count()], ['Advancement (+1)', 0]);
+await option('Take another Spell-Slinger move').first().click();
+await dialog.getByTitle('Back').click();
+check('corner back button', await levelUpText.count(), 1);
+await option('Take another Spell-Slinger move').first().click();
+await dialog.getByTitle('Close').click();
+check('corner close button cancels', [await dialog.isVisible(), await page.locator('.view-improvements li').count(), (await advancement().innerText()).trim()], [false, 0, 'Advancement (+1)']);
 
 // A fixed effect
 await take('Get +1 Weird, max +3');
@@ -100,13 +113,13 @@ page.on('dialog', (d) => {
 await page.getByTitle('Edit').click();
 const improvements = page.locator('#improvements .improvement');
 check('edit page lists improvements', await improvements.count(), 7);
-const removeSharp = improvements.filter({ hasText: 'Get +1 Sharp' }).getByTitle(/^Remove/);
+const removeSharp = improvements.filter({ hasText: 'Get +1 Sharp' }).getByTitle('Remove (refund)');
 refuseNext = true;
 await removeSharp.click();
 check('remove asks first; refused keeps it', [confirms.at(-1)?.startsWith('Remove this improvement?'), await improvements.count()], [true, 7]);
 await removeSharp.click();
 check('removed', await improvements.count(), 6);
-check('advancement on the edit page', (await page.locator('#improvements').getByRole('button', { name: /^Advancement/ }).innerText()).trim(), 'Advancement (+1)');
+check('advancement on the edit page', (await page.locator('#improvements').getByRole('button', { name: /^Advancement/ }).first().innerText()).trim(), 'Advancement (+1)');
 await page.getByRole('button', { name: 'Save' }).click();
 check('sharp back down', (await ratings())[2], '1');
 await take('Get +1 Sharp, max +2');
@@ -239,10 +252,29 @@ const setLevel = async (n) => {
 const editLevel = () => page.locator('#improvements em').first().innerText();
 const confirmCount = confirms.length;
 await setLevel(12);
-check('set level up', [await editLevel(), (await page.locator('#improvements').getByRole('button', { name: /^Advancement/ }).innerText()).trim(), confirms.length], ['Level 12', 'Advancement (+4)', confirmCount]);
+const advancements = page.locator('#improvements').getByRole('button', { name: /^Advancement/ });
+check('set level up; a button above and below a long list', [await editLevel(), (await advancements.allInnerTexts()).map((t) => t.trim()), confirms.length], ['Level 12', ['Advancement (+4)', 'Advancement (+4)'], confirmCount]);
+// mythic improvements cost two: numbered by level, and the dialog stays open until all are spent
+await page.getByLabel('Bend the rules').check();
+await advancements.last().click();
+const mythic = dialog.locator('section', { hasText: 'Mythic Improvements' })
+    .locator('button.option:not([disabled])').first();
+await mythic.click();
+await dialog.getByRole('button', { name: 'Take it' }).click();
+check('dialog stays open with some left', (await dialog.locator('h2').innerText()).trim(), 'Advancement (+2)');
+await mythic.click();
+await dialog.getByRole('button', { name: 'Take it' }).click();
+check('dialog closes with none left', [await dialog.isVisible(), await advancements.count()], [false, 0]);
+const numbers = (selector) => page.locator(selector)
+    .evaluateAll((els) => els.map((el) => el.value));
+check('edit: numbered by level', await numbers('#improvements .improvement'), [1, 2, 3, 4, 5, 6, 7, 8, 10, 12]);
+check('edit: mythic tags', await page.locator('#improvements .improvement', { hasText: '(Mythic)' }).count(), 2);
+await page.getByRole('button', { name: 'Save' }).click();
+check('view: numbered by level, mythic tags', [await numbers('.view-improvements li'), await page.locator('.view-improvements li', { hasText: '(Mythic)' }).count()], [[1, 2, 3, 4, 5, 6, 7, 8, 10, 12], 2]);
+await page.getByTitle('Edit').click();
 await setLevel(6);
-check('set level down asks first', confirms.at(-1)?.startsWith('Set level to 6?') && confirms.at(-1).includes('2 improvements will be disabled'), true);
-check('set level down', [await editLevel(), await page.locator('#improvements .disabled-improvement').count()], ['Level 6', 2]);
+check('set level down asks first', confirms.at(-1)?.startsWith('Set level to 6?') && confirms.at(-1).includes('4 improvements will be disabled'), true);
+check('set level down', [await editLevel(), await page.locator('#improvements .disabled-improvement').count()], ['Level 6', 4]);
 
 check('console errors', errors, []);
 await browser.close();
