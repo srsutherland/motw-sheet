@@ -25,6 +25,7 @@
                 <!-- a plain-string option is playbook text; free text is shown as written -->
                 <MarkdownText v-else-if="item.literal" :text="item.text" inline />
                 <span v-else>{{ item.text }}</span>
+                <MoveDetails :details="shown(item.node, 'details')" />
                 <!-- what's attached to it (the extras on a base) -->
                 <ul v-if="item.attached?.length" class="attached">
                     <li v-for="extra in item.attached" :key="extra.path">
