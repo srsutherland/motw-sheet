@@ -562,10 +562,10 @@ for (const version of ['0.1.2026.10.16', '0.1.2026.11.24', '0.1.2026.11.25']) {
         [old.computed.ratings, names(old.computed)]);
     check(`upgrade ${version}: playbook copy upgraded`, upgraded.playbook.schema_version, '0.1.2026.12.11');
 }
-const sample = JSON.parse(fs.readFileSync('samples/Dave Johnson the Spell-Slinger.json', 'utf8'));
-const { $schema: _, ...sampleData } = sample; // eslint-disable-line no-unused-vars
-const upgradedSample = upgradeSave(JSON.parse(fs.readFileSync('tests/fixtures/save-0.1.2026.11.24.json', 'utf8')));
-check('upgrade: the sample is its 0.1.2026.11.24 save, upgraded', JSON.stringify(upgradedSample) === JSON.stringify(sampleData), true);
+// every key of an upgraded save, in order
+const fixture = (name) => JSON.parse(fs.readFileSync(`tests/fixtures/${name}-0.1.2026.11.24.json`, 'utf8'));
+const { $schema: _, ...expected } = fixture('upgraded'); // eslint-disable-line no-unused-vars
+check('upgrade: 0.1.2026.11.24, exactly as expected', JSON.stringify(upgradeSave(fixture('save'))) === JSON.stringify(expected), true);
 
 // Markdown: wikilinks to basic moves and "+Rating" carry the rating and its value, for color
 const { countBlanks, render, renderInline } = await load('/src/Markdown.js');
