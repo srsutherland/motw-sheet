@@ -696,6 +696,24 @@ check('snoop: gear, a laptop granted', snoopState.gear.map((g) => g.node.name), 
 check('snoop: write-in gear\'s name', S.blanksFor(snoopState, D.lookup('the_snoop.starting_gear.detectors.other_detector', snoop.playbook)), ['Canary']);
 check('snoop: saved hunter fits the schema', validate('hunter.schema.json', toSaved(snoop)), []);
 
+// The Gumshoe: contacts from the move and an improvement, an extra harm box
+const gumshoe = new Hunter(playbooks.find((p) => p.id === 'the_gumshoe'), 'Philippa');
+const ggs = gumshoe.getting_started;
+ggs.code.chosen.push('Evil must be exposed.');
+ggs.moves.chosen.push('@asphalt_jungle');
+const nakedCity = ggs.moves.grant.find((g) => S.refOf(g) === '@moves.the_naked_city');
+nakedCity.chosen.push('Clergy', 'Morgue', 'Occult', { ref: '@textbox', text: 'Bowling alleys' });
+const contacts = () => S.picksUnder(S.hunterState(gumshoe), 'the_gumshoe.moves.the_naked_city').map(S.labelOf);
+check('gumshoe: three moves', S.hunterState(gumshoe).moves.map((m) => m.node.name), ['Occult Confidential', 'The Naked City', 'Asphalt Jungle']);
+check('gumshoe: contacts', contacts(), ['Clergy', 'Morgue', 'Occult', 'Bowling alleys']);
+check('gumshoe: harm boxes', S.hunterState(gumshoe).harm_max, 7);
+gumshoe.level = 2;
+gumshoe.improvements.push('@improvements.basic.harm_box', { ref: '@improvements.basic.contacts', chosen: ['Hackers', 'Prisons'] });
+check('gumshoe: another harm box, more contacts', [S.hunterState(gumshoe).harm_max, contacts().length], [8, 6]);
+check('gumshoe: saved hunter fits the schema', validate('hunter.schema.json', toSaved(gumshoe)), []);
+gumshoe.level = 0;
+check('gumshoe: level down: the harm box is gone', S.hunterState(gumshoe).harm_max, 7);
+
 // The Initiate: weapons by the Sect's traditions (rules with `requires`)
 const initiate = new Hunter(playbooks.find((p) => p.id === 'the_initiate'), 'Brother Cadfael');
 const igs = initiate.getting_started;

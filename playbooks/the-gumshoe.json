@@ -1,0 +1,425 @@
+{
+  "$schema": "../schema/playbook.schema.json",
+  "schema_version": "0.1.2026.12.11",
+  "updated": "2026-12-31",
+  "id": "the_gumshoe",
+  "type": "playbook",
+  "name": "The Gumshoe",
+  "emoji": "🕵️",
+  "quote": "You won't understand this… When I take a case, I'm supposed to do something about it. You're supposed to do something about it whether you like it or not. You've got to pay for what you've done, sweetheart, whatever it is I might feel about you. Yes, I'll have some bad nights, but I'll still have myself.",
+  "luck": {
+    "max": 7,
+    "special": "**Gumshoe Special**: When you use a point of Luck your next regular case will actually be a mystery for your hunter group, not a regular case at all (and the monster will focus its attention on you!)"
+  },
+  "harm": { "max": 7, "unstable": 4 },
+  "pre_moves": [
+    {
+      "id": "code",
+      "type": "feature",
+      "name": "Gumshoe Code",
+      "description": [
+        "This Code defines your Gumshoe. Any time you violate your code you forfeit all Code related moves (**The Postman Always Rings Twice**, **The Long Goodbye**) and the ability to spend Luck points. These forfeits last either until the next mystery or you make amends. As long as you follow the Code people will sense your sincerity: you receive +1 ongoing for [[manipulate someone]] and you may not be possessed or charmed by any sort of supernatural, alien, or demonic entity or item."
+      ],
+      "on_edit": {
+        "description": [
+          "With the agreement of the Keeper, pick a one-sentence Code that your Gumshoe adheres to.",
+          "@...",
+          "**Example Codes:**"
+        ]
+      },
+      "options": [
+        "Murders must be punished.",
+        "Monsters must be destroyed.",
+        "Innocents must be saved.",
+        "Laws must be enforced.",
+        "Evil must be exposed.",
+        "The weak must be protected from the powerful.",
+        "@textbox"
+      ]
+    }
+  ],
+  "moves": {
+    "id": "moves",
+    "description": "You get three Gumshoe moves.",
+    "options": [
+      {
+        "type": "move",
+        "name": "Occult Confidential",
+        "description": "The first time in each mystery that you observe a monster, minion, or phenomenon in action, you may ask one question from the [[investigate a mystery]] list."
+      },
+      {
+        "type": "move",
+        "name": "The Naked City",
+        "description": [
+          "You have lots of personal contacts wherever you go.",
+          "You can hit them up for info (+1 to one [[investigate a mystery]] roll) or small favours—but there may be a small cost involved. Personal contacts can provide more significant help but the Keeper decides their price on a case-by-case basis."
+        ],
+        "on_edit": {
+          "description": [
+            "@...",
+            "Pick four contact types from the following areas (or from other areas agreed to between you and the Keeper):"
+          ]
+        },
+        "choose": { "verb": "pick", "count": 4 },
+        "options": [
+          "Academics",
+          "Accountants",
+          "Artists",
+          "Bartenders",
+          "Clergy",
+          "Conspiracy Theorists",
+          "Construction",
+          "Courts",
+          "Criminals (organised)",
+          "Criminals (street)",
+          "Cultists",
+          "Engineers",
+          "Espionage",
+          "Film and TV",
+          "Forensic Scientists",
+          "Fringe Scientists",
+          "Hackers",
+          "Journalists",
+          "Lawyers",
+          "Mechanics",
+          "Media",
+          "Medical Practitioners",
+          "Military",
+          "Morgue",
+          "Occult",
+          "Police (local)",
+          "Police (national)",
+          "Politicians",
+          "Prisons",
+          "Private Security",
+          "Property Developers",
+          "Stage Magicians",
+          "Technologists",
+          "Transportation",
+          "@textbox",
+          "@textbox",
+          "@textbox",
+          "@textbox"
+        ]
+      },
+      {
+        "type": "move",
+        "name": "The Postman Always Rings Twice",
+        "description": "Twice per mystery—as long as you follow your Code—you may reroll a roll."
+      },
+      {
+        "type": "move",
+        "name": "The Long Goodbye",
+        "description": "You can't die with an open case. Specifically, you suffer all harm as normal but your death is postponed until you have either completed or abandoned the case, or you break your Code (then all bets are off)."
+      },
+      {
+        "type": "move",
+        "name": "Jessica Jones Entry",
+        "description": "When you double-talk your way into a secure location, roll +Charm. On a 10+ pick three, on a 7-9 pick two, on a fail pick one:",
+        "details": [
+          "You don't leave any trace of what you searched.",
+          "You find what you wanted.",
+          "You find something else that's important.",
+          "You don't piss anyone off.",
+          "You aren't recognised."
+        ]
+      },
+      {
+        "type": "move",
+        "name": "Out of the Past",
+        "description": "You have a police buddy who will do you big favors. Get in touch with them when you need to redirect law enforcement attention, get a heads-up on what operations are planned, or access police files. You now owe them: expect them to collect on it soon."
+      },
+      {
+        "type": "move",
+        "name": "Asphalt Jungle",
+        "description": "You heal faster than normal people. Any time your harm gets healed, heal an extra point. You are immune to all the harm move effects under '0-harm' and '1-harm' (when the Keeper would apply these, you ignore it)."
+      },
+      {
+        "type": "move",
+        "name": "Hacker with a Dragon Tattoo",
+        "description": "When you hack into a computer system, roll +Sharp. On 10+ pick two, on a 7-9 pick one. You:",
+        "details": [
+          "... leave no traces.",
+          "... learn something important.",
+          "... can leave misinformation in place.",
+          "... gain access to somewhere you want to get in to."
+        ]
+      },
+      {
+        "type": "move",
+        "name": "\"Just one more thing\"",
+        "description": [
+          "When you ask a suspect leading questions, roll +Charm. On a 10+ hold 2, on a 7-9 hold 1, on a miss hold 1 but something bad is going to happen too.",
+          "Spend your hold to ask questions from this list:"
+        ],
+        "details": [
+          "One question from the [[investigate a mystery]] list.",
+          "Was that a lie?",
+          "What is something you left out that you didn't want me to notice?",
+          "Are you complicit with any ongoing criminal activity?",
+          "Did you commit this specific crime?"
+        ]
+      }
+    ]
+  },
+  "starting_gear": {
+    "id": "starting_gear",
+    "description": "You get a laptop, a liquor flask, two recording devices, and one P.I. weapon.",
+    "options": [
+      { "type": "gear", "name": "Laptop", "tags": [] },
+      { "type": "gear", "name": "Liquor flask", "tags": [] },
+      {
+        "id": "recording",
+        "name": "Recording devices",
+        "options": [
+          { "type": "gear", "name": "Night vision camera", "tags": [] },
+          { "type": "gear", "name": "Tiny digital video camera", "tags": [] },
+          { "type": "gear", "name": "Film camera (8mm or 16mm)", "tags": [] },
+          { "type": "gear", "name": "Digital sound recorder", "tags": [] },
+          { "type": "gear", "name": "Cassette tape recorder", "tags": [] },
+          { "type": "gear", "name": "Remote-controlled camera drone", "tags": [] },
+          { "type": "gear", "name": "Laser microphone", "tags": [] },
+          { "type": "gear", "name": "SLR camera", "tags": [] }
+        ]
+      },
+      {
+        "id": "weapons",
+        "name": "P.I. Weapons",
+        "options": [
+          { "type": "gear", "name": "Brass knuckles", "tags": ["1-harm", "hand", "small"] },
+          { "type": "gear", "name": ".38 revolver", "tags": ["2-harm", "close", "reload", "loud"] },
+          { "type": "gear", "name": "9mm", "tags": ["2-harm", "close", "loud"] },
+          { "type": "gear", "name": "Magnum", "tags": ["3-harm", "close", "reload", "loud"] },
+          { "type": "gear", "name": "Shotgun", "tags": ["3-harm", "close", "messy", "loud"] },
+          { "type": "gear", "name": "Switchblade", "tags": ["1-harm", "hand", "small"] }
+        ]
+      }
+    ]
+  },
+  "getting_started": {
+    "id": "getting_started",
+    "description": "To make your Gumshoe, first pick a name. Then follow the instructions in this playbook to decide your look, ratings, code, moves, and gear. Finally, introduce yourself and pick history.",
+    "steps": [
+      {
+        "id": "code",
+        "choose": { "from": "@code", "verb": "pick", "count": 1 }
+      },
+      {
+        "id": "moves",
+        "grant": ["@moves.occult_confidential", "@moves.the_naked_city"],
+        "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+      },
+      {
+        "id": "gear",
+        "grant": ["@starting_gear.laptop", "@starting_gear.liquor_flask"],
+        "choose": [
+          { "from": "@starting_gear.recording", "verb": "pick", "count": 2 },
+          { "from": "@starting_gear.weapons", "verb": "pick", "count": 1 }
+        ]
+      }
+    ]
+  },
+  "look": {
+    "id": "look",
+    "heading": "Look, pick one from each list:",
+    "options": [
+      {
+        "id": "face",
+        "format": "___ face",
+        "options": ["angelic", "unshaven", "handsomely devilish", "world-weary", "sly", "streetwise", "quiet", "knowing", "watchful", "merry", "obvious ex-cop", "hunted", "@textbox"]
+      },
+      {
+        "id": "clothes",
+        "format": "___",
+        "options": ["nondescript clothes", "tailored clothes and sunglasses", "vintage clothes", "fashion clothes", "fedora and trench coat", "California casual", "biker clothes", "Pacific island casual", "@textbox"]
+      }
+    ]
+  },
+  "ratings_base": {
+    "heading": "Ratings, pick one line:",
+    "options": [
+      { "charm": 2, "cool": 0, "sharp": 1, "tough": 0, "weird": 0 },
+      { "charm": 2, "cool": 0, "sharp": 1, "tough": 1, "weird": -1 },
+      { "charm": 1, "cool": 0, "sharp": 2, "tough": 1, "weird": -1 },
+      { "charm": 1, "cool": -1, "sharp": 2, "tough": 0, "weird": 1 },
+      { "charm": 2, "cool": 1, "sharp": 1, "tough": 0, "weird": -1 }
+    ]
+  },
+  "introductions": {
+    "description": [
+      "When you get here, wait for everyone to catch up so you can do your introductions together.",
+      "Go around the group. On your turn, introduce your Gumshoe by name and look, and tell the group what they know about you."
+    ]
+  },
+  "history": {
+    "description": "Go around the group again. On your turn, pick one for each of the other hunters:",
+    "options": [
+      "You are on the same (or rival) bowling teams. Ask them what bowling-related disagreement rubbed them the wrong way.",
+      "You caught them committing a crime but let them go. Ask them to describe the crime, then you explain why your Code required you to look the other way.",
+      "They remind you of a former partner who was mysteriously murdered. Describe the unsolved case that killed your partner and how you hope to solve it.",
+      "You first approached them for help on a case. Describe the case. Ask them to describe the key expertise they provided that solved that mystery.",
+      "You were friends back in training, before you became a private investigator. This could be military, law enforcement, or whatever—decide the details between you.",
+      "Ask them if they live by a code and what it is. If you approve of the code, you've always respected them. If not (or if they don't have a code), you've never trusted them.",
+      "They hired you for a job but you were too drunk or high to take it. Ask them what they wanted, then tell them how you brushed them off.",
+      "You first met on an unsolved crimes website. Decide together what infamous crime fascinates you both."
+    ]
+  },
+  "improvements": {
+    "id": "improvements",
+    "description": "When you have filled all five experience boxes, you level up. Pick an improvement from the list below.",
+    "options": [
+      {
+        "id": "basic",
+        "name": "Improvements",
+        "options": [
+          {
+            "id": "charm",
+            "type": "improvement",
+            "description": "Get +1 Charm, max +3",
+            "effects": [{ "rating": "charm", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "cool",
+            "type": "improvement",
+            "description": "Get +1 Cool, max +2",
+            "effects": [{ "rating": "cool", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "sharp",
+            "type": "improvement",
+            "description": "Get +1 Sharp, max +3",
+            "effects": [{ "rating": "sharp", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "tough",
+            "type": "improvement",
+            "description": "Get +1 Tough, max +2",
+            "effects": [{ "rating": "tough", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "move_1",
+            "type": "improvement",
+            "description": "Take another Gumshoe move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "move_2",
+            "type": "improvement",
+            "description": "Take another Gumshoe move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "harm_box",
+            "type": "improvement",
+            "description": "Add another harm box to your track, before Dying",
+            "effects": [{ "harm_max": 1 }]
+          },
+          {
+            "id": "haven",
+            "type": "improvement",
+            "description": "Get a haven (your office, perhaps), like the Expert has, with two options",
+            "grant": "@the_expert.haven",
+            "choose": { "from": "@the_expert.haven", "verb": "pick", "count": 2 }
+          },
+          {
+            "id": "contacts",
+            "type": "improvement",
+            "description": "Add four additional or new contacts for your **Naked City** move",
+            "choose": { "from": "@moves.the_naked_city", "verb": "pick", "count": 4 }
+          }
+        ]
+      },
+      {
+        "id": "advanced",
+        "name": "Advanced Improvements",
+        "description": "After you have leveled up five times, you qualify for advanced improvements in addition to these. They're below.",
+        "requires": { "level": 5 },
+        "options": [
+          {
+            "id": "any_rating",
+            "type": "improvement",
+            "description": "Get +1 to any rating, max +3",
+            "choose": { "verb": "pick", "count": 1 },
+            "options": [
+              { "id": "charm", "name": "Charm", "effects": [{ "rating": "charm", "add": 1, "max": 3 }] },
+              { "id": "cool", "name": "Cool", "effects": [{ "rating": "cool", "add": 1, "max": 3 }] },
+              { "id": "sharp", "name": "Sharp", "effects": [{ "rating": "sharp", "add": 1, "max": 3 }] },
+              { "id": "tough", "name": "Tough", "effects": [{ "rating": "tough", "add": 1, "max": 3 }] },
+              { "id": "weird", "name": "Weird", "effects": [{ "rating": "weird", "add": 1, "max": 3 }] }
+            ]
+          },
+          {
+            "id": "change_playbook",
+            "type": "improvement",
+            "description": "Change this hunter to a new type",
+            "special": "change_playbook"
+          },
+          {
+            "id": "second_hunter",
+            "type": "improvement",
+            "description": "Make up a second hunter to play as well as this one",
+            "special": "second_hunter"
+          },
+          {
+            "id": "advanced_basic_1",
+            "type": "improvement",
+            "description": "Mark two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "advanced_basic_2",
+            "type": "improvement",
+            "description": "Mark another two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "ally",
+            "type": "improvement",
+            "description": "Turn one of your contacts into an ally"
+          },
+          {
+            "id": "retire",
+            "type": "improvement",
+            "description": "Retire this hunter to safety",
+            "special": "retire"
+          },
+          {
+            "id": "erase_luck",
+            "type": "improvement",
+            "description": "Erase one used Luck mark from your playbook",
+            "effects": [{ "luck": -1 }]
+          }
+        ]
+      },
+      {
+        "id": "mythic",
+        "name": "Mythic Improvements",
+        "description": "If you have taken at least twelve improvements, at your Keeper's discretion, you can take one of the following improvements by spending more than one improvement.",
+        "requires": { "improvements": 12 },
+        "cost": 2,
+        "options": [
+          {
+            "id": "mythic_erase_luck",
+            "type": "improvement",
+            "description": "Erase one used Luck mark from your playbook",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "mythic_move",
+            "type": "improvement",
+            "description": "Take another Gumshoe move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "mythic_other_move",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      }
+    ]
+  }
+}

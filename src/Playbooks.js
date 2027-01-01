@@ -3,6 +3,7 @@ import crooked from '@pb/the-crooked.json';
 import divine from '@pb/the-divine.json';
 import expert from '@pb/the-expert.json';
 import flake from '@pb/the-flake.json';
+import gumshoe from '@pb/the-gumshoe.json';
 import initiate from '@pb/the-initiate.json';
 import monstrous from '@pb/the-monstrous.json';
 import mundane from '@pb/the-mundane.json';
@@ -29,6 +30,8 @@ const playbooks = [
     spellslinger,
     spooky,
     wronged,
+    // Tome of Mysteries (2020)
+    gumshoe,
     // Hardcover Edition (2023)
     snoop,
 ];
