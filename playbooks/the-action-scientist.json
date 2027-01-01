@@ -1,0 +1,407 @@
+{
+  "$schema": "../schema/playbook.schema.json",
+  "schema_version": "0.1.2026.12.11",
+  "updated": "2026-12-31",
+  "id": "the_action_scientist",
+  "type": "playbook",
+  "name": "The Action Scientist",
+  "emoji": "🧪",
+  "quote": "You may call it the supernatural, but all that means is we don't understand it yet. We'll soon discover what makes it tick. And then I know you'll want to destroy it, but consider how much more we have to learn! I'll keep it in my lab. Perfectly contained. Right-ho, the lightning gun is powered up. Are we ready? CHARGE!",
+  "luck": {
+    "max": 7,
+    "special": "**Action scientist special**: When you spend a point of Luck, some gadget or machine near you will soon malfunction, break down, or explode (what exactly is up to the Keeper)."
+  },
+  "harm": { "max": 7, "unstable": 4 },
+  "pre_moves": [
+    {
+      "id": "area_of_study",
+      "type": "feature",
+      "name": "Area of Study",
+      "description": "Pick one focus for your research and training:",
+      "on_view": { "description": "" },
+      "options": [
+        {
+          "name": "Physics and Cosmology",
+          "description": "You can tell when something is altering the basic laws of reality around you. When you [[investigate a mystery]], you may ask one of these as well as the usual questions:",
+          "details": [
+            "What direction is the source?",
+            "Is this static or changing?",
+            "What equipment would tell me more about this?"
+          ]
+        },
+        {
+          "name": "Biology and Chemistry",
+          "description": "When you *examine a mysterious substance,* ask the Keeper what the source is. They'll tell you if it's biological or not, and if the source is mundane, supernatural, extraterrestrial, or extra-dimensional."
+        },
+        {
+          "name": "Neurology and Psychology",
+          "description": "When you're *talking to someone and assessing their motives,* roll +Sharp.",
+          "details": [
+            "On a 10+, the Keeper will tell you if they're really human and whether they're an ally, bystander, villain, minion, or monster.",
+            "On a 7-9, the Keeper will tell you if there's something off about them but you're not sure what it is yet.",
+            "On a miss, you reveal too much about yourself instead."
+          ]
+        },
+        {
+          "name": "Computers and Electronics",
+          "description": "When you *access a secure computer system or electronic device, or change what it does*, roll +Cool.",
+          "details": [
+            "On a 10+, you get access, or change it (within the limits of the system).",
+            "On a 7-9, either it takes extra time or something unexpected happens.",
+            "On a miss, it all goes wrong in the worst way possible."
+          ]
+        },
+        {
+          "name": "Violence",
+          "description": "You may roll +Sharp to [[kick some ass]] instead of +Tough. When you make a scientific attack, either do +1 harm or take +1 forward."
+        },
+        {
+          "name": "Mechanics and Engineering",
+          "description": [
+            "When you *fix machinery*, it takes much less time than expected. You also don't need all the proper tools to work on machines (sometimes a thump in the right spot is all that was needed).",
+            "You may also *combine any two devices, rebuilding them together*. The new gadget has all the abilities of each component, and is the size of the larger one. It has all the tags of both components. You may add, delete, or change one tag."
+          ]
+        },
+        {
+          "name": "Space",
+          "description": "You have +1 ongoing with rocketry or astronaut stuff. You have access to a space launch facility (including use of spacecraft)."
+        }
+      ]
+    }
+  ],
+  "moves": {
+    "id": "moves",
+    "description": "You get all the basic moves, plus two Action Scientist moves. Pick two of these:",
+    "options": [
+      {
+        "type": "move",
+        "name": "Test Hypothesis",
+        "description": "When you *test a potential explanation based on data gathered*, roll +Sharp. The Keeper will tell you if you're on the right track, missing some critical data, or on the wrong track.",
+        "details": [
+          "On a 10+, you can trust that answer.",
+          "On a 7-9, the Keeper answers honestly, but you wasted time or the testing process destroyed some evidence.",
+          "On a miss, the Keeper's answer is unrelated to the facts."
+        ]
+      },
+      {
+        "type": "move",
+        "name": "Sabotage",
+        "description": "When you *quickly break a complicated gadget*, roll +Sharp.",
+        "details": [
+          "On a 10+, it's broken. Your choice if it's done quietly or left totally irreparable.",
+          "On a 7-9, it's broken, but not too hard to fix and you made a bit of a ruckus.",
+          "On a miss, the worst thing possible happens—usually explosions."
+        ]
+      },
+      {
+        "type": "move",
+        "name": "Oblivious to Danger",
+        "description": "As well as generally not looking out for danger, you are immune to all fear-based moves and powers. You never need to [[act under pressure]] to resist fear from any source."
+      },
+      {
+        "type": "move",
+        "name": "The Doors of Perception",
+        "description": [
+          "When you *use psychological, pharmacological, or meditation techniques to open your mind to transcendental knowledge*, roll +Weird. On a 10+, pick two effects. On a 7-9, pick one effect but your mind and perceptions are confused and foggy. On a miss, you get lost in altered states of consciousness.",
+          "Effects available:"
+        ],
+        "details": [
+          "Communicate with someone or something that you normally couldn't.",
+          "See what is normally invisible: things like physical forces, ghosts and spirits, incursions of other dimensions, and magical effects.",
+          "Ask one question from the [[investigate a mystery]] list.",
+          "Clarity: Get +1 Cool, Sharp, or Weird for the next hour or so (maximum +3)."
+        ]
+      },
+      {
+        "type": "move",
+        "name": "Fieldwork",
+        "description": "When you *put yourself in danger to test a hypothesis*, get +1 forward. When you *confirm the hypothesis as true or false*, mark experience."
+      }
+    ]
+  },
+  "starting_gear": {
+    "id": "starting_gear",
+    "description": [
+      "You have toolkits containing everything you need for your normal science, engineering, and analysis tasks.",
+      "The \"batteries\" tag works like \"reload\": the weapon is liable to run out of power at the worst moment. \"Autonomous\" means you program it and it'll go do its thing."
+    ],
+    "options": [
+      {
+        "type": "gear",
+        "name": "Toolkits",
+        "description": "everything you need for your normal science, engineering, and analysis tasks",
+        "tags": []
+      },
+      {
+        "id": "weapons",
+        "name": "Science weapons",
+        "options": [
+          { "type": "gear", "name": "Lightning gun", "tags": ["3-harm", "close", "loud", "area", "electricity", "batteries"] },
+          { "type": "gear", "name": "Portable particle accelerator", "tags": ["3-harm", "close/far", "messy", "batteries"] },
+          { "type": "gear", "name": "Laser cannon", "tags": ["2-harm", "close/far", "quiet", "batteries"] },
+          { "type": "gear", "name": "Net launcher", "tags": ["0-harm", "close", "entangling"] },
+          { "type": "gear", "name": "Scalpel", "tags": ["1-harm", "intimate/hand"] },
+          { "type": "gear", "name": "Force knife", "tags": ["2-harm", "hand", "batteries"] },
+          { "type": "gear", "name": "Tranquiliser rifle", "tags": ["1-harm", "close/far", "sedating"] },
+          { "type": "gear", "name": "Stun-ray", "tags": ["0-harm", "close", "sedating"] },
+          { "type": "gear", "name": "Autonomous drone", "tags": ["2-harm", "far", "autonomous"] },
+          { "type": "gear", "name": "Atomic pistol", "tags": ["3-harm", "close", "radiation"] }
+        ]
+      },
+      {
+        "id": "protective",
+        "name": "Personal protective equipment",
+        "options": [
+          { "type": "gear", "name": "Biohazard suit", "tags": ["air-supply", "sealed"] },
+          { "type": "gear", "name": "Lab coat", "tags": ["chemical-resistant"] },
+          { "type": "gear", "name": "Engineering coveralls", "tags": [] },
+          { "type": "gear", "name": "Space suit", "tags": ["air-supply", "sealed", "climate-control"] },
+          { "type": "gear", "name": "Science armour", "tags": ["2-armour", "batteries", "heavy"] }
+        ]
+      }
+    ]
+  },
+  "getting_started": {
+    "id": "getting_started",
+    "description": [
+      "To make your Action Scientist, first pick a name and pronouns. Then follow the instructions to decide your look, ratings, area of study, moves, and gear. Finally, introduce yourself and pick history.",
+      "It's recommended that you take the **weird science** alternate Weird move for your Action Scientist rather than [[use magic]]. It's a natural fit."
+    ],
+    "steps": [
+      {
+        "id": "area_of_study",
+        "choose": { "from": "@area_of_study", "verb": "pick", "count": 1 }
+      },
+      {
+        "id": "moves",
+        "choose": { "from": "@moves", "verb": "pick", "count": 2 }
+      },
+      {
+        "id": "gear",
+        "grant": ["@starting_gear.toolkits"],
+        "choose": [
+          { "from": "@starting_gear.weapons", "verb": "pick", "count": 2 },
+          { "from": "@starting_gear.protective", "verb": "pick", "count": 1 }
+        ]
+      }
+    ]
+  },
+  "look": {
+    "id": "look",
+    "heading": "Look, pick one from each list:",
+    "options": [
+      {
+        "id": "kind",
+        "format": "___",
+        "options": ["human", "robot", "extraterrestrial", "dinosaur", "@textbox"]
+      },
+      {
+        "id": "eyes",
+        "format": "___ eyes",
+        "options": ["calculating", "curious", "observant", "friendly", "calm", "visionary", "@textbox"]
+      },
+      {
+        "id": "clothes",
+        "format": "___",
+        "options": ["lab coat", "tweed suit", "plain suit", "engineer's jumpsuit", "casual clothes", "messy clothes", "old unfashionable suit", "@textbox"]
+      }
+    ]
+  },
+  "ratings_base": {
+    "heading": "Ratings, pick one line:",
+    "options": [
+      { "charm": -1, "cool": 1, "sharp": 2, "tough": 1, "weird": 0 },
+      { "charm": 2, "cool": -1, "sharp": 2, "tough": 0, "weird": -1 },
+      { "charm": -1, "cool": 0, "sharp": 2, "tough": -1, "weird": 2 },
+      { "charm": 0, "cool": 1, "sharp": 2, "tough": -1, "weird": 1 },
+      { "charm": 0, "cool": 1, "sharp": 2, "tough": 1, "weird": -1 }
+    ]
+  },
+  "introductions": {
+    "description": [
+      "When you get here, wait for everyone to catch up so you can do your introductions together.",
+      "Go around the group. On your turn, introduce your Action Scientist by name, pronouns, and look, and tell the group what they know about you."
+    ]
+  },
+  "history": {
+    "description": "Go around the group again. On your turn, pick one for each of the other hunters:",
+    "options": [
+      "You are relations, most likely distant. Tell them what the connection is.",
+      "You were academic colleagues at some point in the past. Decide together where and when.",
+      "On-again, off-again romance. Decide together if it's off or on right now.",
+      "You've been friends ever since you had a Science Adventure a while ago. Decide which evil science nemesis you defeated together.",
+      "Just buddies. You get along well when it's time to relax after all the monsters have been dealt with.",
+      "They once helped you deal with an \"experiment\" that got out of hand. Tell them what it was and let them decide how they helped you sort it out.",
+      "They were there when your career changed from scientist to action scientist. Decide together how they helped you out when you fought your first monster.",
+      "You used science to get them out of a jam, and they still owe you for it. Ask them what the jam was, then tell them what you did."
+    ]
+  },
+  "improvements": {
+    "id": "improvements",
+    "description": "When you have filled all five experience boxes, you level up. Pick an improvement from the following list:",
+    "options": [
+      {
+        "id": "basic",
+        "name": "Improvements",
+        "options": [
+          {
+            "id": "sharp",
+            "type": "improvement",
+            "description": "Get +1 Sharp, max +3",
+            "effects": [{ "rating": "sharp", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "cool",
+            "type": "improvement",
+            "description": "Get +1 Cool, max +2",
+            "effects": [{ "rating": "cool", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "weird",
+            "type": "improvement",
+            "description": "Get +1 Weird, max +2",
+            "effects": [{ "rating": "weird", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "tough",
+            "type": "improvement",
+            "description": "Get +1 Tough, max +2",
+            "effects": [{ "rating": "tough", "add": 1, "max": 2 }]
+          },
+          {
+            "id": "move_1",
+            "type": "improvement",
+            "description": "Take another Action Scientist move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "move_2",
+            "type": "improvement",
+            "description": "Take another Action Scientist move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "laboratory",
+            "type": "improvement",
+            "description": "Get a laboratory with staff, facilities, and instruments suited to your area of study"
+          },
+          {
+            "id": "ally_team",
+            "type": "improvement",
+            "description": "Gain an ally team of action scientists"
+          },
+          {
+            "id": "other_move_1",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "other_move_2",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      },
+      {
+        "id": "advanced",
+        "name": "Advanced Improvements",
+        "description": "After you have leveled up five times, you qualify for advanced improvements in addition to these.",
+        "requires": { "level": 5 },
+        "options": [
+          {
+            "id": "cool_3",
+            "type": "improvement",
+            "description": "Get +1 Cool, max +3",
+            "effects": [{ "rating": "cool", "add": 1, "max": 3 }]
+          },
+          {
+            "id": "any_rating",
+            "type": "improvement",
+            "description": "Get +1 to any rating, max +3",
+            "choose": { "verb": "pick", "count": 1 },
+            "options": [
+              { "id": "charm", "name": "Charm", "effects": [{ "rating": "charm", "add": 1, "max": 3 }] },
+              { "id": "cool", "name": "Cool", "effects": [{ "rating": "cool", "add": 1, "max": 3 }] },
+              { "id": "sharp", "name": "Sharp", "effects": [{ "rating": "sharp", "add": 1, "max": 3 }] },
+              { "id": "tough", "name": "Tough", "effects": [{ "rating": "tough", "add": 1, "max": 3 }] },
+              { "id": "weird", "name": "Weird", "effects": [{ "rating": "weird", "add": 1, "max": 3 }] }
+            ]
+          },
+          {
+            "id": "change_playbook",
+            "type": "improvement",
+            "description": "Change this hunter to a new playbook",
+            "special": "change_playbook"
+          },
+          {
+            "id": "second_hunter",
+            "type": "improvement",
+            "description": "Create a second hunter to play in addition to this one",
+            "special": "second_hunter"
+          },
+          {
+            "id": "advanced_basic_1",
+            "type": "improvement",
+            "description": "Mark two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "advanced_basic_2",
+            "type": "improvement",
+            "description": "Mark another two of the basic moves as advanced",
+            "choose": { "from": "@basic_moves", "verb": "pick", "count": 2 },
+            "effects": [{ "advance_basic_move": true }]
+          },
+          {
+            "id": "retire",
+            "type": "improvement",
+            "description": "Retire this hunter to safety",
+            "special": "retire"
+          },
+          {
+            "id": "erase_luck",
+            "type": "improvement",
+            "description": "Erase one used Luck mark from your playbook",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "new_interest",
+            "type": "improvement",
+            "description": "New interest: add a second area of study",
+            "choose": { "from": "@area_of_study", "verb": "pick", "count": 1 }
+          }
+        ]
+      },
+      {
+        "id": "mythic",
+        "name": "Mythic Improvements",
+        "description": "If you have taken at least twelve improvements, at your Keeper's discretion, you can take one of the following improvements by spending more than one improvement.",
+        "requires": { "improvements": 12 },
+        "cost": 2,
+        "options": [
+          {
+            "id": "mythic_erase_luck",
+            "type": "improvement",
+            "description": "Erase one used Luck mark from your playbook",
+            "effects": [{ "luck": -1 }]
+          },
+          {
+            "id": "mythic_move",
+            "type": "improvement",
+            "description": "Take another Action Scientist move",
+            "choose": { "from": "@moves", "verb": "pick", "count": 1 }
+          },
+          {
+            "id": "mythic_other_move",
+            "type": "improvement",
+            "description": "Take a move from another playbook",
+            "choose": { "from": "@*.moves", "verb": "pick", "count": 1 }
+          }
+        ]
+      }
+    ]
+  }
+}

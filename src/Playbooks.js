@@ -1,3 +1,4 @@
+import actionScientist from '@pb/the-action-scientist.json';
 import chosen from '@pb/the-chosen.json';
 import crooked from '@pb/the-crooked.json';
 import divine from '@pb/the-divine.json';
@@ -34,6 +35,8 @@ const playbooks = [
     gumshoe,
     // Hardcover Edition (2023)
     snoop,
+    // Slayer's Survival Kit (2025)
+    actionScientist,
 ];
 
 // Every data file, by id: the namespaces an absolute reference can start with.

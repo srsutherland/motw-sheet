@@ -715,6 +715,19 @@ check('gumshoe: saved hunter fits the schema', validate('hunter.schema.json', to
 gumshoe.level = 0;
 check('gumshoe: level down: the harm box is gone', S.hunterState(gumshoe).harm_max, 7);
 
+// The Action Scientist: one area of study, a second from an improvement
+const scientist = new Hunter(playbooks.find((p) => p.id === 'the_action_scientist'), 'Dr. Pachy');
+const ags = scientist.getting_started;
+ags.area_of_study.chosen.push('@physics_and_cosmology');
+ags.gear.choose[0].chosen.push('@lightning_gun', '@net_launcher');
+ags.gear.choose[1].chosen.push('@lab_coat');
+scientist.level = 6;
+scientist.improvements.push(...['sharp', 'cool', 'weird', 'tough', 'laboratory'].map((id) => `@improvements.basic.${id}`), { ref: '@improvements.advanced.new_interest', chosen: ['@space'] });
+const areas = () => S.picksUnder(S.hunterState(scientist), 'the_action_scientist.area_of_study').map(S.labelOf);
+check('action scientist: two areas of study', areas(), ['Physics and Cosmology', 'Space']);
+check('action scientist: gear, toolkits granted', S.hunterState(scientist).gear.map((g) => g.node.name), ['Toolkits', 'Lightning gun', 'Net launcher', 'Lab coat']);
+check('action scientist: saved hunter fits the schema', validate('hunter.schema.json', toSaved(scientist)), []);
+
 // The Initiate: weapons by the Sect's traditions (rules with `requires`)
 const initiate = new Hunter(playbooks.find((p) => p.id === 'the_initiate'), 'Brother Cadfael');
 const igs = initiate.getting_started;
