@@ -592,6 +592,15 @@ Conventions the code needed that weren't discussed. All used by the app as built
 { "id": "harm_box", "description": "Add another harm box to your track, before Dying", "effects": [{ "harm_max": 1 }] }
 ```
 
+## From implementation (2026-12-31, `action-scientist`)
+
+- Area of Study: a pre-moves feature, one pick; each area's questions and roll results are its `details`, shown on the view page once picked
+- "New interest: add a second area of study": one more pick from the same feature
+- Toolkits: granted gear; what the "batteries" and "autonomous" tags mean is in the gear's text, on the edit page only
+- The Doors of Perception: the roll's results are in the description, its `details` are the effects to pick from (as Dark Past)
+- The laboratory and the ally team: text only
+- Paper mistake corrected: "you some gadget or machine" (Luck special)
+
 # Open questions
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?

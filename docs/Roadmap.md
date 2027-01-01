@@ -47,6 +47,8 @@ Not MVP: the other 11 playbooks, save migration, sync, keeper tools.
 - Remove the save upgrade steps from 2026 formats (`SaveUpgrade.js`, deprecated) in 2027
 - ~~Remaining core playbooks~~
 - Tome of Mysteries playbooks (Gumshoe, Hex, Pararomantic, Searcher) and the hardcover's (Snoop, Spooktacular): ~~the Snoop~~ and ~~the Gumshoe~~ first
+- Slayer's Survival Kit playbooks (~~Action Scientist~~, Celebrity, Changeling, Covenant, Envoy, Forged, Host, Interface, Visitor)
+- Alternate Weird moves (Tome of Mysteries), in place of use magic: the Action Scientist's playbook recommends weird science
 - Backend cleanup (after the remaining playbooks)
    - Settle the schema: what "optional" means: a liberal loader vs the schema's "proper" shape; some notation for the difference
    - Discuss moving some logic to the model (mirror the schema in code)
