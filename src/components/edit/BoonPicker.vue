@@ -7,7 +7,7 @@
             <h3>{{ section.name }}</h3>
             <p v-if="!section.groups.length" class="note">None yet.</p>
             <div v-for="group in section.groups" :key="group.name ?? ''">
-                <p v-if="group.name" class="group-name">{{ group.name }}</p>
+                <p v-if="group.name" class="name group-name">{{ group.name }}</p>
                 <ul>
                     <li v-for="boon in group.boons" :key="boon.id ?? boon.name">
                         <button

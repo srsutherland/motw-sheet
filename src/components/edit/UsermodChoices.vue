@@ -25,7 +25,7 @@
     </ul>
     <!-- what replaces it: what it grants and its own choices, by its own playbook's rules -->
     <div v-for="replacement in withChoices(mod)" :key="replacement.key" class="nested">
-        <p v-if="mod.with.length > 1" class="group-name">{{ nameOf(replacement) }}:</p>
+        <p v-if="mod.with.length > 1" class="name group-name">{{ nameOf(replacement) }}:</p>
         <GrantedItems
             v-if="grantsIn(replacement).length"
             :items="grantsIn(replacement)"

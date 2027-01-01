@@ -14,7 +14,9 @@
     --color-button-border: light-dark(#333333, #666666);
     --color-dialog-background: light-dark(#ffffff, #1a1a1a);
     --color-text: light-dark(#000000, #ffffff);
-    --color-heading: light-dark(#000000, #ffcc00);
+    --color-theme-1: light-dark(#000000, #ffcc00);
+    --color-theme-2: color-mix(in srgb, var(--color-theme-1) 25%, var(--color-text));
+    --color-heading: var(--color-theme-1);
     --color-subtitle: light-dark(#666666, #cccccc);
 
     /* rating values, -2 to +4 (out-of-range values use the nearest) */
@@ -86,6 +88,15 @@ body {
 
 h1, h2, h3 {
     color: var(--color-heading);
+}
+
+/* .name: the name of a move, a group of options, a rating... */
+.name, strong {
+    color: var(--color-theme-2);
+}
+
+:disabled strong {
+    color: inherit;
 }
 
 a, a:visited {

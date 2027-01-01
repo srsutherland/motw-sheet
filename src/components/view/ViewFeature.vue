@@ -5,7 +5,7 @@
     <MoveDetails :details="shown(feature.node, 'details')" />
     <p v-if="!chosenGroups.length" class="none"><em>Nothing chosen yet.</em></p>
     <div v-for="group in chosenGroups" :key="group.key">
-        <span v-if="group.name" class="group-name">{{ headingOf(group.name) }}</span>
+        <span v-if="group.name" class="name group-name">{{ headingOf(group.name) }}</span>
         <ul>
             <li v-for="item in group.items" :key="item.key" :class="{ crossed: item.crossed }">
                 <template v-if="item.node">

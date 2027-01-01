@@ -1,14 +1,14 @@
 <template>
 <div v-if="!state.unmet.has(toRaw(set))" class="choose-rule">
     <!-- a rule picking from one of its object's sub-lists (Mobility's good things) -->
-    <p v-if="subList?.name" class="group-name">{{ headingOf(subList.name) }}</p>
+    <p v-if="subList?.name" class="name group-name">{{ headingOf(subList.name) }}</p>
     <p class="status" :class="{ unmet: remaining > 0 || unmetLimits.length }">
         {{ verbLabel }} {{ countLabel }}
         <span v-if="remaining > 0"> ({{ remaining }} left)</span>
         <span v-for="limit in unmetLimits" :key="limit"> · {{ limit }}</span>
     </p>
     <div v-for="group in groups" :key="group.key" class="group">
-        <p v-if="group.name" class="group-name">{{ headingOf(group.name) }}</p>
+        <p v-if="group.name" class="name group-name">{{ headingOf(group.name) }}</p>
         <ul class="options">
             <li
                 v-for="entry in group.entries"
@@ -68,7 +68,7 @@
                 </div>
                 <!-- replace: what it's replaced with -->
                 <div v-if="isChosen(entry) && verb === 'replace'" class="nested">
-                    <p class="group-name">With:</p>
+                    <p class="name group-name">With:</p>
                     <ul class="options">
                         <li v-for="option in replacementsFor(entry)" :key="option.key">
                             <label>

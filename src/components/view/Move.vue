@@ -1,6 +1,6 @@
 <template>
 <div class="view-move">
-    <span class="move-name">{{ move?.name }}: </span>
+    <span class="name move-name">{{ move?.name }}: </span>
     <MarkdownText
         :text="shown(move, 'description')"
         :node="move"
@@ -10,7 +10,7 @@
     <!-- the move's own choices: Practitioner's effects, crossed-off Tools and Techniques... -->
     <template v-for="{ rule, i } in shownRules" :key="i">
         <!-- a rule picking from one of the move's sub-lists (Mobility's good things) -->
-        <span v-if="subListOf(rule)?.name" class="sub-list-name">
+        <span v-if="subListOf(rule)?.name" class="name sub-list-name">
             {{ headingOf(subListOf(rule).name) }}
         </span>
         <ul class="choices">

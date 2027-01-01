@@ -105,6 +105,10 @@ summary {
     cursor: pointer;
 }
 
+summary strong {
+    color: inherit;
+}
+
 .file > a {
     --tint: white;
     --tint-share: 30%;

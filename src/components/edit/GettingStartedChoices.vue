@@ -6,7 +6,7 @@
         <template v-else>
             <!-- a rule picking from one of the container's sub-lists (Monster Breed's Origin) -->
             <template v-if="container !== from">
-                <p class="sub-list-name">{{ nameOf(container) }}:</p>
+                <p class="name sub-list-name">{{ nameOf(container) }}:</p>
                 <MarkdownText :text="shown(lookup(container, hunter.playbook), 'description')" />
             </template>
             <ChooseRule

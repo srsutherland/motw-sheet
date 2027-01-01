@@ -11,7 +11,7 @@
                     {{ state.ratings[rating] }}
                 </div>
             </td>
-            <td class="stat-name">{{ rating }}</td>
+            <td class="name stat-name">{{ rating }}</td>
             <td class="basic-moves">
                 <ul>
                     <li v-for="move in basicMovesByRating(rating)" :key="move.name">

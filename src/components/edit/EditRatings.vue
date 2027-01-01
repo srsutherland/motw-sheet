@@ -11,7 +11,7 @@
             <template v-if="isCustom(line)">
                 <template v-for="(value, rating) in line" :key="rating">
                     <label v-if="Array.isArray(value)">
-                        <span class="rating-name">{{ rating }}</span>
+                        <span class="name rating-name">{{ rating }}</span>
                         <select
                             :value="numbersFor(i)[rating]"
                             :disabled="picked !== i"
