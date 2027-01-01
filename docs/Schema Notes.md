@@ -579,6 +579,19 @@ Conventions the code needed that weren't discussed. All used by the app as built
 { "ref": "@other_recording_device", "chosen": [{ "ref": "@textbox", "text": "Wire recorder" }] }
 ```
 
+## From implementation (2026-12-31, `gumshoe`)
+
+- `{ "harm_max": 1 }`: an effect adding a box to the harm track, for as long as the hunter has what it's on (decided; a general effect is on the Roadmap)
+- Gumshoe Code: a pre-moves feature, one pick: the example Codes, or a write-in
+- The Naked City: the contact types are the move's options, plus four write-ins ("or from other areas"); "Pick four..." comes last in the text, and only on the edit page
+- "Add four additional or new contacts": four more picks from the same list
+- Mythic improvements include a move from another playbook (as the others'), though the Gumshoe has no such basic improvement
+- Paper mistakes corrected: "Medical Practioners", "Weird=+1"
+
+```jsonc
+{ "id": "harm_box", "description": "Add another harm box to your track, before Dying", "effects": [{ "harm_max": 1 }] }
+```
+
 # Open questions
 
 - `"type"` on every object, or only on things that can be placed on a hunter (not on options inside a feature or move)?
