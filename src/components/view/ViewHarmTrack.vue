@@ -5,7 +5,7 @@
         class="indent"
         :model-value="hunter.harm"
         @update:model-value="setHarm"
-        :max="hunter.harm_max"
+        :max="state.harm_max"
         :divider-at="hunter.harm_unstable"
         start="Okay"
         end="Dying"
@@ -26,11 +26,12 @@
 </template>
 
 <script setup>
-import { useHunter } from '@/HunterContext';
+import { useHunter, useHunterState } from '@/HunterContext';
 import TrackBox from './TrackBox.vue';
 import Track from './Track.vue';
 
 const hunter = useHunter();
+const state = useHunterState();
 
 // Reaching the unstable threshold marks the wound unstable. Healing doesn't clear it;
 // the player unmarks it once the wound is stabilized.

@@ -244,7 +244,7 @@
       "additionalProperties": false
     },
     "effect": {
-      "description": "A fixed effect: a rating change (respecting `max`), luck (one-off, when taken), or marking this object's picks of basic moves as advanced.",
+      "description": "A fixed effect: a rating change (respecting `max`), luck (one-off, when taken), boxes added to the harm track, or marking this object's picks of basic moves as advanced.",
       "oneOf": [
         {
           "type": "object",
@@ -260,6 +260,12 @@
           "type": "object",
           "properties": { "luck": { "type": "integer" } },
           "required": ["luck"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": { "harm_max": { "type": "integer" } },
+          "required": ["harm_max"],
           "additionalProperties": false
         },
         {

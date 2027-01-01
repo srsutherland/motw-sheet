@@ -247,8 +247,8 @@ export type ReplaceWith = {
 };
 
 /**
- * A fixed effect: a rating change (respecting `max`), luck (one-off, when taken), or marking this
- * object's picks of basic moves as advanced.
+ * A fixed effect: a rating change (respecting `max`), luck (one-off, when taken), boxes added to
+ * the harm track, or marking this object's picks of basic moves as advanced.
  */
 export type Effect =
   | {
@@ -258,6 +258,9 @@ export type Effect =
     }
   | {
       luck: number;
+    }
+  | {
+      harm_max: number;
     }
   | {
       advance_basic_move: true;

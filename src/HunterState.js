@@ -670,6 +670,7 @@ const hunterState = (h) => {
             ratings[effect.rating] += effect.add;
         }
     }
+    const harm_max = effects.reduce((max, { effect }) => max + (effect.harm_max ?? 0), h.harm_max);
 
     const advanced = new Set(picks.filter((p) => p.advance && p.node?.type === 'basic_move')
         .map((p) => p.path));
@@ -681,6 +682,7 @@ const hunterState = (h) => {
         unmet,
         effects,
         ratings,
+        harm_max, // boxes on the harm track
         advanced,
         gained: all,
         moves: ofType('move'),
